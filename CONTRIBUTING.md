@@ -36,8 +36,8 @@ Release targets are Android and iOS. The Windows target is for development only.
 
 - Link an issue with `Closes #12`, or `Part of #12` if it stays open.
 - Include screenshots for UI changes.
-- Run `dart tools/check.dart` first. CI runs it too, and builds for Android and
-  iOS.
+- Run `dart tools/check.dart` first. CI runs it too, and builds for Android.
+  The iOS jobs are paused, and run only when started by hand.
 
 ## Code
 
