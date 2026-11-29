@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs the shared checks before a push. Enabled by tools/setup.dart.
+
+# Deleting a remote branch needs no checks.
+only_deletes=true
+while read -r _ local_sha _ _; do
+  case $local_sha in
+    *[!0]*) only_deletes=false ;;
+  esac
+done
+if $only_deletes; then
+  exit 0
+fi
+
+# Git sets variables such as GIT_DIR for hooks. Flutter runs git inside its own
+# SDK and would read the wrong repository.
+unset $(git rev-parse --local-env-vars)
+
+exec dart tools/check.dart

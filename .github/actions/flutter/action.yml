@@ -1,0 +1,23 @@
+name: Set up Flutter
+description: Installs the pinned Flutter version, packages and generated code.
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: echo "flutter=$(tr -d '[:space:]' < .github/flutter-version.txt)" >> "$GITHUB_OUTPUT"
+    - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      with:
+        channel: stable
+        flutter-version: ${{ steps.version.outputs.flutter }}
+        cache: true
+    - name: Get packages
+      shell: bash
+      run: flutter pub get --enforce-lockfile
+    - name: Generate code
+      shell: bash
+      # Starts running when the first package that needs it is added.
+      run: |
+        if grep -qE '^  build_runner:' pubspec.yaml; then
+          dart run build_runner build
+        fi

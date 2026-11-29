@@ -19,6 +19,7 @@ Future<void> main() async {
 
   await _flutter(['pub', 'get', '--enforce-lockfile']);
   await _flutter(['gen-l10n']);
+  await _enableHooks();
   stdout.writeln('Setup complete.');
 }
 
@@ -53,6 +54,17 @@ Future<String> _flutter(List<String> arguments, {bool capture = false}) async {
     _fail('flutter ${arguments.join(' ')} failed.');
   }
   return output;
+}
+
+Future<void> _enableHooks() async {
+  final result = await Process.run('git', [
+    'config',
+    'core.hooksPath',
+    'hooks',
+  ]);
+  if (result.exitCode != 0) {
+    _fail('Could not enable the git hooks: ${result.stderr}');
+  }
 }
 
 Never _fail(String message) {
