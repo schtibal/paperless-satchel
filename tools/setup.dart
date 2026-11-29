@@ -19,6 +19,7 @@ Future<void> main() async {
 
   await _flutter(['pub', 'get', '--enforce-lockfile']);
   await _flutter(['gen-l10n']);
+  await _run('dart', ['run', 'build_runner', 'build']);
   await _enableHooks();
   stdout.writeln('Setup complete.');
 }
@@ -36,11 +37,18 @@ String frameworkVersion(String machineOutput) {
   return json['frameworkVersion'] as String;
 }
 
-Future<String> _flutter(List<String> arguments, {bool capture = false}) async {
+Future<String> _flutter(List<String> arguments, {bool capture = false}) =>
+    _run('flutter', arguments, capture: capture);
+
+Future<String> _run(
+  String executable,
+  List<String> arguments, {
+  bool capture = false,
+}) async {
   final process = await Process.start(
-    'flutter',
+    executable,
     arguments,
-    // On Windows, flutter is a batch file and needs a shell.
+    // On Windows, flutter and dart are batch files and need a shell.
     runInShell: Platform.isWindows,
     mode: capture ? ProcessStartMode.normal : ProcessStartMode.inheritStdio,
   );
@@ -51,7 +59,7 @@ Future<String> _flutter(List<String> arguments, {bool capture = false}) async {
     await errors;
   }
   if (await process.exitCode != 0) {
-    _fail('flutter ${arguments.join(' ')} failed.');
+    _fail('$executable ${arguments.join(' ')} failed.');
   }
   return output;
 }

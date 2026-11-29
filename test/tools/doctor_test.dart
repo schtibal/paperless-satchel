@@ -69,6 +69,35 @@ void main() {
     });
   });
 
+  group('generatedProblem', () {
+    const sources = {'lib/a/b.dart': "part 'b.g.dart';"};
+
+    test('accepts code that has been generated', () {
+      expect(
+        generatedProblem(sources, {'lib/a/b.dart', 'lib/a/b.g.dart'}),
+        isNull,
+      );
+    });
+
+    test('finds code that has not', () {
+      expect(
+        generatedProblem(sources, {'lib/a/b.dart', 'lib/b.g.dart'}),
+        contains('build_runner'),
+      );
+    });
+  });
+
+  group('atlProblem', () {
+    test('accepts an installation', () {
+      expect(atlProblem('installation\n'), isNull);
+    });
+
+    test('explains a missing one', () {
+      expect(atlProblem('\n'), contains('ATL'));
+      expect(atlProblem(null), contains('ATL'));
+    });
+  });
+
   group('composeProblem', () {
     test('accepts recent versions', () {
       for (final version in ['2.17.0', 'v2.40.1', '5.8.1\n']) {

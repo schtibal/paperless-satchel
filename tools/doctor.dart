@@ -9,10 +9,13 @@ Future<void> main() async {
   final report = await examine([
     const Requirement('Code and tests', 'Flutter version', _flutter),
     const Requirement('Code and tests', 'Packages', _packages),
+    const Requirement('Code and tests', 'Generated code', _generated),
     const Requirement('Code and tests', 'Pre-push hook', _hook),
     const Requirement('Contract tests', 'Docker with Compose', _docker),
     const Requirement('Android', 'Android SDK', _android),
     if (Platform.isMacOS) const Requirement('iOS', 'Xcode', _xcode),
+    if (Platform.isWindows)
+      const Requirement('Windows', 'Visual Studio with C++ ATL', _atl),
   ]);
   report.lines.forEach(stdout.writeln);
   if (!report.healthy) exitCode = 1;
@@ -78,6 +81,26 @@ String? composeProblem(String output) {
   return 'Found "${output.trim()}". Install Compose 2.17 or later.';
 }
 
+/// [paths] are the files in lib/. [sources] says what each declares.
+String? generatedProblem(Map<String, String> sources, Set<String> paths) {
+  final part = RegExp(r"^part '([^']+\.g\.dart)';", multiLine: true);
+  for (final MapEntry(key: path, value: source) in sources.entries) {
+    for (final match in part.allMatches(source)) {
+      final folder = path.substring(0, path.lastIndexOf('/') + 1);
+      if (!paths.contains('$folder${match[1]}')) {
+        return 'Run "dart run build_runner build".';
+      }
+    }
+  }
+  return null;
+}
+
+/// [output] is what vswhere printed for installations with ATL, or null.
+String? atlProblem(String? output) {
+  if (output != null && output.trim().isNotEmpty) return null;
+  return 'Add "C++ ATL" in the Visual Studio Installer.';
+}
+
 Future<String?> _flutter() async {
   final pinned = File('.github/flutter-version.txt').readAsStringSync().trim();
   return flutterProblem(
@@ -89,6 +112,20 @@ Future<String?> _flutter() async {
 Future<String?> _packages() async {
   if (File('.dart_tool/package_config.json').existsSync()) return null;
   return 'Run "dart tools/setup.dart".';
+}
+
+Future<String?> _generated() async {
+  final files = [
+    for (final file in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>())
+      file.path.replaceAll(r'\', '/'),
+  ];
+  return generatedProblem({
+    for (final path in files)
+      if (path.endsWith('.dart') && !path.endsWith('.g.dart'))
+        path: File(path).readAsStringSync(),
+  }, files.toSet());
 }
 
 Future<String?> _hook() async {
@@ -136,13 +173,34 @@ Future<String?> _xcode() async {
   return found == null ? 'Install Xcode, then run "flutter doctor".' : null;
 }
 
-Future<String?> _output(String executable, List<String> arguments) async {
+Future<String?> _atl() async {
+  final programs = Platform.environment['ProgramFiles(x86)'];
+  final output = await _output(
+    '$programs/Microsoft Visual Studio/Installer/vswhere.exe',
+    [
+      '-products',
+      '*',
+      '-requires',
+      'Microsoft.VisualStudio.Component.VC.ATL',
+      '-property',
+      'installationPath',
+    ],
+    shell: false,
+  );
+  return atlProblem(output);
+}
+
+Future<String?> _output(
+  String executable,
+  List<String> arguments, {
+  bool shell = true,
+}) async {
   try {
     final result = await Process.run(
       executable,
       arguments,
       // On Windows, flutter is a batch file and needs a shell.
-      runInShell: Platform.isWindows,
+      runInShell: shell && Platform.isWindows,
     );
     return result.exitCode == 0 ? result.stdout as String : null;
   } on ProcessException {
