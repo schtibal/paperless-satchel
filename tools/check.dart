@@ -57,6 +57,7 @@ List<String> changedFiles(String porcelain) {
 
 Future<bool> _l10nIsCurrent() async {
   if (!await _passes('flutter', ['gen-l10n'])) return false;
+  if (!await _passes('dart', ['tools/pseudo_locale.dart'])) return false;
 
   final status = await Process.run('git', [
     'status',

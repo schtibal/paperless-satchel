@@ -53,11 +53,22 @@ Release targets are Android and iOS. The Windows target is for development only.
 - Tests restore process-wide state with `addTearDown`.
 - Never bypass TLS verification.
 
+## Tests
+
+- Tests in `test/` cannot use the network. Use a fake.
+- Show widgets with `tester.pumpApp` from `test/support`. It sets the locale and
+  text direction.
+- `test/architecture` checks the layers, DTO locations and hard-coded text. When
+  you add a rule, add a test that proves it catches a violation.
+
 ## Text and localization
 
 - Put all user-facing text in `lib/l10n/app_en.arb`, with a description for
   translators. Use ICU plurals, and do not join strings to build sentences.
-- Run `flutter gen-l10n` after changing it, and commit the result.
+- After changing it, run `flutter gen-l10n` and `dart tools/pseudo_locale.dart`,
+  and commit the results.
+- To see longer, accented text, run the app with
+  `--dart-define=SATCHEL_PSEUDO=true`.
 - Use directional padding and alignment so right-to-left layouts work.
 
 Design records are in [docs/design](docs/design/README.md).
