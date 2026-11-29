@@ -15,6 +15,11 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore
+    # Flutter sets these versions. Update them together with Flutter.
+    ignore:
+      - dependency-name: gradle-wrapper
+      - dependency-name: com.android.application
+      - dependency-name: org.jetbrains.kotlin.android
   - package-ecosystem: github-actions
     directories:
       - /

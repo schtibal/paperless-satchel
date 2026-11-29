@@ -22,6 +22,14 @@ the repository root:
 This also enables a pre-push hook that runs `dart tools/check.dart`: format,
 localization, analysis and tests.
 
+If the Flutter on your PATH is another version, put the pinned one first for
+that terminal, and tell the hook where it is:
+
+    git config satchel.flutterSdk /path/to/flutter
+
+Update Flutter, Gradle, the Android Gradle plugin and Kotlin together. Use the
+versions that `flutter create` gives a new app.
+
 Release targets are Android and iOS. The Windows target is for development only.
 
 ## Pull requests
