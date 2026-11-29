@@ -19,13 +19,17 @@ the repository root:
 
     dart tools/setup.dart
 
+This also enables a pre-push hook that runs `dart tools/check.dart`: format,
+localization, analysis and tests.
+
 Release targets are Android and iOS. The Windows target is for development only.
 
 ## Pull requests
 
-- Link an issue.
+- Link an issue with `Closes #12`, or `Part of #12` if it stays open.
 - Include screenshots for UI changes.
-- Run `dart format .`, `flutter analyze` and `flutter test` first.
+- Run `dart tools/check.dart` first. CI runs it too, and builds for Android and
+  iOS.
 
 ## Code
 

@@ -1,0 +1,37 @@
+name: Issue link
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: issue-link-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  issue-link:
+    name: Issue link
+    # Dependabot cannot link issues. A skipped job counts as passed.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - name: Find the linked issue
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue=$(dart tools/issue_link.dart)
+          if ! gh api "repos/$GITHUB_REPOSITORY/issues/$issue" \
+              --jq 'has("pull_request") | not' | grep -qx true; then
+            echo "#$issue is not an issue in this repository."
+            exit 1
+          fi
