@@ -90,8 +90,8 @@ class Docker {
     );
   }
 
-  /// Keeps WSL running, because it can stop when nothing on Windows is using
-  /// it, whatever runs inside. Returns what ends that.
+  /// Keeps WSL running. It stops within seconds of the last program on Windows
+  /// that uses it, even with containers running. Returns what ends that.
   Future<void Function()> keepAwake() async {
     if (!inWsl) return () {};
     // "cat" ends when this program does, however that happens, because its
