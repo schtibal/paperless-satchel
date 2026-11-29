@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'src/docker.dart';
 import 'src/paperless_api.dart';
+import 'src/paperless_server.dart';
 import 'src/seed_data.dart';
 import 'src/test_server.dart';
 
@@ -15,8 +16,9 @@ const _usage = '''
 dart tools/test_server.dart test [flutter test options]
     Runs the contract tests.
 dart tools/test_server.dart run <command> [arguments]
-    Runs a command while a server is up. Its address and tokens are in
-    SATCHEL_TEST_URL, SATCHEL_TEST_ADMIN_TOKEN and SATCHEL_TEST_READER_TOKEN.
+    Runs a command while a server is up. Its address, name and tokens are
+    in SATCHEL_TEST_URL, SATCHEL_TEST_SERVER, SATCHEL_TEST_ADMIN_TOKEN and
+    SATCHEL_TEST_READER_TOKEN.
 dart tools/test_server.dart seed
     Rebuilds tools/paperless/export through the API.
 ''';
@@ -43,7 +45,7 @@ Future<void> main(List<String> arguments) async {
 }
 
 Future<int> _withServer(
-  Future<int> Function(TestServer server) work, {
+  Future<int> Function(PaperlessServer server) work, {
   bool empty = false,
 }) async {
   final docker = await findDocker();
@@ -57,7 +59,7 @@ Future<int> _withServer(
   final release = await docker.keepAwake();
   try {
     await deleteAbandoned(docker, directory);
-    final server = await TestServer.create(docker, directory);
+    final server = await createTestServer(docker, directory);
     final stopwatch = Stopwatch()..start();
     return await useServer(
       server,
@@ -97,7 +99,10 @@ Future<int> _interruption() {
 }
 
 /// Shows the server's logs if [work] fails unexpectedly.
-Future<int> _showingLogs(TestServer server, Future<int> Function() work) async {
+Future<int> _showingLogs(
+  PaperlessServer server,
+  Future<int> Function() work,
+) async {
   try {
     return await work();
   } on Object {
@@ -106,7 +111,7 @@ Future<int> _showingLogs(TestServer server, Future<int> Function() work) async {
   }
 }
 
-Future<int> _test(TestServer server, List<String> options) async {
+Future<int> _test(PaperlessServer server, List<String> options) async {
   final environment = await _environment(server);
   Future<int> tests(List<String> tagOptions) => _run('flutter', [
     'test',
@@ -135,7 +140,7 @@ int combineExitCodes(List<int> codes, {required bool filtered}) {
   return relevant.firstWhere((code) => code != 0, orElse: () => 0);
 }
 
-Future<int> _seed(TestServer server) async {
+Future<int> _seed(PaperlessServer server) async {
   final login = PaperlessApi(server.url);
   final token = await login.login(admin.name, admin.password);
   await buildSeedData(PaperlessApi(server.url, token: token));
@@ -145,10 +150,11 @@ Future<int> _seed(TestServer server) async {
 
 /// The export has no tokens, so each server needs logins. Tests share these,
 /// because logins are limited by default.
-Future<Map<String, String>> _environment(TestServer server) async {
+Future<Map<String, String>> _environment(PaperlessServer server) async {
   final api = PaperlessApi(server.url);
   return {
     'SATCHEL_TEST_URL': '${server.url}',
+    'SATCHEL_TEST_SERVER': server.project,
     'SATCHEL_TEST_ADMIN_TOKEN': await api.login(admin.name, admin.password),
     'SATCHEL_TEST_READER_TOKEN': await api.login(reader.name, reader.password),
   };

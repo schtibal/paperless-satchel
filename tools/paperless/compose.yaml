@@ -1,5 +1,6 @@
-# A disposable paperless-ngx server for tests. tools/test_server.dart starts it,
-# fills it and deletes it. Not for real documents.
+# A paperless-ngx server with made-up documents. tools/test_server.dart uses it for
+# disposable servers, tools/dev_server.dart for one that is kept. Not for real
+# documents.
 #
 # Update the version here and rebuild the export: dart tools/test_server.dart seed
 services:
@@ -23,6 +24,8 @@ services:
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_DBENGINE: sqlite
       PAPERLESS_SECRET_KEY: ${SATCHEL_SECRET_KEY:?}
+      # Shown on the login page. Contract tests refuse a server without their name.
+      PAPERLESS_APP_TITLE: ${SATCHEL_SERVER_NAME:?}
       PAPERLESS_TOKEN_THROTTLE_RATE: ${SATCHEL_LOGIN_LIMIT:?}
       # Only set while building the export. An import needs an empty server.
       PAPERLESS_ADMIN_USER: ${SATCHEL_ADMIN_USER:-}
@@ -30,7 +33,7 @@ services:
       # Keeps request details out of the export.
       PAPERLESS_AUDIT_LOG_ENABLED: 'false'
       PAPERLESS_ENABLE_UPDATE_CHECK: 'false'
-      # Nothing may change the data while tests run, such as emptying the trash.
+      # Nothing may change the data on its own, such as emptying the trash.
       PAPERLESS_EMAIL_TASK_CRON: disable
       PAPERLESS_EMPTY_TRASH_TASK_CRON: disable
       PAPERLESS_SANITY_TASK_CRON: disable

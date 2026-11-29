@@ -74,6 +74,7 @@ Release targets are Android and iOS. The Windows target is for development only.
 | --- | --- |
 | `dart tools/check.dart` | Flutter |
 | `dart tools/test_server.dart test` | Docker with Compose 2.17 or later |
+| `dart tools/dev_server.dart start` | The same |
 | `integration_test/storage_test.dart`, which deletes all accounts | An emulator without data you need |
 | The app on Android | Android SDK, and an emulator or phone |
 | The app on iOS | A Mac with Xcode |
@@ -101,6 +102,19 @@ Docker can run on your computer or, on Windows, in your default WSL distribution
 - To use a server while a command runs, such as the app:
   `dart tools/test_server.dart run <command>`. An Android emulator reaches it at
   `10.0.2.2` and the port shown. A phone can use `adb reverse tcp:8000 tcp:<port>`.
+
+They refuse to run against any server that was not started for them.
+
+### Dev server
+
+A paperless-ngx server for interactive work, which keeps its data:
+
+    dart tools/dev_server.dart start
+
+The first time, it is filled with demo data. `stop` keeps the data, and `reset` **deletes**
+it and brings back the demo data. Tests do not use it. It is at `http://127.0.0.1:8010`. An
+Android emulator reaches it at `http://10.0.2.2:8010`. A phone can use
+`adb reverse tcp:8010 tcp:8010`, and then the first address.
 
 ## Text and localization
 

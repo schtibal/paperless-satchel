@@ -1,26 +1,24 @@
 import 'dart:io';
 
 import '../../tools/src/paperless_api.dart';
+import 'guard.dart';
 
-/// The address of the server that the test run started.
-final Uri serverUrl = Uri.parse(_setting('SATCHEL_TEST_URL'));
+/// The address of the server that the test run started. Like the clients, only
+/// available after [checkServer].
+late final Uri serverUrl;
 
 /// Sees only the data in the export, which other tests do not change. Use it to
 /// read.
-final PaperlessApi readerApi = PaperlessApi(
-  serverUrl,
-  token: _setting('SATCHEL_TEST_READER_TOKEN'),
-);
+late final PaperlessApi readerApi;
 
 /// Use it to write, and only to what the test itself creates. Leave the admin as
 /// the owner, so that the reader does not see it.
-final PaperlessApi adminApi = PaperlessApi(
-  serverUrl,
-  token: _setting('SATCHEL_TEST_ADMIN_TOKEN'),
-);
+late final PaperlessApi adminApi;
 
-String _setting(String name) {
-  final value = Platform.environment[name];
-  if (value != null) return value;
-  throw StateError('$name is not set. Run "dart tools/test_server.dart test".');
+/// Throws unless the server was started for this test run.
+Future<void> checkServer() async {
+  final settings = await checkedSettings(Platform.environment);
+  serverUrl = settings.url;
+  readerApi = PaperlessApi(settings.url, token: settings.readerToken);
+  adminApi = PaperlessApi(settings.url, token: settings.adminToken);
 }

@@ -34,8 +34,8 @@ real server, and show what an upgrade changes.
 
 - The tests check the server, not the app, until the network layer exists.
 - Plain HTTP only. Certificates, and a server behind a TLS proxy, are not tested.
-- Nothing yet stops the tests from running against a real server set by hand. See
-  [#22](https://github.com/schtibal/paperless-satchel/issues/22).
+- The tests did not check which server they run against. The
+  [dev server](2026-11-30-dev-server.md) work added that.
 
 Findings: [paperless-ngx](../findings/2026-11-29-paperless-ngx.md),
 [Docker in WSL](../findings/2026-11-29-docker-in-wsl.md).

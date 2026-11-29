@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'paperless_api.dart';
+import 'paperless_server.dart';
 import 'synthetic_pdf.dart';
-import 'test_server.dart';
 
 /// Documents that the reader may view. One more is private to the admin, and
 /// one more is in the trash.

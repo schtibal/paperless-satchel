@@ -52,6 +52,16 @@ void main() {
     });
   });
 
+  test('the window in WSL shows the notice, then waits for the container', () {
+    expect(const Docker(inWsl: true).waitCommand('a-b-1'), [
+      'wsl.exe',
+      '--exec',
+      'sh',
+      '-c',
+      'printenv SATCHEL_NOTICE; exec docker wait a-b-1',
+    ]);
+  });
+
   group('Docker.environment', () {
     const variables = {'SATCHEL_PORT': '1', 'SATCHEL_SECRET_KEY': '2'};
 

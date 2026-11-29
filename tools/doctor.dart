@@ -11,7 +11,7 @@ Future<void> main() async {
     const Requirement('Code and tests', 'Packages', _packages),
     const Requirement('Code and tests', 'Generated code', _generated),
     const Requirement('Code and tests', 'Pre-push hook', _hook),
-    const Requirement('Contract tests', 'Docker with Compose', _docker),
+    const Requirement('Test and dev servers', 'Docker with Compose', _docker),
     const Requirement('Android', 'Android SDK', _android),
     if (Platform.isMacOS) const Requirement('iOS', 'Xcode', _xcode),
     if (Platform.isWindows)

@@ -4,7 +4,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../tools/src/paperless_api.dart';
-import '../tools/src/test_server.dart';
+import '../tools/src/paperless_server.dart';
 import 'support/server.dart';
 
 void main() {
