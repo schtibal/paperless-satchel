@@ -5,4 +5,30 @@
 - `findings/`: what we learned from investigations
 - `icon/`: the app icon sources
 
-Name files `YYYY-MM-DD-topic.md`.
+Name files `YYYY-MM-DD-topic.md`. A spec and its plan have the same topic, and link to
+each other and to the issue. Records of work before
+[#24](https://github.com/schtibal/paperless-satchel/issues/24) were written afterwards, and
+have no plans.
+
+## Rules
+
+- Write the spec, then the plan, before the code. Small ones can be a few lines. Features,
+  tools, test facilities, CI changes and architecture decisions need them.
+- Not needed for typo fixes, formatting, dependency updates, and bug fixes that change
+  no decision. Say so in the pull request.
+- Add findings in the same pull request: what was measured, how, and what was not tested.
+- When the work departs from its records, update them in the same pull request. A later
+  change of decision gets a new record, linked from the old one.
+- Describe each developer tool in [docs/tools.md](../tools.md).
+- Records are public: no server addresses, tokens, personal details or real documents.
+
+## Records
+
+| Topic | Spec | Plan | Findings |
+|---|---|---|---|
+| Project foundation | [spec](specs/2026-11-29-project-foundation.md) | | [Flutter upgrade](findings/2026-11-29-flutter-upgrade.md) |
+| Quality gates | [spec](specs/2026-11-29-quality-gates.md) | | [ruleset](findings/2026-11-29-ruleset.md), [iOS smoke test](findings/2026-11-29-ios-smoke-test.md) |
+| Test harness | [spec](specs/2026-11-29-test-harness.md) | | [findings](findings/2026-11-29-test-harness.md) |
+| Test server | [spec](specs/2026-11-29-test-server.md) | | [paperless-ngx](findings/2026-11-29-paperless-ngx.md), [Docker in WSL](findings/2026-11-29-docker-in-wsl.md) |
+| App icon | [spec](specs/2026-11-29-app-icon.md) | | |
+| Documentation | [spec](specs/2026-11-29-documentation.md) | [plan](plans/2026-11-29-documentation.md) | |

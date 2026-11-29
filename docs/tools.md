@@ -1,0 +1,184 @@
+# Developer tools
+
+Run everything from the repository root, with the Flutter version in
+[.github/flutter-version.txt](../.github/flutter-version.txt) first on your `PATH`.
+`test/tools/tool_docs_test.dart` fails when a tool or a `SATCHEL_` setting is missing
+here.
+
+| I want to | Run |
+|---|---|
+| Prepare a fresh clone | `dart tools/setup.dart` |
+| See what my computer lacks | `dart tools/doctor.dart` |
+| Check my work before pushing | `dart tools/check.dart` |
+| Update the pseudo-locale | `dart tools/pseudo_locale.dart` |
+| Run the contract tests | `dart tools/test_server.dart test` |
+| Use a disposable server | `dart tools/test_server.dart run <command>` |
+| Rebuild the test data | `dart tools/test_server.dart seed` |
+
+## Setup and checks
+
+### `tools/setup.dart`
+
+Prepares a clone. Safe to run again.
+
+- **Needs:** the pinned Flutter, git, and network access for packages.
+- **Does:** checks the Flutter version, runs `flutter pub get --enforce-lockfile` and
+  `flutter gen-l10n`, and sets `core.hooksPath` to `hooks` in this clone's git
+  configuration. Stops with exit code 1 at the first failure.
+- **Tests:** `test/tools/setup_test.dart`.
+- **Design:** [project foundation](design/specs/2026-11-29-project-foundation.md).
+
+### `tools/doctor.dart`
+
+Lists what each level of work needs and how to fix what is missing. Changes nothing.
+
+- **Checks:** Flutter version, packages, pre-push hook, Docker with Compose 2.17 or
+  later, the Android SDK and, on a Mac, Xcode.
+- **Exit code:** 0 when nothing is missing, otherwise 1. You may not need every level.
+- **Side effect:** looking for Docker inside WSL starts WSL.
+- **Tests:** `test/tools/doctor_test.dart`.
+- **Design:** [test server](design/specs/2026-11-29-test-server.md).
+
+### `tools/check.dart`
+
+The checks shared by the pre-push hook and CI: format, localization, analysis, tests.
+Runs all of them even after a failure, then names those that failed.
+
+- **Needs:** packages. Does not fetch them.
+- **Changes:** regenerates `lib/l10n/generated`, and fails if that differs from what is
+  committed. It does not change the format of files.
+- **Exit code:** 0 or 1.
+- **Does not run:** contract tests, integration tests, or builds.
+- **Tests:** `test/tools/check_test.dart`.
+- **Design:** [quality gates](design/specs/2026-11-29-quality-gates.md).
+
+### `hooks/pre-push`
+
+Runs `tools/check.dart` before each push. Enabled by `tools/setup.dart`. Deleting a
+remote branch skips the checks.
+
+- **Setting:** `git config satchel.flutterSdk <path>` names a Flutter to use when the
+  one on your `PATH` is another version.
+- **Design:** [quality gates](design/specs/2026-11-29-quality-gates.md).
+
+### `tools/issue_link.dart`
+
+For CI. Prints the first issue that a pull request links, such as `Closes #12` or
+`Part of #12`, ignoring HTML comments.
+
+- **Reads:** the environment variable `PR_BODY`.
+- **Exit code:** 1 when no issue is linked.
+- **Tests:** `test/tools/issue_link_test.dart`.
+- **Design:** [quality gates](design/specs/2026-11-29-quality-gates.md).
+
+### `tools/smoke_test.dart`
+
+For CI, on a Mac: `dart tools/smoke_test.dart <simulator-id>`. Runs
+`integration_test/smoke_test.dart` with a limit of 8 minutes. After a timeout, it
+**erases** and restarts that simulator and tries once more. A failing test is not
+retried.
+
+- **Needs:** Xcode, a started simulator, and packages.
+- **Exit code:** that of the test, or 1 after two timeouts.
+- **Tests:** `test/tools/smoke_test_test.dart`.
+- **Why:** [iOS smoke test](design/findings/2026-11-29-ios-smoke-test.md).
+
+## Localization
+
+### `tools/pseudo_locale.dart`
+
+Generates `lib/l10n/generated/pseudo_localizations.dart` from `lib/l10n/app_en.arb`:
+longer, accented text in square brackets, which exposes missed strings and overflow.
+
+- **When:** after `flutter gen-l10n`. Commit both results. `tools/check.dart` fails when
+  they are out of date.
+- **Changes:** that file only. Its temporary folder is deleted.
+- **Tests:** `test/tools/pseudo_locale_test.dart`.
+- **Design:** [test harness](design/specs/2026-11-29-test-harness.md).
+
+To see the result, run the app with `--dart-define=SATCHEL_PSEUDO=true`. Release builds
+ignore it and do not contain the text.
+
+## Test server
+
+Design: [test server](design/specs/2026-11-29-test-server.md). What we learned:
+[paperless-ngx](design/findings/2026-11-29-paperless-ngx.md) and
+[Docker in WSL](design/findings/2026-11-29-docker-in-wsl.md).
+
+### `tools/test_server.dart`
+
+Runs work against a disposable paperless-ngx server, filled from
+`tools/paperless/export`.
+
+| Command | Does |
+|---|---|
+| `test [options]` | Runs `contract_test/`, then the login limit tests on the same server with its default limit. Options go to `flutter test` |
+| `run <command> [arguments]` | Runs a command while the server is up |
+| `seed` | Starts an empty server, builds the data in `tools/src/seed_data.dart` through the API, and **replaces** `tools/paperless/export` |
+
+- **Needs:** Docker with Compose 2.17 or later, on this computer or, on Windows, in the
+  default WSL distribution. About 600 MB of memory, and 3.7 GB of disk space for the
+  images. `test` needs packages.
+- **Server:** plain HTTP on a free port of `127.0.0.1`. The users are `admin` and
+  `reader`, both with the public password `satchel-test`.
+- **Exit code:** that of the command or the tests, 130 after Ctrl+C, 64 for wrong usage,
+  otherwise 1. Filtered runs may match no tests in one of the two passes.
+- **Leaves behind:** the downloaded images. Containers, volumes and networks are deleted
+  after success, failure and Ctrl+C. After a forced kill, they stay until a run at least
+  two hours later, which deletes projects named `satchel-test-<time>-<random>` only.
+- **WSL:** kept awake until the tool ends.
+- **Tests:** `test/tools/{docker,export_files,synthetic_pdf,test_server}_test.dart`.
+
+Commands that `test` and `run` start receive these variables:
+
+| Variable | Holds |
+|---|---|
+| `SATCHEL_TEST_URL` | The server's address |
+| `SATCHEL_TEST_ADMIN_TOKEN` | A token for `admin`, who can change everything |
+| `SATCHEL_TEST_READER_TOKEN` | A token for `reader`, who sees only the export |
+
+**Never set these to a real server.** The contract tests upload and delete a document
+with the admin token. A guard is planned in
+[#22](https://github.com/schtibal/paperless-satchel/issues/22).
+
+To reach the server from Android, use the port that `run` shows: `10.0.2.2:<port>` in an
+emulator, or `adb reverse tcp:8000 tcp:<port>` and then `127.0.0.1:8000`.
+
+### `tools/paperless/compose.yaml`
+
+The server: paperless-ngx with SQLite, and Valkey, both pinned by digest. Scheduled
+tasks that could change the data are off. Use it through `tools/test_server.dart`,
+which sets:
+
+| Variable | Holds |
+|---|---|
+| `SATCHEL_PORT` | The port on `127.0.0.1` |
+| `SATCHEL_SECRET_KEY` | A secret key, new for each server |
+| `SATCHEL_LOGIN_LIMIT` | The rate limit for logins, such as `5/min` |
+| `SATCHEL_ADMIN_USER`, `SATCHEL_ADMIN_PASSWORD` | The first user. Only for `seed`, because an import needs an empty server |
+
+To update paperless-ngx: change the tag and digest, run `seed`, run `test`, update the
+version in `contract_test/versions_test.dart`, and record what changed in
+`docs/design/findings`.
+
+The shared code in `tools/src` is not run directly: `docker.dart` (finds Docker),
+`test_server.dart` (the server's life), `paperless_api.dart` (a small client that does
+not depend on the app), `seed_data.dart` (the data), `synthetic_pdf.dart` (made-up PDFs)
+and `export_files.dart` (names exported files after document IDs).
+
+## CI
+
+| Workflow | Runs |
+|---|---|
+| [ci.yml](../.github/workflows/ci.yml) | Analyze and test, contract tests, and an Android build on pull requests and `main`. The iOS jobs run only when started by hand |
+| [issue-link.yml](../.github/workflows/issue-link.yml) | Checks that a pull request links an issue. Dependabot is exempt |
+| [links.yml](../.github/workflows/links.yml) | Local links on pull requests, external links weekly |
+
+[.github/actions/flutter](../.github/actions/flutter/action.yml) installs the pinned
+Flutter and packages. [dependabot.yml](../.github/dependabot.yml) proposes updates, except
+for versions that Flutter sets.
+
+## Not in the repository
+
+The script that renders the app icon images from their SVG sources. See
+[the icon sources](design/icon/README.md).
