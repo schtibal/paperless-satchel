@@ -5,3 +5,5 @@ hooks/* text eol=lf
 *.png binary
 *.jpg binary
 *.pdf binary
+# The server checks these files against checksums.
+tools/paperless/export/** -text

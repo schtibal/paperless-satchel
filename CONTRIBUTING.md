@@ -19,7 +19,9 @@ the repository root:
 
     dart tools/setup.dart
 
-This also enables a pre-push hook that runs `dart tools/check.dart`: format,
+`dart tools/doctor.dart` says what else you need, without changing anything.
+
+Setup also enables a pre-push hook that runs `dart tools/check.dart`: format,
 localization, analysis and tests.
 
 If the Flutter on your PATH is another version, put the pinned one first for
@@ -60,6 +62,36 @@ Release targets are Android and iOS. The Windows target is for development only.
   text direction.
 - `test/architecture` checks the layers, DTO locations and hard-coded text. When
   you add a rule, add a test that proves it catches a violation.
+
+| To run | You need |
+| --- | --- |
+| `dart tools/check.dart` | Flutter |
+| `dart tools/test_server.dart test` | Docker with Compose 2.17 or later |
+| The app on Android | Android SDK, and an emulator or phone |
+| The app on iOS | A Mac with Xcode |
+
+### Contract tests
+
+Tests in `contract_test/` use a real paperless-ngx server. They are not part of
+the pre-push hook. CI runs them on Linux.
+
+    dart tools/test_server.dart test
+
+This starts a server on a free port, fills it from `tools/paperless/export`, runs
+the tests and deletes it. Options for `flutter test` can follow. It takes about a
+minute, 600 MB of memory, and 4 GB of disk space for the images, which stay
+downloaded. The server accepts connections from your computer only.
+
+Docker can run on your computer or, on Windows, in your default WSL distribution.
+
+- Read with `readerApi`, which sees only the export. Write with `adminApi`, and
+  only to what your test creates, so that tests can share a server.
+- To change the data, edit `tools/src/seed_data.dart`, run
+  `dart tools/test_server.dart seed`, and commit the result. All data must be made
+  up.
+- To use a server while a command runs, such as the app:
+  `dart tools/test_server.dart run <command>`. An Android emulator reaches it at
+  `10.0.2.2` and the port shown. A phone can use `adb reverse tcp:8000 tcp:<port>`.
 
 ## Text and localization
 

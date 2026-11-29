@@ -1,0 +1,5 @@
+tags:
+  # Needs a real server: dart tools/test_server.dart test
+  contract:
+  # Needs a server with the default login limit, and uses it up.
+  login-limit:
