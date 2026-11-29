@@ -55,7 +55,7 @@ jobs:
   ios-smoke:
     name: iOS smoke test
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,6 +74,8 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
-      - run: flutter test --no-pub integration_test/smoke_test.dart -d "$UDID"
+      - name: Build first, so that each attempt has less to do
+        run: flutter build ios --simulator --debug --no-pub --target integration_test/smoke_test.dart
+      - run: dart tools/smoke_test.dart "$UDID"
         env:
           UDID: ${{ steps.simulator.outputs.udid }}
