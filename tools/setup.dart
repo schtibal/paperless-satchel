@@ -1,0 +1,61 @@
+// Prepares a fresh clone. Run from the repository root: dart tools/setup.dart
+import 'dart:convert';
+import 'dart:io';
+
+Future<void> main() async {
+  final pinFile = File('.github/flutter-version.txt');
+  if (!pinFile.existsSync()) {
+    _fail('Run this from the repository root.');
+  }
+
+  final version = await _flutter(['--version', '--machine'], capture: true);
+  final problem = versionProblem(
+    pinned: pinFile.readAsStringSync(),
+    actual: frameworkVersion(version),
+  );
+  if (problem != null) {
+    _fail(problem);
+  }
+
+  await _flutter(['pub', 'get', '--enforce-lockfile']);
+  await _flutter(['gen-l10n']);
+  stdout.writeln('Setup complete.');
+}
+
+/// Returns a message when [actual] is not the [pinned] version, or null.
+String? versionProblem({required String pinned, required String actual}) {
+  final expected = pinned.trim();
+  if (expected == actual) return null;
+  return 'This project needs Flutter $expected, but found $actual.';
+}
+
+/// Reads the version from the output of `flutter --version --machine`.
+String frameworkVersion(String machineOutput) {
+  final json = jsonDecode(machineOutput) as Map<String, dynamic>;
+  return json['frameworkVersion'] as String;
+}
+
+Future<String> _flutter(List<String> arguments, {bool capture = false}) async {
+  final process = await Process.start(
+    'flutter',
+    arguments,
+    // On Windows, flutter is a batch file and needs a shell.
+    runInShell: Platform.isWindows,
+    mode: capture ? ProcessStartMode.normal : ProcessStartMode.inheritStdio,
+  );
+  var output = '';
+  if (capture) {
+    final errors = stderr.addStream(process.stderr);
+    output = await utf8.decodeStream(process.stdout);
+    await errors;
+  }
+  if (await process.exitCode != 0) {
+    _fail('flutter ${arguments.join(' ')} failed.');
+  }
+  return output;
+}
+
+Never _fail(String message) {
+  stderr.writeln(message);
+  exit(1);
+}

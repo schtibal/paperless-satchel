@@ -1,6 +1,6 @@
 # Contributing
 
-Paperless Satchel is at the planning stage and is not yet ready for code
+Paperless Satchel is at an early stage and is not yet ready for code
 contributions. Ideas are welcome as issues.
 
 When you contribute code, you agree to license it under the GNU General Public
@@ -10,3 +10,42 @@ right to license on those terms.
 
 Never include access tokens, server addresses or real documents in issues,
 commits, screenshots or test data.
+
+## Setup
+
+Install the Flutter version in
+[.github/flutter-version.txt](.github/flutter-version.txt), then run this from
+the repository root:
+
+    dart tools/setup.dart
+
+Release targets are Android and iOS. The Windows target is for development only.
+
+## Pull requests
+
+- Link an issue.
+- Include screenshots for UI changes.
+- Run `dart format .`, `flutter analyze` and `flutter test` first.
+
+## Code
+
+- Write original code. Do not copy or closely paraphrase other clients.
+- Write a failing test before the code that makes it pass.
+- Layout: `lib/core`, `lib/features/<feature>/{data,domain,presentation}` and
+  `lib/shared`. DTOs stay in `data/`.
+- Entities are immutable, with `copyWith`.
+- Keep files to 200-400 lines, 800 at most.
+- Group imports with a blank line between groups: Dart, Flutter, packages, local.
+- Name providers `<noun>Provider` or `<noun>NotifierProvider`.
+- Build paths with `p.join` and `Directory.systemTemp`.
+- Tests restore process-wide state with `addTearDown`.
+- Never bypass TLS verification.
+
+## Text and localization
+
+- Put all user-facing text in `lib/l10n/app_en.arb`, with a description for
+  translators. Use ICU plurals, and do not join strings to build sentences.
+- Run `flutter gen-l10n` after changing it, and commit the result.
+- Use directional padding and alignment so right-to-left layouts work.
+
+Design records are in [docs/design](docs/design/README.md).
