@@ -1,0 +1,110 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:paperless_satchel/core/accounts/account.dart';
+import 'package:paperless_satchel/core/accounts/account_store.dart';
+import 'package:paperless_satchel/core/storage/account_database.dart';
+import 'package:paperless_satchel/core/storage/app_directories.dart';
+import 'package:paperless_satchel/core/storage/database_errors.dart';
+import 'package:paperless_satchel/core/storage/secret_store.dart';
+
+/// Storage errors need the user, so nothing is retried behind their back.
+Duration? _noRetry(int retryCount, Object error) => null;
+
+final secretStoreProvider = Provider<SecretStore>((ref) => DeviceSecretStore());
+
+final appDirectoriesProvider = FutureProvider<AppDirectories>(
+  (ref) => AppDirectories.ofDevice(),
+  retry: _noRetry,
+);
+
+final accountStoreProvider = FutureProvider<AccountStore>((ref) async {
+  final store = await AccountStore.open(
+    secrets: ref.watch(secretStoreProvider),
+    directories: await ref.watch(appDirectoriesProvider.future),
+  );
+  ref.onDispose(store.close);
+  return store;
+}, retry: _noRetry);
+
+class AccountsState extends Equatable {
+  const AccountsState({required this.accounts, required this.selectedId});
+
+  final List<AccountStatus> accounts;
+  final String? selectedId;
+
+  /// The account in use. It may have to log in again.
+  AccountStatus? get selected => byId(selectedId);
+
+  AccountStatus? byId(String? id) {
+    for (final status in accounts) {
+      if (status.account.id == id) return status;
+    }
+    return null;
+  }
+
+  @override
+  List<Object?> get props => [accounts, selectedId];
+
+  // Addresses and usernames stay out of logs.
+  @override
+  bool get stringify => false;
+}
+
+final accountsNotifierProvider =
+    AsyncNotifierProvider<AccountsNotifier, AccountsState>(
+      AccountsNotifier.new,
+      retry: _noRetry,
+    );
+
+class AccountsNotifier extends AsyncNotifier<AccountsState> {
+  @override
+  Future<AccountsState> build() async =>
+      _load(await ref.watch(accountStoreProvider.future));
+
+  Future<Account> add({
+    required Uri serverUrl,
+    required String username,
+    required String token,
+  }) => _change(
+    (store) =>
+        store.add(serverUrl: serverUrl, username: username, token: token),
+  );
+
+  Future<void> select(String id) => _change((store) => store.select(id));
+
+  Future<void> logOut(String id) => _change((store) => store.logOut(id));
+
+  Future<void> remove(String id) => _change((store) => store.remove(id));
+
+  /// Shows what is stored afterwards, also when [action] fails half way.
+  Future<T> _change<T>(Future<T> Function(AccountStore store) action) async {
+    final store = await ref.read(accountStoreProvider.future);
+    try {
+      return await action(store);
+    } finally {
+      state = await AsyncValue.guard(() => _load(store));
+    }
+  }
+
+  Future<AccountsState> _load(AccountStore store) async => AccountsState(
+    accounts: await store.list(),
+    selectedId: await store.selectedId(),
+  );
+}
+
+/// The database of the account with an ID. An error while it is logged out.
+final accountDatabaseProvider = FutureProvider.family<AccountDatabase, String>((
+  ref,
+  id,
+) async {
+  // Not selectAsync, which reports a change only later. Until then, this would
+  // still offer a database that has been closed.
+  ref.watch(
+    accountsNotifierProvider.select((state) => state.value?.byId(id)?.loggedIn),
+  );
+  final state = await ref.read(accountsNotifierProvider.future);
+  if (!(state.byId(id)?.loggedIn ?? false)) throw const NotLoggedInException();
+  final store = await ref.watch(accountStoreProvider.future);
+  return store.database(id);
+}, retry: _noRetry);

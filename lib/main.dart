@@ -1,7 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/app.dart';
 
 void main() {
-  runApp(const SatchelApp());
+  runApp(const ProviderScope(child: SatchelApp()));
 }

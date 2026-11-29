@@ -23,7 +23,7 @@ Prepares a clone. Safe to run again.
 
 - **Needs:** the pinned Flutter, git, and network access for packages.
 - **Does:** checks the Flutter version, runs `flutter pub get --enforce-lockfile` and
-  `flutter gen-l10n`, and sets `core.hooksPath` to `hooks` in this clone's git
+  `flutter gen-l10n`, generates code with `build_runner`, and sets `core.hooksPath` to `hooks` in this clone's git
   configuration. Stops with exit code 1 at the first failure.
 - **Tests:** `test/tools/setup_test.dart`.
 - **Design:** [project foundation](design/specs/2026-11-29-project-foundation.md).
@@ -32,8 +32,9 @@ Prepares a clone. Safe to run again.
 
 Lists what each level of work needs and how to fix what is missing. Changes nothing.
 
-- **Checks:** Flutter version, packages, pre-push hook, Docker with Compose 2.17 or
-  later, the Android SDK and, on a Mac, Xcode.
+- **Checks:** Flutter version, packages, generated code, pre-push hook, Docker with
+  Compose 2.17 or later, the Android SDK, on a Mac Xcode, and on Windows the C++ ATL
+  component of Visual Studio.
 - **Exit code:** 0 when nothing is missing, otherwise 1. You may not need every level.
 - **Side effect:** looking for Docker inside WSL starts WSL.
 - **Tests:** `test/tools/doctor_test.dart`.
@@ -44,7 +45,8 @@ Lists what each level of work needs and how to fix what is missing. Changes noth
 The checks shared by the pre-push hook and CI: format, localization, analysis, tests.
 Runs all of them even after a failure, then names those that failed.
 
-- **Needs:** packages. Does not fetch them.
+- **Needs:** packages and generated code. Does not make them. The first test run
+  downloads SQLCipher, which the `sqlite3` package checks against a hash.
 - **Changes:** regenerates `lib/l10n/generated`, and fails if that differs from what is
   committed. It does not change the format of files.
 - **Exit code:** 0 or 1.

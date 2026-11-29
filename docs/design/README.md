@@ -32,3 +32,4 @@ have no plans.
 | Test server | [spec](specs/2026-11-29-test-server.md) | | [paperless-ngx](findings/2026-11-29-paperless-ngx.md), [Docker in WSL](findings/2026-11-29-docker-in-wsl.md) |
 | App icon | [spec](specs/2026-11-29-app-icon.md) | | |
 | Documentation | [spec](specs/2026-11-29-documentation.md) | [plan](plans/2026-11-29-documentation.md) | |
+| Accounts and storage | [spec](specs/2026-11-29-accounts-storage.md) | [plan](plans/2026-11-29-accounts-storage.md) | [storage packages](findings/2026-11-29-storage-packages.md) |

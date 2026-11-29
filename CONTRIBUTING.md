@@ -24,6 +24,10 @@ the repository root:
 Setup also enables a pre-push hook that runs `dart tools/check.dart`: format,
 localization, analysis and tests.
 
+After changing a database table, run `dart run build_runner build`. Generated `*.g.dart`
+files are not committed. The databases hold data that exists nowhere else: raise the schema
+version, add a migration, and save the new schema in `drift_schemas/`.
+
 If the Flutter on your PATH is another version, put the pinned one first for
 that terminal, and tell the hook where it is:
 
@@ -70,8 +74,10 @@ Release targets are Android and iOS. The Windows target is for development only.
 | --- | --- |
 | `dart tools/check.dart` | Flutter |
 | `dart tools/test_server.dart test` | Docker with Compose 2.17 or later |
+| `integration_test/storage_test.dart`, which deletes all accounts | An emulator without data you need |
 | The app on Android | Android SDK, and an emulator or phone |
 | The app on iOS | A Mac with Xcode |
+| The app on Windows | Visual Studio with C++ ATL |
 
 ### Contract tests
 
