@@ -1,0 +1,48 @@
+# A disposable paperless-ngx server for tests. tools/test_server.dart starts it,
+# fills it and deletes it. Not for real documents.
+#
+# Update the version here and rebuild the export: dart tools/test_server.dart seed
+services:
+  broker:
+    image: docker.io/valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+    command: [valkey-server, --save, '', --appendonly, 'no']
+    volumes:
+      - broker:/data
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9
+    depends_on:
+      - broker
+    ports:
+      - 127.0.0.1:${SATCHEL_PORT:?}:8000
+    volumes:
+      - data:/usr/src/paperless/data
+      - media:/usr/src/paperless/media
+      - consume:/usr/src/paperless/consume
+      - export:/usr/src/paperless/export
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBENGINE: sqlite
+      PAPERLESS_SECRET_KEY: ${SATCHEL_SECRET_KEY:?}
+      PAPERLESS_TOKEN_THROTTLE_RATE: ${SATCHEL_LOGIN_LIMIT:?}
+      # Only set while building the export. An import needs an empty server.
+      PAPERLESS_ADMIN_USER: ${SATCHEL_ADMIN_USER:-}
+      PAPERLESS_ADMIN_PASSWORD: ${SATCHEL_ADMIN_PASSWORD:-}
+      # Keeps request details out of the export.
+      PAPERLESS_AUDIT_LOG_ENABLED: 'false'
+      PAPERLESS_ENABLE_UPDATE_CHECK: 'false'
+      # Nothing may change the data while tests run, such as emptying the trash.
+      PAPERLESS_EMAIL_TASK_CRON: disable
+      PAPERLESS_EMPTY_TRASH_TASK_CRON: disable
+      PAPERLESS_SANITY_TASK_CRON: disable
+      PAPERLESS_TRAIN_TASK_CRON: disable
+    healthcheck:
+      test: [CMD, curl, -fs, -S, -L, --max-time, '2', 'http://localhost:8000']
+      interval: 2s
+      timeout: 5s
+      retries: 90
+volumes:
+  broker:
+  data:
+  media:
+  consume:
+  export:

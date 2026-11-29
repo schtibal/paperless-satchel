@@ -29,6 +29,23 @@ jobs:
       - uses: ./.github/actions/flutter
       - run: dart tools/check.dart
 
+  contract:
+    name: Contract tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - run: dart tools/test_server.dart test
+      - name: Check that nothing is left running
+        if: always()
+        run: |
+          docker ps --all
+          test -z "$(docker ps --all --quiet)"
+          test -z "$(docker volume ls --quiet)"
+
   android:
     name: Android build
     runs-on: ubuntu-24.04

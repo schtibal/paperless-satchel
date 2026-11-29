@@ -1,0 +1,2 @@
+A plain text document.
+Made up for tests.
