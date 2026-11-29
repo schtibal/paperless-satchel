@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:paperless_satchel/app.dart';
@@ -23,5 +23,14 @@ void main() {
 
     final context = tester.element(find.byType(Scaffold));
     expect(Localizations.localeOf(context), const Locale('en'));
+  });
+
+  testWidgets('can translate built-in Material text', (tester) async {
+    await tester.pumpWidget(const SatchelApp());
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    final delegates = app.localizationsDelegates!
+        .whereType<LocalizationsDelegate<MaterialLocalizations>>();
+    expect(delegates.any((d) => d.isSupported(const Locale('de'))), isTrue);
   });
 }

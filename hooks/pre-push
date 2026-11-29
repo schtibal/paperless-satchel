@@ -16,4 +16,14 @@ fi
 # SDK and would read the wrong repository.
 unset $(git rev-parse --local-env-vars)
 
+# Optional, when the Flutter on PATH is not the pinned version.
+sdk=$(git config --get satchel.flutterSdk)
+if [ -n "$sdk" ]; then
+  if command -v cygpath >/dev/null; then
+    sdk=$(cygpath -u "$sdk")
+  fi
+  PATH="$sdk/bin:$PATH"
+  export PATH
+fi
+
 exec dart tools/check.dart
