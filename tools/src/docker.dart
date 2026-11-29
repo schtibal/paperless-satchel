@@ -66,29 +66,54 @@ class Docker {
     };
   }
 
-  /// Runs Docker and returns its output. Throws if it fails.
+  /// Runs Docker, sends it [input] if there is any, and returns its output.
+  /// Throws if it fails.
   Future<String> run(
     List<String> arguments, {
     required String directory,
     Map<String, String> variables = const {},
+    String? input,
   }) async {
     final full = command(arguments, directory: directory);
-    final result = await Process.run(
+    final process = await Process.start(
       full.first,
       full.sublist(1),
       workingDirectory: directory,
       environment: environment(variables),
-      stdoutEncoding: utf8,
-      stderrEncoding: utf8,
     );
-    if (result.exitCode == 0) return result.stdout as String;
+    final output = process.stdout.transform(utf8.decoder).join();
+    final errors = process.stderr.transform(utf8.decoder).join();
+    if (input != null) process.stdin.write(input);
+    await process.stdin.close();
+    final code = await process.exitCode;
+    if (code == 0) return output;
     throw ProcessException(
       full.first,
       full.sublist(1),
-      '${result.stdout}\n${result.stderr}'.trim(),
-      result.exitCode,
+      '${await output}\n${await errors}'.trim(),
+      code,
     );
   }
+
+  /// Keeps WSL running after this program ends, until [container] stops. Windows
+  /// opens a terminal window for that, which shows [notice].
+  Future<void> keepAwakeUntilStopped(String container, String notice) async {
+    if (!inWsl) return;
+    final full = waitCommand(container);
+    await Process.start(
+      full.first,
+      full.sublist(1),
+      environment: environment({'SATCHEL_NOTICE': notice}),
+      mode: ProcessStartMode.detached,
+    );
+  }
+
+  /// The notice is in the environment, because quoting it for Windows, WSL and a
+  /// shell would be fragile.
+  List<String> waitCommand(String container) => [
+    ...['wsl.exe', '--exec', 'sh', '-c'],
+    'printenv SATCHEL_NOTICE; exec docker wait $container',
+  ];
 
   /// Keeps WSL running. It stops within seconds of the last program on Windows
   /// that uses it, even with containers running. Returns what ends that.

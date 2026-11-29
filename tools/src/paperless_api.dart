@@ -22,6 +22,12 @@ class ApiResponse {
       (object['results']! as List<Object?>).cast<Map<String, Object?>>();
 }
 
+/// A client that ignores proxy settings. These servers are on this computer, and
+/// their tokens must not go anywhere else.
+HttpClient directHttpClient() => HttpClient()
+  ..findProxy = ((_) => 'DIRECT')
+  ..connectionTimeout = const Duration(seconds: 10);
+
 /// A minimal client for the test server, so that building data and testing the
 /// server do not depend on the app.
 class PaperlessApi {
@@ -133,7 +139,7 @@ class PaperlessApi {
     List<int>? raw,
     String contentType = 'application/json',
   }) async {
-    final client = HttpClient();
+    final client = directHttpClient();
     try {
       final uri = base.replace(path: '/api/$path', queryParameters: query);
       final request = await client.openUrl(method, uri);

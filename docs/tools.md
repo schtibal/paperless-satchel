@@ -13,6 +13,8 @@ here.
 | Update the pseudo-locale | `dart tools/pseudo_locale.dart` |
 | Run the contract tests | `dart tools/test_server.dart test` |
 | Use a disposable server | `dart tools/test_server.dart run <command>` |
+| Start a server that keeps its data | `dart tools/dev_server.dart start` |
+| Bring back its demo data | `dart tools/dev_server.dart reset` |
 | Rebuild the test data | `dart tools/test_server.dart seed` |
 
 ## Setup and checks
@@ -129,32 +131,67 @@ Runs work against a disposable paperless-ngx server, filled from
   after success, failure and Ctrl+C. After a forced kill, they stay until a run at least
   two hours later, which deletes projects named `satchel-test-<time>-<random>` only.
 - **WSL:** kept awake until the tool ends.
-- **Tests:** `test/tools/{docker,export_files,synthetic_pdf,test_server}_test.dart`.
+- **Tests:** `test/tools/{contract_guard,docker,export_files,synthetic_pdf,test_server}_test.dart`.
 
 Commands that `test` and `run` start receive these variables:
 
 | Variable | Holds |
 |---|---|
 | `SATCHEL_TEST_URL` | The server's address |
+| `SATCHEL_TEST_SERVER` | The server's name, which its login page shows |
 | `SATCHEL_TEST_ADMIN_TOKEN` | A token for `admin`, who can change everything |
 | `SATCHEL_TEST_READER_TOKEN` | A token for `reader`, who sees only the export |
 
 **Never set these to a real server.** The contract tests upload and delete a document
-with the admin token. A guard is planned in
-[#22](https://github.com/schtibal/paperless-satchel/issues/22).
+with the admin token. They refuse an address that is not `http://127.0.0.1:<port>`, and a
+server that does not show the name of a disposable server, such as the dev server. See
+[the guard](design/specs/2026-11-30-dev-server.md#guard-for-the-contract-tests).
 
 To reach the server from Android, use the port that `run` shows: `10.0.2.2:<port>` in an
 emulator, or `adb reverse tcp:8000 tcp:<port>` and then `127.0.0.1:8000`.
 
+### `tools/dev_server.dart`
+
+A server for interactive work, filled with demo data on first use. Its data is kept. There
+is one per computer, shared by all clones.
+
+| Command | Does |
+|---|---|
+| `start` | Starts it with the data it has. The first time, or after a first start that did not finish, creates and fills it. Shows its address and users |
+| `stop` | Stops it, and keeps the data |
+| `reset` | **Deletes all its data**, and fills it again |
+| `delete` | **Deletes it with all its data**. The images stay |
+| `status` | Says whether it exists and runs, and shows its address and users |
+
+- **Needs:** the same as `tools/test_server.dart`, and port 8010.
+- **Server:** `http://127.0.0.1:8010`, with the users and password of the test server.
+  Logins are not limited. The Compose project is `satchel-dev`.
+- **From Android:** `10.0.2.2:8010` in an emulator, or
+  `adb reverse tcp:8010 tcp:8010` and then `127.0.0.1:8010` on a phone.
+- **After a restart of the computer or of WSL:** run `start` again.
+- **After an update of paperless-ngx in `compose.yaml`:** `start` refuses data of another
+  version. `reset` replaces it.
+- **Exit code:** 0, 64 for wrong usage, otherwise 1. `status` gives 0 in every state.
+- **Leaves behind:** containers, volumes and a network until `delete`, and an empty
+  `satchel-dev-server.lock` in the temporary folder. The secret key is in the data volume.
+- **WSL:** kept awake until `stop` by a `docker wait` in a terminal window of its own, which
+  shows the address, users and password, passed on as `SATCHEL_NOTICE`. Closing the window
+  can stop the server, and keeps the data. The terminal you ran `start` in can be closed.
+  Each further `start` opens another window. All close with the server.
+- **Tests:** `test/tools/{dev_server,seed_record}_test.dart`.
+- **Design:** [dev server](design/specs/2026-11-30-dev-server.md),
+  [findings](design/findings/2026-11-30-dev-server.md).
+
 ### `tools/paperless/compose.yaml`
 
 The server: paperless-ngx with SQLite, and Valkey, both pinned by digest. Scheduled
-tasks that could change the data are off. Use it through `tools/test_server.dart`,
-which sets:
+tasks that could change the data are off. Use it through `tools/test_server.dart` and
+`tools/dev_server.dart`, which set:
 
 | Variable | Holds |
 |---|---|
 | `SATCHEL_PORT` | The port on `127.0.0.1` |
+| `SATCHEL_SERVER_NAME` | The Compose project, shown as the server's name |
 | `SATCHEL_SECRET_KEY` | A secret key, new for each server |
 | `SATCHEL_LOGIN_LIMIT` | The rate limit for logins, such as `5/min` |
 | `SATCHEL_ADMIN_USER`, `SATCHEL_ADMIN_PASSWORD` | The first user. Only for `seed`, because an import needs an empty server |
@@ -164,7 +201,9 @@ version in `contract_test/versions_test.dart`, and record what changed in
 `docs/design/findings`.
 
 The shared code in `tools/src` is not run directly: `docker.dart` (finds Docker),
-`test_server.dart` (the server's life), `paperless_api.dart` (a small client that does
+`paperless_server.dart` (a server), `test_server.dart` (the life of a disposable one),
+`dev_server.dart` (the rules for the kept one), `seed_record.dart` (what made its data),
+`server_name.dart` (reads a server's name), `paperless_api.dart` (a small client that does
 not depend on the app), `seed_data.dart` (the data), `synthetic_pdf.dart` (made-up PDFs)
 and `export_files.dart` (names exported files after document IDs).
 

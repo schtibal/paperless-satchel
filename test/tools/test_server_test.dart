@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tools/src/docker.dart';
+import '../../tools/src/paperless_server.dart';
 import '../../tools/src/test_server.dart';
 import '../../tools/test_server.dart';
 
@@ -13,6 +14,14 @@ void main() {
   group('project names', () {
     test('are unique', () {
       expect(newProjectName(now), isNot(newProjectName(now)));
+    });
+
+    test('are recognized, and no others are', () {
+      expect(isTestServerName(newProjectName(now)), isTrue);
+      const others = ['satchel-dev', 'satchel-test', 'x satchel-test-1-a', ''];
+      for (final other in others) {
+        expect(isTestServerName(other), isFalse, reason: other);
+      }
     });
 
     test('are valid for Compose', () {
@@ -29,7 +38,12 @@ void main() {
     });
 
     test('never includes projects that are not ours', () {
-      const others = ['paperless', 'satchel-test', 'satchel-test-x-y'];
+      const others = [
+        'paperless',
+        'satchel-dev',
+        'satchel-test',
+        'satchel-test-x-y',
+      ];
 
       expect(abandonedProjects(others, now), isEmpty);
     });
@@ -118,7 +132,7 @@ void main() {
   });
 }
 
-class _FakeServer extends TestServer {
+class _FakeServer extends PaperlessServer {
   _FakeServer()
     : super(
         docker: const Docker(inWsl: false),
