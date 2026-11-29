@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +14,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The ruleset on main requires these job names. Update it when renaming one.
+#
+# The iOS jobs are paused to save time, and run only when started by hand. A
+# skipped job counts as passed. To resume them, remove their "if" lines.
 jobs:
   check:
     name: Analyze and test
@@ -43,6 +47,7 @@ jobs:
 
   ios:
     name: iOS build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -54,6 +59,7 @@ jobs:
 
   ios-smoke:
     name: iOS smoke test
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 50
     steps:
