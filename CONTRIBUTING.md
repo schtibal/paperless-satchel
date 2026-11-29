@@ -38,6 +38,9 @@ Release targets are Android and iOS. The Windows target is for development only.
 
 - Link an issue with `Closes #12`, or `Part of #12` if it stays open.
 - Include screenshots for UI changes.
+- Add design records as [docs/design](docs/design/README.md) says: a spec and a plan
+  before the code, and findings in the same pull request.
+- Describe new or changed tools in [docs/tools.md](docs/tools.md).
 - Run `dart tools/check.dart` first. CI runs it too, and builds for Android.
   The iOS jobs are paused, and run only when started by hand.
 
@@ -103,4 +106,5 @@ Docker can run on your computer or, on Windows, in your default WSL distribution
   `--dart-define=SATCHEL_PSEUDO=true`.
 - Use directional padding and alignment so right-to-left layouts work.
 
-Design records are in [docs/design](docs/design/README.md).
+Design records are in [docs/design](docs/design/README.md), and all tools are described
+in [docs/tools.md](docs/tools.md).
