@@ -14,7 +14,7 @@ with or endorsed by the Paperless-ngx project.
 - Certificates always verified, with support for private certificate authorities
 - Encrypted local database for browsing offline
 - Uploads that survive a lost connection
-- One Flutter codebase, translated from the start
+- One Flutter codebase, ready for translation from the start
 
 ## License
 

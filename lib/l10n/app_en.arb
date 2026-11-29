@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "Paperless Satchel",
+  "@appTitle": {
+    "description": "Name of the app. It is a product name, so do not translate it."
+  },
+  "appSubtitle": "For Paperless-ngx servers",
+  "@appSubtitle": {
+    "description": "Shown with the app name to say which server the app works with. Do not translate the name Paperless-ngx."
+  }
+}
