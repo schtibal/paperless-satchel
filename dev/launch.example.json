@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dev server, from an Android emulator",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define=SATCHEL_DEV_SERVER=http://10.0.2.2:8010",
+        "--dart-define=SATCHEL_DEV_USERNAME=admin"
+      ]
+    },
+    {
+      "name": "Dev server, from Windows or a phone",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define=SATCHEL_DEV_SERVER=http://127.0.0.1:8010",
+        "--dart-define=SATCHEL_DEV_USERNAME=admin"
+      ]
+    },
+    {
+      "name": "Own server, from dev/local.json",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=dev/local.json"]
+    }
+  ]
+}

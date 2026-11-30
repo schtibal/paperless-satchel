@@ -20,7 +20,8 @@ problems of a server show up first.
 - **Another account:** the account menu leads to an empty form. Going back cancels.
 - **While it runs:** nothing can be sent twice, and it can be cancelled until the account is being
   stored. Leaving the page cancels it too.
-- **Prefill:** a provider with address, username and password, empty for now, for #23.
+- **Prefill:** a provider with address, username and password, empty in release builds. See
+  [a server for development builds](2026-11-30-dev-settings.md).
 
 ## Errors
 

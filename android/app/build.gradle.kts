@@ -51,6 +51,13 @@ android {
     }
 
     buildTypes {
+        // Cannot touch the data of a release. Flutter adds the profile build.
+        for (name in listOf("debug", "profile")) {
+            getByName(name) {
+                applicationIdSuffix = ".dev"
+                manifestPlaceholders["appName"] = "Satchel Dev"
+            }
+        }
         release {
             if (isTestBuild) {
                 applicationIdSuffix = ".test"
