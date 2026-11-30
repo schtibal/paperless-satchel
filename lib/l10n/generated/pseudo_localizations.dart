@@ -168,4 +168,71 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   @override
   String get loginErrorNotStored =>
       '[Ţĥé åççöûñţ çöûļð ñöţ bé šţöŕéð öñ ţĥîš ðévîçé, åñð ñöţĥîñĝ ŵåš kéþţ. Ţŕý åĝåîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get menuDocuments => '[Ðöçûméñţš ~~~~]';
+
+  @override
+  String get menuInbox => '[Îñböx ~~]';
+
+  @override
+  String get menuSavedViews => '[Šåvéð vîéŵš ~~~~~]';
+
+  @override
+  String get menuTags => '[Ţåĝš ~~]';
+
+  @override
+  String get menuCorrespondents => '[Çöŕŕéšþöñðéñţš ~~~~~~]';
+
+  @override
+  String get menuTypes => '[Ţýþéš ~~]';
+
+  @override
+  String get menuStorage => '[Šţöŕåĝé ~~~]';
+
+  @override
+  String get menuSettings => '[Šéţţîñĝš ~~~~]';
+
+  @override
+  String get showMenu => '[Šĥöŵ méñû ~~~~]';
+
+  @override
+  String get hideMenu => '[Hîðé méñû ~~~~]';
+
+  @override
+  String get notAvailableYet =>
+      '[Ţĥîš þåĝé îš ñöţ åvåîļåbļé ýéţ. ~~~~~~~~~~~~~]';
+
+  @override
+  String get noDocuments => '[Ţĥéŕé åŕé ñö ðöçûméñţš. ~~~~~~~~~~]';
+
+  @override
+  String get documentsErrorConnection =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Çĥéçk ýöûŕ ñéţŵöŕk, öŕ ţŕý åĝåîñ ļåţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentsErrorOther =>
+      '[Ţĥé ðöçûméñţš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentNotFound => '[Ţĥîš ðöçûméñţ ŵåš ñöţ föûñð. ~~~~~~~~~~~~]';
+
+  @override
+  String get documentTitle => '[Ðöçûméñţ ~~~~]';
+
+  @override
+  String get closeDocument => '[Çļöšé ðöçûméñţ ~~~~~~]';
+
+  @override
+  String get documentPlaceholder =>
+      '[Ţĥé ðöçûméñţ îţšéļf çåññöţ bé šĥöŵñ ýéţ. ~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentInfo => '[Îñfö ~~]';
+
+  @override
+  String get documentTitleLabel => '[Ţîţļé ~~]';
+
+  @override
+  String get documentCreatedLabel => '[Çŕéåţéð ~~~]';
 }

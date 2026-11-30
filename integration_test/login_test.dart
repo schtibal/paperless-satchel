@@ -57,7 +57,12 @@ void main() {
       final body = await utf8.decodeStream(request);
       final response = request.response;
       response.headers.contentType = ContentType.json;
-      if (request.method == 'GET') {
+      if (request.uri.path == '/api/documents/') {
+        response.write(
+          '{"count":1,"next":null,"results":'
+          '[{"id":7,"title":"Made-up bill","created":"2026-01-15"}]}',
+        );
+      } else if (request.method == 'GET') {
         response.statusCode = HttpStatus.methodNotAllowed;
         response.headers.set('Allow', 'POST, OPTIONS');
         response.write('{}');
@@ -71,7 +76,7 @@ void main() {
       await response.close();
     });
 
-    final home = find.widgetWithText(AppBar, 'Paperless Satchel');
+    final home = find.widgetWithText(AppBar, 'Documents');
     final login = find.widgetWithText(AppBar, 'Log in');
     Future<void> type(String label, String text) async {
       final field = find.widgetWithText(TextField, label);
@@ -103,6 +108,14 @@ void main() {
     await tap(tester, submit);
     await waitFor(tester, home);
     expect(logins, 1);
+
+    await tap(tester, find.text('Made-up bill'));
+    await waitFor(
+      tester,
+      find.text('The document itself cannot be shown yet.'),
+    );
+    await tap(tester, find.byTooltip('Close document'));
+    await waitFor(tester, home);
 
     await stop(tester);
     await start(tester);

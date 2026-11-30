@@ -4,12 +4,38 @@ import 'package:go_router/go_router.dart';
 
 import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/home/presentation/home_page.dart';
+import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
+import 'package:paperless_satchel/features/home/presentation/menu_entry_page.dart';
 
-/// Home, with the other pages of an account below it.
-GoRoute homeRoute(List<RouteBase> accountRoutes) => GoRoute(
-  path: AppPaths.accountPattern,
-  // Nothing of one account's page is kept for another.
-  builder: (_, state) =>
-      HomePage(key: ValueKey('home-${state.pathParameters[AppPaths.account]}')),
-  routes: accountRoutes,
+/// The main menu around [accountRoute] and the pages below it.
+ShellRoute homeRoute(GoRoute accountRoute) => ShellRoute(
+  builder: (_, state, child) {
+    final accountId = state.pathParameters[AppPaths.account]!;
+    final below = state.uri.pathSegments.skip(2).firstOrNull;
+    return HomePage(
+      // Nothing of one account's page is kept for another.
+      key: ValueKey('home-$accountId'),
+      accountId: accountId,
+      selected: MenuEntry.values.firstWhere(
+        (entry) => entry.path == below,
+        orElse: () => MenuEntry.documents,
+      ),
+      documentOpen: below == AppPaths.documents,
+      child: child,
+    );
+  },
+  routes: [accountRoute],
 );
+
+/// The pages of the main menu, other than the first.
+final menuEntryRoutes = <RouteBase>[
+  for (final entry in MenuEntry.values)
+    if (entry != MenuEntry.documents)
+      GoRoute(
+        path: entry.path,
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: MenuEntryPage(entry: entry),
+        ),
+      ),
+];

@@ -15,6 +15,7 @@ import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/app_directories.dart';
+import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/home/presentation/home_page.dart';
 import 'package:paperless_satchel/features/login/presentation/add_account_page.dart';
 import 'package:paperless_satchel/features/login/presentation/login_page.dart';
@@ -26,6 +27,7 @@ import 'package:paperless_satchel/l10n/pseudo_locale.dart';
 
 import 'support/fake_accounts.dart';
 import 'support/fake_app_directories.dart';
+import 'support/fake_documents.dart';
 import 'support/fake_http_client.dart';
 import 'support/fake_secret_store.dart';
 import 'support/fake_start.dart';
@@ -61,6 +63,7 @@ void main() {
         accountsNotifierProvider.overrideWith(
           () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
         ),
+        documentsOverride(),
       ], pseudo: pseudo);
       await tester.pumpAndSettle();
     }
@@ -75,7 +78,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       await pumpHome(tester);
 
-      final context = tester.element(find.byType(Scaffold));
+      final context = tester.element(find.byType(HomePage));
       expect(Localizations.localeOf(context), const Locale('en'));
     });
 
@@ -97,7 +100,7 @@ void main() {
       await pumpHome(tester, pseudo: true);
 
       expect(find.byType(RichText), findsWidgets);
-      expect(tester.unlocalizedText(), isEmpty);
+      expect(tester.unlocalizedText(content: fakeDocumentText), isEmpty);
     });
 
     for (final brightness in Brightness.values) {
@@ -257,6 +260,7 @@ void main() {
       await waitFor(tester, find.byType(LoginPage));
       expectLoginTo('anna');
 
+      server.answer = paperlessAnswer;
       await logIn(tester, 'anna');
     });
 
@@ -349,6 +353,26 @@ void main() {
       await typeLogin(tester);
       await waitFor(tester, find.byType(HomePage));
       expect((await stored(tester)).single.account, account);
+    });
+
+    testWidgets('a login shows the documents of the server', (tester) async {
+      await startApp(tester);
+      await typeFirstLogin(tester);
+      await waitFor(tester, find.text('Made-up bill'));
+      await tester.tap(find.text('Made-up bill'));
+      await waitFor(tester, find.byType(DocumentPage));
+    });
+
+    testWidgets('a token that is refused for documents leads to login', (
+      tester,
+    ) async {
+      await startApp(tester);
+      server.answer = (request) => request.url.path.endsWith('/documents/')
+          ? answer(401, '{}')
+          : paperlessAnswer(request);
+      await waitFor(tester, find.byType(LoginPage));
+      await typeLogin(tester, address: 'docs.example.com', username: 'anna');
+      await waitFor(tester, find.text(_l10n.loginAgain));
     });
 
     testWidgets('a wrong login stays on the login page', (tester) async {

@@ -23,6 +23,8 @@ class AccountMenuButton extends ConsumerWidget {
       tooltip: AppLocalizations.of(context).accounts,
       onPressed: () => showModalBottomSheet<void>(
         context: context,
+        // The router closes what is there when the account changes.
+        useRootNavigator: true,
         isScrollControlled: true,
         useSafeArea: true,
         builder: (_) => const AccountList(),

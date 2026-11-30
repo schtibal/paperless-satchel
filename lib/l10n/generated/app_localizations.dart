@@ -106,7 +106,7 @@ abstract class AppLocalizations {
   /// **'For Paperless-ngx servers'**
   String get appSubtitle;
 
-  /// Read out by screen readers while the app starts.
+  /// Read out by screen readers while something loads.
   ///
   /// In en, this message translates to:
   /// **'Loading'**
@@ -351,6 +351,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The account could not be stored on this device, and nothing was kept. Try again.'**
   String get loginErrorNotStored;
+
+  /// Entry of the main menu, and the title of its page: all documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get menuDocuments;
+
+  /// Entry of the main menu, and the title of its page: documents that are new.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get menuInbox;
+
+  /// Entry of the main menu, and the title of its page: lists of documents that the user has saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved views'**
+  String get menuSavedViews;
+
+  /// Entry of the main menu, and the title of its page: the tags of documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get menuTags;
+
+  /// Entry of the main menu, and the title of its page: the people and organizations that documents come from.
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondents'**
+  String get menuCorrespondents;
+
+  /// Entry of the main menu, and the title of its page: the types of documents, such as invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Types'**
+  String get menuTypes;
+
+  /// Entry of the main menu, and the title of its page: where the server stores documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get menuStorage;
+
+  /// Entry of the main menu, and the title of its page: settings of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get menuSettings;
+
+  /// Button that shows the main menu at the side of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Show menu'**
+  String get showMenu;
+
+  /// Button that hides the main menu at the side of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide menu'**
+  String get hideMenu;
+
+  /// Shown on a page that has not been built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is not available yet.'**
+  String get notAvailableYet;
+
+  /// Shown instead of the list of documents when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no documents.'**
+  String get noDocuments;
+
+  /// Shown instead of documents when there is no connection, or no answer in time.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. Check your network, or try again later.'**
+  String get documentsErrorConnection;
+
+  /// Shown instead of documents when loading them failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The documents could not be loaded.'**
+  String get documentsErrorOther;
+
+  /// Shown instead of a document that does not exist.
+  ///
+  /// In en, this message translates to:
+  /// **'This document was not found.'**
+  String get documentNotFound;
+
+  /// Title of the page of a document whose own title is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get documentTitle;
+
+  /// Button that closes the document.
+  ///
+  /// In en, this message translates to:
+  /// **'Close document'**
+  String get closeDocument;
+
+  /// Shown in place of the pages of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'The document itself cannot be shown yet.'**
+  String get documentPlaceholder;
+
+  /// Button that shows or hides the details of a document, and their title.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get documentInfo;
+
+  /// Label of the title in the details of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get documentTitleLabel;
+
+  /// Label of the date in the details of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get documentCreatedLabel;
 }
 
 class _AppLocalizationsDelegate
