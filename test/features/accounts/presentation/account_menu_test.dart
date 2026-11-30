@@ -1,13 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/account_store.dart';
+import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
+import '../../../support/fake_start.dart';
 import '../../../support/layouts.dart';
 import '../../../support/pump_app.dart';
 
@@ -34,7 +38,12 @@ void main() {
     );
     await tester.pumpApp(
       _page(),
-      overrides: [accountsNotifierProvider.overrideWith(() => accounts)],
+      overrides: [
+        accountsNotifierProvider.overrideWith(() => accounts),
+        startNotifierProvider.overrideWith(
+          () => FakeStart(LoggedIn(fakeAccount('a'))),
+        ),
+      ],
     );
   }
 
@@ -181,6 +190,48 @@ void main() {
     expect(find.text('user-a'), findsOneWidget);
   });
 
+  group('adding an account', () {
+    for (final (state, path) in <(StartState, String?)>[
+      (LoggedIn(fakeAccount('a')), '/accounts/a/add'),
+      (LoginNeeded(fakeAccount('a')), '/login/add'),
+      (const LoginNeeded(null), '/login/add'),
+      (const StorageFailed(updateNeeded: false), null),
+    ]) {
+      testWidgets('for ${state.runtimeType} leads to $path', (tester) async {
+        final router = GoRouter(
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => _page()),
+            GoRoute(path: '/:rest(.*)', builder: (_, _) => const SizedBox()),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              accountsNotifierProvider.overrideWith(
+                () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
+              ),
+              startNotifierProvider.overrideWith(() => FakeStart(state)),
+            ],
+            child: MaterialApp.router(
+              routerConfig: router,
+              localizationsDelegates: const [AppLocalizations.delegate],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _open(tester);
+        if (path == null) {
+          expect(find.text(_l10n.addAccount), findsNothing);
+          return;
+        }
+        await tap(tester, find.text(_l10n.addAccount));
+        expect('${router.routeInformationProvider.value.uri}', path);
+        expect(find.text('user-a'), findsNothing);
+      });
+    }
+  });
+
   group('when it fails, says so and stays open:', () {
     final actions = <String, Future<void> Function(WidgetTester tester)>{
       'switching': (tester) => tap(tester, find.text('user-b')),
@@ -217,6 +268,9 @@ void main() {
       _page,
       open: _open,
       overrides: () => [
+        startNotifierProvider.overrideWith(
+          () => FakeStart(LoggedIn(fakeAccount('a'))),
+        ),
         accountsNotifierProvider.overrideWith(
           () => FakeAccounts([
             fakeStatus('a'),
@@ -242,6 +296,9 @@ void main() {
         await tap(tester, find.byIcon(Icons.more_vert).first);
       },
       overrides: () => [
+        startNotifierProvider.overrideWith(
+          () => FakeStart(LoggedIn(fakeAccount('a'))),
+        ),
         accountsNotifierProvider.overrideWith(
           () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
         ),
@@ -259,6 +316,9 @@ void main() {
         await tap(tester, find.byIcon(Icons.delete_outline));
       },
       overrides: () => [
+        startNotifierProvider.overrideWith(
+          () => FakeStart(LoggedIn(fakeAccount('a'))),
+        ),
         accountsNotifierProvider.overrideWith(
           () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
         ),

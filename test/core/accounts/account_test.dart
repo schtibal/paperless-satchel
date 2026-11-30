@@ -19,7 +19,16 @@ void main() {
       });
     }
 
-    for (final input in ['', '   ', 'ftp://example.com', 'https://']) {
+    for (final input in [
+      '',
+      '   ',
+      'ftp://example.com',
+      'https://',
+      'example.com:0',
+      'example.com:65536',
+      'example.com:x',
+      'my server',
+    ]) {
       test('refuses "$input"', () {
         expect(() => normalizeServerUrl(input), throwsFormatException);
       });

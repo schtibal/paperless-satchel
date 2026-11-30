@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
 
 import 'package:paperless_satchel/core/accounts/account.dart';
 import 'package:paperless_satchel/core/accounts/account_store.dart';
@@ -45,6 +46,19 @@ void main() {
 
   Matcher throwsSecretError() => throwsA(isA<SecretStoreException>());
 
+  /// Makes the app database refuse changes to [table], as a full disk would.
+  void refuseChangesTo(String table) {
+    final database = sqlite3.open(p.join(directories.databases.path, 'app.db'));
+    database.execute('PRAGMA key = "x\'${secrets.values['key.app']}\'"');
+    for (final change in ['INSERT', 'UPDATE']) {
+      database.execute(
+        'CREATE TRIGGER refuse_${table}_$change BEFORE $change ON $table '
+        "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+      );
+    }
+    database.close();
+  }
+
   group('adding', () {
     test('selects the account and survives a restart', () async {
       final account = await add();
@@ -63,6 +77,51 @@ void main() {
       expect((await store.secrets(account.id)).token, 'new token');
       expect(await (await store.database(account.id)).setting('sort'), 'title');
       expect(await store.list(), hasLength(1));
+    });
+
+    for (final table in ['accounts', 'settings']) {
+      test('leaves no secret when "$table" cannot be written', () async {
+        final before = secrets.values.keys.toSet();
+        refuseChangesTo(table);
+        await expectLater(add(), throwsException);
+        expect(secrets.values.keys.toSet(), before);
+        expect(await store.list(), isEmpty);
+      });
+    }
+
+    for (final step in ['write key.', 'write token.']) {
+      test('leaves no secret when it fails at "$step"', () async {
+        final before = secrets.values.keys.toSet();
+        secrets.failWhen = (operation) => operation.startsWith(step);
+        await expectLater(add(), throwsSecretError());
+        expect(secrets.values.keys.toSet(), before);
+      });
+    }
+
+    test('again puts the earlier token back when it fails', () async {
+      final account = await add();
+      refuseChangesTo('settings');
+      await expectLater(add('user', 'new token'), throwsException);
+      expect((await store.secrets(account.id)).token, 'token');
+    });
+
+    test('again after a logout leaves no token when it fails', () async {
+      final account = await add();
+      await store.logOut(account.id);
+      refuseChangesTo('settings');
+      await expectLater(add('user', 'new token'), throwsException);
+      expect((await store.list()).single.loggedIn, isFalse);
+      expect((await store.list()).single.loginNumber, 0);
+    });
+
+    test('reports the first error when cleaning up fails too', () async {
+      secrets.failWhen = (operation) =>
+          operation.startsWith('write token.') ||
+          operation.startsWith('delete');
+      await expectLater(add(), throwsSecretError());
+      secrets.failWhen = null;
+      await restart();
+      expect(secrets.values.keys, ['key.app']);
     });
 
     for (final step in ['write key.', 'write token.']) {

@@ -10,5 +10,8 @@ abstract final class AppPaths {
   /// Pages of an account are below this.
   static const accountPattern = '/accounts/:$account';
 
+  /// The part after the first page of a state, where the user can add an account.
+  static const addAccount = 'add';
+
   static String home(String accountId) => '/accounts/$accountId';
 }

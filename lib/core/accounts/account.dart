@@ -56,6 +56,10 @@ Uri normalizeServerUrl(String input) {
   if (uri.scheme != 'https' && uri.scheme != 'http') {
     throw const FormatException('Not an HTTP address');
   }
+  // Spaces and such are encoded, and no host has them.
+  if (uri.host.contains('%') || uri.port < 1 || uri.port > 65535) {
+    throw const FormatException('Not a server address');
+  }
   if (uri.userInfo.isNotEmpty) {
     throw const FormatException('A server address must not hold a login');
   }

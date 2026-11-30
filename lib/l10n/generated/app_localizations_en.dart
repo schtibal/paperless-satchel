@@ -25,13 +25,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginAgain => 'Log in again to continue.';
 
   @override
-  String get loginPlaceholder =>
-      'You cannot log in yet in this version of the app.';
-
-  @override
-  String get serverLabel => 'Server';
-
-  @override
   String get usernameLabel => 'Username';
 
   @override
@@ -88,4 +81,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountChangeFailed => 'That did not work. Try again.';
+
+  @override
+  String get serverAddressLabel => 'Server address';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get loggingIn => 'Logging in';
+
+  @override
+  String get addAccount => 'Add account';
+
+  @override
+  String get enterServerAddress => 'Enter the address of your server.';
+
+  @override
+  String get enterUsername => 'Enter your username.';
+
+  @override
+  String get enterPassword => 'Enter your password.';
+
+  @override
+  String get plainHttpWarning =>
+      'This address is not encrypted. Others in the network could read your password and documents. Use https if your server offers it.';
+
+  @override
+  String get loginErrorNoConnection =>
+      'The server cannot be reached. Check the address and your network.';
+
+  @override
+  String get loginErrorTimeout =>
+      'The server took too long to answer. Check the address and your network, or try again later.';
+
+  @override
+  String get loginErrorCertificate =>
+      'The certificate of the server is not trusted, so nothing was sent. Check the address, or ask the person who runs the server.';
+
+  @override
+  String get loginErrorNotPaperless =>
+      'There is no Paperless-ngx server at this address. Check it, including the part after the server name.';
+
+  @override
+  String get loginErrorVersion =>
+      'This version of Paperless-ngx does not work with the app. The server, or the app, needs an update.';
+
+  @override
+  String get loginErrorWrong => 'Username or password is wrong.';
+
+  @override
+  String loginErrorLimit(int seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Too many attempts. Wait $secondsString seconds and try again.',
+      one: 'Too many attempts. Wait 1 second and try again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get loginErrorLimitUnknown =>
+      'Too many attempts. Wait a few minutes and try again.';
+
+  @override
+  String get loginErrorServer => 'The server has a problem. Try again later.';
+
+  @override
+  String get loginErrorUnexpected =>
+      'The server gave an answer that the app does not understand. Check the address, or ask the person who runs the server.';
+
+  @override
+  String get loginErrorNotStored =>
+      'The account could not be stored on this device, and nothing was kept. Try again.';
 }
