@@ -10,5 +10,8 @@ import 'package:paperless_satchel/core/storage/app_directories.dart';
 AppDirectories fakeAppDirectories() {
   final root = Directory.systemTemp.createTempSync('satchel_test_');
   addTearDown(() => root.deleteSync(recursive: true));
-  return AppDirectories(databases: Directory(p.join(root.path, 'databases')));
+  return AppDirectories(
+    databases: Directory(p.join(root.path, 'databases')),
+    cache: Directory(p.join(root.path, 'cache')),
+  );
 }

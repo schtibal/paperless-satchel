@@ -42,7 +42,8 @@ http.StreamedResponse paperlessAnswer(http.BaseRequest request) =>
       ('GET', final path) when path.endsWith('/api/documents/') => answer(
         200,
         '{"count":1,"next":null,"results":'
-        '[{"id":7,"title":"Made-up bill","created":"2026-01-15"}]}',
+        '[{"id":7,"title":"Made-up bill","created":"2026-01-15",'
+        '"modified":"2026-11-30T13:04:09.798525Z"}]}',
       ),
       ('GET', _) => answer(405, '{}', headers: {'allow': 'POST, OPTIONS'}),
       _ => answer(200, '{"token":"made-up-token"}'),

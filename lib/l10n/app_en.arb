@@ -70,7 +70,7 @@
   "@logOut": {
     "description": "Logs out of an account."
   },
-  "logOutHint": "Data on this device stays.",
+  "logOutHint": "Deletes cached files. Settings stay on this device.",
   "@logOutHint": {
     "description": "Says what logging out does. Shown below \"Log out\"."
   },

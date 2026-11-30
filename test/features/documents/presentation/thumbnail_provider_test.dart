@@ -1,0 +1,101 @@
+import 'dart:async';
+
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+
+import 'package:paperless_satchel/core/accounts/account_providers.dart';
+import 'package:paperless_satchel/core/network/api_client.dart';
+import 'package:paperless_satchel/core/network/api_errors.dart';
+import 'package:paperless_satchel/core/network/network_providers.dart';
+import 'package:paperless_satchel/core/storage/account_database.dart';
+import 'package:paperless_satchel/core/storage/file_cache.dart';
+import 'package:paperless_satchel/features/documents/presentation/thumbnail_provider.dart';
+
+import '../../../support/fake_app_directories.dart';
+import '../../../support/fake_http_client.dart';
+
+void main() {
+  late FakeHttpClient fake;
+  late ProviderContainer container;
+
+  final key = (
+    accountId: 'a',
+    documentId: 7,
+    modified: DateTime.utc(2026, 11, 30),
+  );
+
+  setUp(() {
+    fake = FakeHttpClient()
+      ..answer = (_) => http.StreamedResponse(
+        Stream.value([1, 2]),
+        200,
+        headers: {'content-type': 'image/webp'},
+      );
+    container = ProviderContainer(
+      overrides: [
+        apiClientProvider.overrideWith(
+          (ref, id) async => ApiClient(
+            serverUrl: Uri.parse('https://docs.example.com/$id'),
+            httpClient: fake,
+            token: 'token',
+          ),
+        ),
+        fileCacheProvider.overrideWith((ref, id) async {
+          final database = AccountDatabase(
+            NativeDatabase.memory(),
+            accountId: id,
+          );
+          addTearDown(database.close);
+          return FileCache(
+            database: database,
+            folder: fakeAppDirectories().cache,
+          );
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+  });
+
+  Future<void> pause() =>
+      Future<void>.delayed(const Duration(milliseconds: 100));
+
+  test('is the thumbnail, from the server of the account', () async {
+    container.listen(thumbnailProvider(key), (_, _) {});
+    final file = await container.read(thumbnailProvider(key).future);
+    expect(file.readAsBytesSync(), [1, 2]);
+    expect(fake.requests.single.url.path, '/a/api/documents/7/thumb/');
+  });
+
+  test('is not downloaded again when it is looked at again', () async {
+    final looking = container.listen(thumbnailProvider(key), (_, _) {});
+    await container.read(thumbnailProvider(key).future);
+    looking.close();
+    await pause();
+    container.listen(thumbnailProvider(key), (_, _) {});
+    await container.read(thumbnailProvider(key).future);
+    expect(fake.requests, hasLength(1));
+  });
+
+  test('does not try again by itself', () async {
+    fake.answer = (_) => answer(500, '{}');
+    container.listen(thumbnailProvider(key), (_, _) {}, onError: (_, _) {});
+    await expectLater(
+      container.read(thumbnailProvider(key).future),
+      throwsA(isA<ServerErrorException>()),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(fake.requests, hasLength(1));
+  });
+
+  test('is cancelled when nobody looks any more', () async {
+    fake.answer = (_) => Completer<http.StreamedResponse>().future;
+    final looking = container.listen(thumbnailProvider(key), (_, _) {});
+    await pause();
+    expect(fake.requests, hasLength(1));
+    looking.close();
+    await pause();
+    expect(fake.aborted, 1);
+  });
+}

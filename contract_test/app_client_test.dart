@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:paperless_satchel/features/documents/data/documents_repository.d
 import '../tools/src/paperless_api.dart';
 import '../tools/src/paperless_server.dart';
 import '../tools/src/seed_data.dart';
+import '../tools/src/synthetic_pdf.dart';
 import 'support/server.dart';
 
 void main() {
@@ -95,6 +97,52 @@ void main() {
         (document) => document.title == 'Electricity bill January',
       );
       expect(bill.created, DateTime(2026, 1, 15));
+    });
+
+    test('have a thumbnail', () async {
+      final document = (await repository.page(1)).items.first;
+      final bytes = await client.getFile(
+        'documents/${document.id}/thumb/',
+        type: 'image/',
+      );
+      expect(latin1.decode(bytes.sublist(8, 12)), 'WEBP');
+    });
+
+    test('without one are not found', () async {
+      await expectLater(
+        client.getFile('documents/999999/thumb/', type: 'image/'),
+        throwsA(isA<NotFoundException>()),
+      );
+    });
+
+    test('say when they were modified, which a change changes', () async {
+      final id = await adminApi.upload(
+        'modified-test.pdf',
+        buildPdf(
+          title: 'Modified test',
+          pages: [
+            ['Uploaded to see when it was modified.'],
+          ],
+        ),
+        fields: {
+          'title': ['Before'],
+        },
+      );
+      final documents = DocumentsRepository(clientWith(adminApi.token));
+      Future<DateTime> modified() async => (await documents.page(
+        1,
+        pageSize: 100,
+      )).items.firstWhere((document) => document.id == id).modified;
+
+      final before = await modified();
+      expect(before.isUtc, isTrue);
+      expect(await modified(), before);
+      expectStatus(
+        await adminApi.patch('documents/$id/', {'title': 'After'}),
+        200,
+      );
+      expect((await modified()).isAfter(before), isTrue);
+      expect((await adminApi.delete('documents/$id/')).status, 204);
     });
 
     test('end with a page that is not found', () async {

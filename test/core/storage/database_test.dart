@@ -50,6 +50,9 @@ void main() {
   Future<QueryExecutor> open({String? withKey, int version = 1}) =>
       openEncrypted(file, key: withKey ?? key, schemaVersion: version);
 
+  Future<QueryExecutor> openAccount() =>
+      open(version: AccountDatabase.currentVersion);
+
   /// Opens, uses and closes a database.
   Future<T> use<D extends GeneratedDatabase, T>(
     D database,
@@ -219,25 +222,44 @@ void main() {
   });
 
   group('an account database', () {
+    test('keeps its data when it migrates from version 1', () async {
+      file.parent.createSync(recursive: true);
+      final raw = sqlite3.open(file.path)
+        ..execute('PRAGMA key = "x\'$key\'"')
+        ..execute(File('drift_schemas/account_v1.sql').readAsStringSync())
+        ..execute("INSERT INTO owners VALUES ('a')")
+        ..execute("INSERT INTO settings VALUES ('sort', 'title')")
+        ..userVersion = 1;
+      raw.close();
+
+      await use(AccountDatabase(await openAccount(), accountId: 'a'), (
+        database,
+      ) async {
+        expect(await database.setting('sort'), 'title');
+        expect(await database.select(database.cachedFiles).get(), isEmpty);
+      });
+      expect(userVersion(), AccountDatabase.currentVersion);
+    });
+
     test('belongs to its account', () async {
       await use(
-        AccountDatabase(await open(), accountId: 'a'),
+        AccountDatabase(await openAccount(), accountId: 'a'),
         (database) => database.setSetting('sort', 'title'),
       );
       await use(
-        AccountDatabase(await open(), accountId: 'a'),
+        AccountDatabase(await openAccount(), accountId: 'a'),
         (database) async => expect(await database.setting('sort'), 'title'),
       );
     });
 
     test('does not open for another, even with its key', () async {
       await use(
-        AccountDatabase(await open(), accountId: 'a'),
+        AccountDatabase(await openAccount(), accountId: 'a'),
         (database) => database.setSetting('sort', 'title'),
       );
       await expectLater(
         use(
-          AccountDatabase(await open(), accountId: 'b'),
+          AccountDatabase(await openAccount(), accountId: 'b'),
           (database) => database.setting('sort'),
         ),
         throwsA(isA<WrongDatabaseOwnerException>()),

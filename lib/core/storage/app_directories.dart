@@ -10,18 +10,26 @@ const _backup = MethodChannel('io.github.schtibal.satchel/backup');
 
 /// Where the app keeps its files.
 class AppDirectories {
-  const AppDirectories({required this.databases});
+  const AppDirectories({required this.databases, required this.cache});
 
   /// Not the cache folder, which the system may empty.
   static Future<AppDirectories> ofDevice() async {
     final support = await getApplicationSupportDirectory();
     final databases = Directory(p.join(support.path, 'databases'));
     await keepOutOfBackups(databases);
-    return AppDirectories(databases: databases);
+    final cache = await getApplicationCacheDirectory();
+    return AppDirectories(
+      databases: databases,
+      // The system and Flutter keep files there too.
+      cache: Directory(p.join(cache.path, 'files')),
+    );
   }
 
   /// Kept out of device backups. May not exist yet.
   final Directory databases;
+
+  /// What can be downloaded again. The system may empty it. May not exist yet.
+  final Directory cache;
 }
 
 /// Creates [folder] and, on iOS, excludes it from backups. On Android, the

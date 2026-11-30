@@ -15,11 +15,12 @@ class Paper extends StatelessWidget {
     return AspectRatio(
       aspectRatio: aspectRatio,
       child: DecoratedBox(
+        // Above the child, which may fill the paper.
+        position: DecorationPosition.foreground,
         decoration: BoxDecoration(
-          color: colors.surfaceContainerLowest,
           border: Border.all(color: colors.outlineVariant),
         ),
-        child: child,
+        child: ColoredBox(color: colors.surfaceContainerLowest, child: child),
       ),
     );
   }
