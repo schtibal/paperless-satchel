@@ -121,6 +121,20 @@ it and brings back the demo data. Tests do not use it. It is at `http://127.0.0.
 Android emulator reaches it at `http://10.0.2.2:8010`. A phone can use
 `adb reverse tcp:8010 tcp:8010`, and then the first address.
 
+## Test builds
+
+CI builds an app for Android and Windows from `main` and from pull requests of this repository. On
+GitHub, sign in, open Actions, then Builds, then a run, and download from Artifacts. They are kept for
+7 days. Their names hold the commit. They keep their data apart from other installs.
+
+- **Android:** open the `.apk` on the phone, and allow the browser or file app to install it. It is
+  called Satchel Test. A later build updates it and keeps the accounts. Uninstalling deletes them.
+- **Windows, 64-bit:** extract the zip to a new folder, and start `paperless_satchel.exe`. It is not
+  signed, so Windows may warn. Windows is for development only, not a release target. Data stays in
+  `%APPDATA%\Paperless Satchel contributors\Paperless Satchel Test`.
+
+The signing key and the settings are described in [docs/tools.md](docs/tools.md#test-builds).
+
 ## Text and localization
 
 - Put all user-facing text in `lib/l10n/app_en.arb`, with a description for

@@ -57,6 +57,9 @@ void main() {
       ...tools,
       for (final root in ['lib', 'tools/src', 'contract_test'])
         ..._files(root, (path) => path.endsWith('.dart')),
+      ..._files('.github/workflows', (path) => path.endsWith('.yml')),
+      'android/app/build.gradle.kts',
+      'windows/CMakeLists.txt',
     };
     expect(
       toolDocProblems(

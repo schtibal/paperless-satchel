@@ -1,0 +1,110 @@
+name: Builds
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builds-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Test builds to download, described in docs/tools.md. Not required checks.
+# Forks and Dependabot get no secrets, so both jobs skip their pull requests.
+env:
+  COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  android:
+    name: Android test build
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: ./.github/actions/flutter
+      - name: Build
+        # Without --no-pub: a release build leaves out plugins for tests.
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$SATCHEL_TEST_KEYSTORE_PASSWORD" ]; then
+            echo "::error::The secrets of the test key are missing. See docs/tools.md."
+            exit 1
+          fi
+          trap 'rm -f "$SATCHEL_TEST_KEYSTORE"' EXIT
+          (umask 077 && base64 --decode <<< "$KEYSTORE" > "$SATCHEL_TEST_KEYSTORE")
+          flutter build apk --release
+        env:
+          KEYSTORE: ${{ secrets.TEST_KEYSTORE }}
+          SATCHEL_TEST_KEYSTORE: ${{ runner.temp }}/test.p12
+          SATCHEL_TEST_KEYSTORE_PASSWORD: ${{ secrets.TEST_KEYSTORE_PASSWORD }}
+      - name: Check the ID and the signature, and name the file
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk="satchel-test-${COMMIT:0:7}.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$apk"
+          "$tools/aapt2" dump packagename "$apk" | grep -Fx io.github.schtibal.satchel.test
+          "$tools/apksigner" verify --print-certs "$apk" > certificates.txt
+          cat certificates.txt
+          if grep -q 'CN=Android Debug' certificates.txt; then
+            echo "::error::Signed with a debug key."
+            exit 1
+          fi
+          echo "APK=$apk" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.APK }}
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+
+  windows:
+    name: Windows test build
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    # Has Visual Studio 2022 with C++ ATL.
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - run: flutter build windows --release --no-pub
+        env:
+          SATCHEL_TEST_BUILD: 'true'
+      - name: Check the files and the product name
+        shell: pwsh
+        run: |
+          $folder = 'build/windows/x64/runner/Release'
+          $files = 'paperless_satchel.exe', 'flutter_windows.dll', 'sqlcipher.dll',
+            'flutter_secure_storage_windows_plugin.dll', 'data/app.so', 'data/icudtl.dat',
+            'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'
+          foreach ($file in $files) {
+            if (-not (Test-Path "$folder/$file")) { throw "$file is missing" }
+          }
+          $name = (Get-Item "$folder/paperless_satchel.exe").VersionInfo.ProductName
+          if ($name -ne 'Paperless Satchel Test') { throw "The product name is $name" }
+          "NAME=satchel-test-windows-x64-$($env:COMMIT.Substring(0, 7))" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.NAME }}
+          path: build/windows/x64/runner/Release
+          retention-days: 7
+          if-no-files-found: error

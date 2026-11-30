@@ -220,12 +220,87 @@ and `export_files.dart` (names exported files after document IDs).
 | Workflow | Runs |
 |---|---|
 | [ci.yml](../.github/workflows/ci.yml) | Analyze and test, contract tests, and an Android build on pull requests and `main`. The iOS jobs run only when started by hand |
+| [builds.yml](../.github/workflows/builds.yml) | Test builds for Android and Windows, to download. See below |
 | [issue-link.yml](../.github/workflows/issue-link.yml) | Checks that a pull request links an issue. Dependabot is exempt |
 | [links.yml](../.github/workflows/links.yml) | Local links on pull requests, external links weekly |
 
 [.github/actions/flutter](../.github/actions/flutter/action.yml) installs the pinned
 Flutter and packages. [dependabot.yml](../.github/dependabot.yml) proposes updates, except
 for versions that Flutter sets.
+
+### Test builds
+
+`builds.yml` builds a release APK and a Windows app for x64 on `main` and on pull requests from
+this repository. Pull requests from forks and Dependabot skip it, because they get no secrets. Its
+checks are not required. `CONTRIBUTING.md` says how to download and install the builds.
+
+- **Identity:** a test build has an ID, a name and data of its own, apart from those of a
+  development build or a store release. Any test build can replace any other.
+- **Commit:** the file name holds it. A pull request is built from its last commit.
+- **Kept:** 7 days.
+- **Without the secrets:** the Android job fails. The Windows job needs none.
+- **Tests:** `test/tools/workflows_test.dart`. The jobs check the ID, signature, product name and
+  files before the upload.
+- **Design:** [spec](design/specs/2026-11-30-ci-builds.md),
+  [findings](design/findings/2026-11-30-ci-builds.md).
+
+| Variable | Holds |
+|---|---|
+| `SATCHEL_TEST_KEYSTORE` | Path of the keystore with the test key. Makes a release APK a test build. Needs the next one |
+| `SATCHEL_TEST_KEYSTORE_PASSWORD` | Its password |
+| `SATCHEL_TEST_BUILD` | `true` makes a Windows build a test build |
+
+Without them, builds are as usual: the store ID, signed with your debug key. Build a release APK
+without `--no-pub`.
+
+### Setting up the test key
+
+Android only updates an app when the new APK is signed with the same key as the old one. So CI
+needs one key that stays the same. You make it once and save it on GitHub as two secrets:
+
+| Secret | Holds |
+|---|---|
+| `TEST_KEYSTORE` | The key file, as text, because a secret cannot be a file |
+| `TEST_KEYSTORE_PASSWORD` | The password of the key file |
+
+These steps are for PowerShell on Windows, with Android Studio installed. You need to be an owner of
+the repository on GitHub. Do not use a key that signs apps for a store.
+
+**1. Make the key.** Run these three lines in the same PowerShell window:
+
+    $key = "$HOME\satchel-test.p12"
+    $keytool = "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"
+    & $keytool -genkeypair -keystore $key -storetype PKCS12 -alias satchel-test -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Paperless Satchel test builds"
+
+Choose a password of at least 6 characters when asked, and type it again. It does not show while
+you type. You now have the file `satchel-test.p12` in your user folder.
+
+**2. Back it up.** Save the file and the password somewhere safe, such as a password manager. GitHub
+will not show them to you again.
+
+**3. Copy the key as text.** In the same window, this puts it on the clipboard:
+
+    [Convert]::ToBase64String([IO.File]::ReadAllBytes($key)) | Set-Clipboard
+
+**4. Add the first secret.** On GitHub, open the repository, then Settings > Secrets and variables >
+Actions, and click "New repository secret". Enter the name `TEST_KEYSTORE`, paste the clipboard into
+the secret field, and click "Add secret".
+
+**5. Add the second secret.** Click "New repository secret" again. Enter the name
+`TEST_KEYSTORE_PASSWORD`, type the password from step 1 into the secret field, and click "Add secret".
+
+**6. Check it.** In Actions > Builds, open the latest run and click "Re-run all jobs". If there is no
+run yet, the next push to `main` or to a pull request starts one. "Android test build" should pass,
+and the run should list an APK under Artifacts.
+
+Then clear the clipboard, including its history if you use it (Windows key + V). Once the key is
+backed up, you can delete `satchel-test.p12` from your user folder.
+
+**If you lose the key or someone else gets it,** repeat the steps. Delete the old `satchel-test.p12`
+first, and edit the two secrets instead of adding them. Everyone with the test app must then uninstall
+it before installing a new build, which deletes their accounts and data in it.
+
+Anyone who can push to the repository can use the key.
 
 ## Not in the repository
 
