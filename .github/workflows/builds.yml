@@ -26,8 +26,9 @@ jobs:
       github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Not the address: GitHub drops outputs that contain the text of a secret.
     outputs:
-      url: ${{ steps.upload.outputs.artifact-url }}
+      id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,8 +84,9 @@ jobs:
     # Has Visual Studio 2022 with C++ ATL.
     runs-on: windows-2022
     timeout-minutes: 30
+    # Not the address: GitHub drops outputs that contain the text of a secret.
     outputs:
-      url: ${{ steps.upload.outputs.artifact-url }}
+      id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,14 +133,14 @@ jobs:
         run: |
           row() {
             if [ -n "$2" ]; then
-              echo "| $1 | [Download]($2) |"
+              echo "| $1 | [Download]($RUN/artifacts/$2) |"
             else
               echo "| $1 | [Failed]($RUN) |"
             fi
           }
           {
             echo "$MARKER"
-            echo "**Test builds for this PR** · commit $COMMIT"
+            echo "**Test builds for this PR** · commit \`${COMMIT:0:7}\`"
             echo
             echo "| Platform | Download |"
             echo "|---|---|"
@@ -163,5 +165,5 @@ jobs:
           MARKER: '<!-- test-builds -->'
           PR: ${{ github.event.pull_request.number }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ANDROID: ${{ needs.android.outputs.url }}
-          WINDOWS: ${{ needs.windows.outputs.url }}
+          ANDROID: ${{ needs.android.outputs.id }}
+          WINDOWS: ${{ needs.windows.outputs.id }}

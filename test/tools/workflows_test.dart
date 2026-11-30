@@ -126,8 +126,8 @@ void main() {
       'pull-requests: write\n',
       'needs: [android, windows]\n',
       "needs.android.result != 'skipped'",
-      r'${{ needs.android.outputs.url }}',
-      r'${{ needs.windows.outputs.url }}',
+      r'${{ needs.android.outputs.id }}',
+      r'${{ needs.windows.outputs.id }}',
     ]) {
       expect(source, contains(part));
     }

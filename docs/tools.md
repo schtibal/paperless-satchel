@@ -274,8 +274,9 @@ the repository on GitHub. Do not use a key that signs apps for a store.
     $keytool = "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"
     & $keytool -genkeypair -keystore $key -storetype PKCS12 -alias satchel-test -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Paperless Satchel test builds"
 
-Choose a password of at least 6 characters when asked, and type it again. It does not show while
-you type. You now have the file `satchel-test.p12` in your user folder.
+When asked, enter a long random password, such as one from a password manager, and enter it again. It
+does not show while you type. Do not use a word: GitHub replaces the password with `***` in public
+logs, and a word can be guessed from the text around it. You now have the file `satchel-test.p12` in your user folder.
 
 **2. Back it up.** Save the file and the password somewhere safe, such as a password manager. GitHub
 will not show them to you again.
@@ -297,6 +298,14 @@ and the run should list an APK under Artifacts.
 
 Then clear the clipboard, including its history if you use it (Windows key + V). Once the key is
 backed up, you can delete `satchel-test.p12` from your user folder.
+
+**To change only the password,** run the first two lines of step 1 again, then:
+
+    & $keytool -storepasswd -keystore $key
+
+Enter the old password, and the new one twice. The key stays the same, so installed test builds can
+still be updated. Back the file up again, repeat step 3, and edit both secrets on GitHub: the file has
+changed too.
 
 **If you lose the key or someone else gets it,** repeat the steps. Delete the old `satchel-test.p12`
 first, and edit the two secrets instead of adding them. Everyone with the test app must then uninstall
