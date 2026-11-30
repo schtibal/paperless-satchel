@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import '../../tools/release_check.dart';
 import '../support/workflows.dart';
 
 void main() {
@@ -130,6 +131,19 @@ void main() {
       r'${{ needs.windows.outputs.id }}',
     ]) {
       expect(source, contains(part));
+    }
+  });
+
+  test('both builds have marked settings, and are searched for them', () {
+    final source = _read(p.join('.github', 'workflows', 'builds.yml'));
+    for (final (part, count) in [
+      ('--dart-define=SATCHEL_DEV_SERVER=$markedServer', 1),
+      ('--dart-define=SATCHEL_DEV_USERNAME=$markedUsername', 1),
+      (r'--release $MARKED_SETTINGS', 1),
+      (r'--release --no-pub $env:MARKED_SETTINGS.Split()', 1),
+      ('dart tools/release_check.dart ', 2),
+    ]) {
+      expect(part.allMatches(source), hasLength(count), reason: part);
     }
   });
 

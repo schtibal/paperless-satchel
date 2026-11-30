@@ -88,6 +88,48 @@ retried.
 - **Tests:** `test/tools/smoke_test_test.dart`.
 - **Why:** [iOS smoke test](design/findings/2026-11-29-ios-smoke-test.md).
 
+## Development builds
+
+### Settings for a server
+
+They fill in the login form of a debug or profile build. Release builds ignore them and do not contain
+them. `CONTRIBUTING.md` has the steps.
+
+| Setting | Holds |
+|---|---|
+| `SATCHEL_DEV_SERVER` | The address that the login form starts with |
+| `SATCHEL_DEV_USERNAME` | The username that it starts with |
+
+- **How to pass them:** `--dart-define=<name>=<value>`, or `--dart-define-from-file=dev/local.json`.
+- **`dev/example.json`:** what to copy to `dev/local.json`. Git ignores everything in `dev` but the
+  examples.
+- **`dev/launch.example.json`:** launch profiles for VS Code, to copy to `.vscode/launch.json`, which git
+  ignores too. One each for the dev server from an emulator, the dev server from Windows or a phone, and
+  your own server.
+- **Passwords and tokens:** there is no setting for them, because settings are compiled into the app.
+  Only the public password of the dev server is filled in, for its users at its addresses.
+- **Careful:** the output of `flutter run --verbose` can contain the settings. Do not post it.
+- **Android:** debug and profile builds are the app Satchel Dev, with the ID
+  `io.github.schtibal.satchel.dev` and data of its own. The integration tests delete the accounts of that
+  app.
+- **Windows:** a debug build and a release build of your own share their data.
+- **Tests:** `test/tools/dev_files_test.dart`,
+  `test/features/login/presentation/login_prefill_test.dart`.
+- **Design:** [spec](design/specs/2026-11-30-dev-settings.md),
+  [findings](design/findings/2026-11-30-dev-settings.md).
+
+### `tools/release_check.dart`
+
+For CI: `dart tools/release_check.dart <file>...`. Fails when a compiled release build contains settings
+for development, or the password of the dev server. Changes nothing.
+
+- **Needs:** a release build made with `SATCHEL_DEV_SERVER=https://left-out.example.com` and
+  `SATCHEL_DEV_USERNAME=left-out-user`. Otherwise there is nothing to find. The files are `libapp.so`,
+  taken out of an APK, or `data/app.so` on Windows.
+- **Exit code:** 0, 1 when something was found or the file is not the compiled app, 64 without files.
+- **Tests:** `test/tools/release_check_test.dart`.
+- **Design:** [spec](design/specs/2026-11-30-dev-settings.md).
+
 ## Localization
 
 ### `tools/pseudo_locale.dart`

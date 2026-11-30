@@ -37,4 +37,5 @@ have no plans.
 | App shell | [spec](specs/2026-11-30-app-shell.md) | [plan](plans/2026-11-30-app-shell.md) | [go_router](findings/2026-11-30-go-router.md) |
 | Login screen | [spec](specs/2026-11-30-login-screen.md) | [plan](plans/2026-11-30-login-screen.md) | [findings](findings/2026-11-30-login-screen.md) |
 | Builds to download from CI | [spec](specs/2026-11-30-ci-builds.md) | [plan](plans/2026-11-30-ci-builds.md) | [findings](findings/2026-11-30-ci-builds.md) |
+| A server for development builds | [spec](specs/2026-11-30-dev-settings.md) | [plan](plans/2026-11-30-dev-settings.md) | [findings](findings/2026-11-30-dev-settings.md) |
 | Accounts and storage | [spec](specs/2026-11-29-accounts-storage.md) | [plan](plans/2026-11-29-accounts-storage.md) | [storage packages](findings/2026-11-29-storage-packages.md) |

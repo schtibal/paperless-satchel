@@ -121,6 +121,40 @@ it and brings back the demo data. Tests do not use it. It is at `http://127.0.0.
 Android emulator reaches it at `http://10.0.2.2:8010`. A phone can use
 `adb reverse tcp:8010 tcp:8010`, and then the first address.
 
+### A server for development builds
+
+A development build can start with the address and username of a server filled in. It asks for the
+password once, and then stays logged in, also after a rebuild.
+
+**The dev server.** Start it with `dart tools/dev_server.dart start`. Then start the app with the
+address for where the app runs. The password is filled in too.
+
+On an Android emulator:
+
+    flutter run --dart-define=SATCHEL_DEV_SERVER=http://10.0.2.2:8010 --dart-define=SATCHEL_DEV_USERNAME=admin
+
+On Windows, or on a phone after `adb reverse tcp:8010 tcp:8010`:
+
+    flutter run --dart-define=SATCHEL_DEV_SERVER=http://127.0.0.1:8010 --dart-define=SATCHEL_DEV_USERNAME=admin
+
+**Your own paperless-ngx server.**
+
+1. On your server, add a user for development, with permissions to view only. Do not use your own user.
+2. Copy `dev/example.json` to `dev/local.json`. Git ignores the copy.
+3. In `dev/local.json`, put the address of your server and the name of that user.
+4. Run `flutter run --dart-define-from-file=dev/local.json`.
+5. Type the password in the app. Never put it in a file.
+
+Test everything that writes on the dev server instead. When you no longer need the user, delete it or
+its token on your server. Keep the address, tokens and documents of your server out of logs,
+screenshots and issues.
+
+**In VS Code,** copy `dev/launch.example.json` to `.vscode/launch.json`. Each of these three ways is then
+in the list of "Run and Debug". Git ignores the copy.
+
+On Android, development builds are an app of their own, called Satchel Dev. Its data is apart from that
+of other installs.
+
 ## Test builds
 
 CI builds an app for Android and Windows from `main` and from pull requests of this repository. On

@@ -14,6 +14,11 @@ coverage/
 .DS_Store
 Thumbs.db
 
+# Settings of a developer, which may name a real server
+/dev/*
+!/dev/example.json
+!/dev/launch.example.json
+
 # Secrets and signing
 .env
 .env.*
