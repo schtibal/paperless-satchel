@@ -24,8 +24,8 @@ the repository root:
 Setup also enables a pre-push hook that runs `dart tools/check.dart`: format,
 localization, analysis and tests.
 
-After changing a database table, run `dart run build_runner build`. Generated `*.g.dart`
-files are not committed. The databases hold data that exists nowhere else: raise the schema
+After changing a database table or a DTO, run `dart run build_runner build`. Generated
+`*.g.dart` files are not committed. The databases hold data that exists nowhere else: raise the schema
 version, add a migration, and save the new schema in `drift_schemas/`.
 
 If the Flutter on your PATH is another version, put the pinned one first for
@@ -54,6 +54,9 @@ Release targets are Android and iOS. The Windows target is for development only.
 - Write a failing test before the code that makes it pass.
 - Layout: `lib/core`, `lib/features/<feature>/{data,domain,presentation}` and
   `lib/shared`. DTOs stay in `data/`.
+- Requests go through `ApiClient`, which belongs to one account. DTOs are hand-written, and
+  tested against the schema saved in `api_schema`. Add what a new DTO needs to
+  `tools/src/api_schema.dart`, and run `dart tools/test_server.dart schema`.
 - Entities are immutable, with `copyWith`.
 - Keep files to 200-400 lines, 800 at most.
 - Group imports with a blank line between groups: Dart, Flutter, packages, local.

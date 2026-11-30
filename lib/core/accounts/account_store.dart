@@ -24,13 +24,20 @@ const _suffixes = ['', '-wal', '-shm', '-journal'];
 
 /// An account, and whether its token is there.
 class AccountStatus extends Equatable {
-  const AccountStatus({required this.account, required this.loggedIn});
+  const AccountStatus({
+    required this.account,
+    required this.loggedIn,
+    this.loginNumber = 0,
+  });
 
   final Account account;
   final bool loggedIn;
 
+  /// Counts the logins since the app started, so that a new token is noticed.
+  final int loginNumber;
+
   @override
-  List<Object?> get props => [account, loggedIn];
+  List<Object?> get props => [account, loggedIn, loginNumber];
 
   @override
   bool get stringify => false;
@@ -64,6 +71,7 @@ class AccountStore {
   final SecretStore _secrets;
   final AppDirectories _directories;
   final _open = <String, AccountDatabase>{};
+  final _logins = <String, int>{};
   Future<void> _last = Future.value();
 
   static Future<AppDatabase> _openApp(
@@ -110,6 +118,7 @@ class AccountStore {
           AccountStatus(
             account: _account(row),
             loggedIn: await _secrets.read(_tokenPrefix + row.id) != null,
+            loginNumber: _logins[row.id] ?? 0,
           ),
     ];
   });
@@ -135,6 +144,7 @@ class AccountStore {
         break;
       }
       await _secrets.write(_tokenPrefix + row.id, token);
+      _logins.update(row.id, (count) => count + 1, ifAbsent: () => 1);
       await _app.setSetting(_selectedSetting, row.id);
       return _account(row);
     }

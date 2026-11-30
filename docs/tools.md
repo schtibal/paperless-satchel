@@ -16,6 +16,7 @@ here.
 | Start a server that keeps its data | `dart tools/dev_server.dart start` |
 | Bring back its demo data | `dart tools/dev_server.dart reset` |
 | Rebuild the test data | `dart tools/test_server.dart seed` |
+| Update the saved API schema | `dart tools/test_server.dart schema` |
 
 ## Setup and checks
 
@@ -119,6 +120,7 @@ Runs work against a disposable paperless-ngx server, filled from
 | `test [options]` | Runs `contract_test/`, then the login limit tests on the same server with its default limit. Options go to `flutter test` |
 | `run <command> [arguments]` | Runs a command while the server is up |
 | `seed` | Starts an empty server, builds the data in `tools/src/seed_data.dart` through the API, and **replaces** `tools/paperless/export` |
+| `schema` | Starts an empty server, and **replaces** `api_schema/paperless.json` with the parts of its API schema that are listed in `tools/src/api_schema.dart` |
 
 - **Needs:** Docker with Compose 2.17 or later, on this computer or, on Windows, in the
   default WSL distribution. About 600 MB of memory, and 3.7 GB of disk space for the
@@ -130,8 +132,12 @@ Runs work against a disposable paperless-ngx server, filled from
 - **Leaves behind:** the downloaded images. Containers, volumes and networks are deleted
   after success, failure and Ctrl+C. After a forced kill, they stay until a run at least
   two hours later, which deletes projects named `satchel-test-<time>-<random>` only.
+- **Certificates:** `test` and `run` make them for `localhost` with the OpenSSL in the server's
+  image, in a new folder named `satchel-certificates-...` in the temporary folder. It holds
+  private keys, and is deleted at the end and after Ctrl+C. After a forced kill, it stays. The
+  key of the authority is never saved, and only the tests trust it.
 - **WSL:** kept awake until the tool ends.
-- **Tests:** `test/tools/{contract_guard,docker,export_files,synthetic_pdf,test_server}_test.dart`.
+- **Tests:** `test/tools/{api_schema,contract_guard,docker,export_files,synthetic_pdf,test_certificates,test_server}_test.dart`.
 
 Commands that `test` and `run` start receive these variables:
 
@@ -141,6 +147,7 @@ Commands that `test` and `run` start receive these variables:
 | `SATCHEL_TEST_SERVER` | The server's name, which its login page shows |
 | `SATCHEL_TEST_ADMIN_TOKEN` | A token for `admin`, who can change everything |
 | `SATCHEL_TEST_READER_TOKEN` | A token for `reader`, who sees only the export |
+| `SATCHEL_TEST_CERTIFICATES` | The folder with the certificates |
 
 **Never set these to a real server.** The contract tests upload and delete a document
 with the admin token. They refuse an address that is not `http://127.0.0.1:<port>`, and a
@@ -196,7 +203,7 @@ tasks that could change the data are off. Use it through `tools/test_server.dart
 | `SATCHEL_LOGIN_LIMIT` | The rate limit for logins, such as `5/min` |
 | `SATCHEL_ADMIN_USER`, `SATCHEL_ADMIN_PASSWORD` | The first user. Only for `seed`, because an import needs an empty server |
 
-To update paperless-ngx: change the tag and digest, run `seed`, run `test`, update the
+To update paperless-ngx: change the tag and digest, run `seed` and `schema`, run `test`, update the
 version in `contract_test/versions_test.dart`, and record what changed in
 `docs/design/findings`.
 
@@ -204,7 +211,8 @@ The shared code in `tools/src` is not run directly: `docker.dart` (finds Docker)
 `paperless_server.dart` (a server), `test_server.dart` (the life of a disposable one),
 `dev_server.dart` (the rules for the kept one), `seed_record.dart` (what made its data),
 `server_name.dart` (reads a server's name), `paperless_api.dart` (a small client that does
-not depend on the app), `seed_data.dart` (the data), `synthetic_pdf.dart` (made-up PDFs)
+not depend on the app), `api_schema.dart` (the saved schema), `test_certificates.dart`
+(certificates for tests), `seed_data.dart` (the data), `synthetic_pdf.dart` (made-up PDFs)
 and `export_files.dart` (names exported files after document IDs).
 
 ## CI

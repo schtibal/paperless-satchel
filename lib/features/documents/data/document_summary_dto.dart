@@ -1,0 +1,27 @@
+import 'package:json_annotation/json_annotation.dart';
+
+import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
+
+part 'document_summary_dto.g.dart';
+
+@JsonSerializable(checked: true, createToJson: false, createFieldMap: true)
+class DocumentSummaryDto {
+  const DocumentSummaryDto({
+    required this.id,
+    required this.title,
+    required this.created,
+  });
+
+  factory DocumentSummaryDto.fromJson(Map<String, Object?> json) =>
+      _$DocumentSummaryDtoFromJson(json);
+
+  /// The names in JSON, which are also what to ask the server for.
+  static Iterable<String> get fields => _$DocumentSummaryDtoFieldMap.values;
+
+  final int id;
+  final String title;
+  final DateTime created;
+
+  DocumentSummary toEntity() =>
+      DocumentSummary(id: id, title: title, created: created);
+}

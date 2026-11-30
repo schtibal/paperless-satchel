@@ -3,19 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:paperless_satchel/core/accounts/account.dart';
 import 'package:paperless_satchel/core/accounts/account_store.dart';
+import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/core/storage/app_directories.dart';
 import 'package:paperless_satchel/core/storage/database_errors.dart';
 import 'package:paperless_satchel/core/storage/secret_store.dart';
 
-/// Storage errors need the user, so nothing is retried behind their back.
-Duration? _noRetry(int retryCount, Object error) => null;
-
 final secretStoreProvider = Provider<SecretStore>((ref) => DeviceSecretStore());
 
 final appDirectoriesProvider = FutureProvider<AppDirectories>(
   (ref) => AppDirectories.ofDevice(),
-  retry: _noRetry,
+  retry: noRetry,
 );
 
 final accountStoreProvider = FutureProvider<AccountStore>((ref) async {
@@ -25,7 +23,7 @@ final accountStoreProvider = FutureProvider<AccountStore>((ref) async {
   );
   ref.onDispose(store.close);
   return store;
-}, retry: _noRetry);
+}, retry: noRetry);
 
 class AccountsState extends Equatable {
   const AccountsState({required this.accounts, required this.selectedId});
@@ -54,7 +52,7 @@ class AccountsState extends Equatable {
 final accountsNotifierProvider =
     AsyncNotifierProvider<AccountsNotifier, AccountsState>(
       AccountsNotifier.new,
-      retry: _noRetry,
+      retry: noRetry,
     );
 
 class AccountsNotifier extends AsyncNotifier<AccountsState> {
@@ -107,4 +105,4 @@ final accountDatabaseProvider = FutureProvider.family<AccountDatabase, String>((
   if (!(state.byId(id)?.loggedIn ?? false)) throw const NotLoggedInException();
   final store = await ref.watch(accountStoreProvider.future);
   return store.database(id);
-}, retry: _noRetry);
+}, retry: noRetry);

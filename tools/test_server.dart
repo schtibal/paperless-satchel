@@ -3,13 +3,16 @@
 //   dart tools/test_server.dart test [flutter test options]
 //   dart tools/test_server.dart run <command> [arguments]
 //   dart tools/test_server.dart seed
+//   dart tools/test_server.dart schema
 import 'dart:async';
 import 'dart:io';
 
+import 'src/api_schema.dart';
 import 'src/docker.dart';
 import 'src/paperless_api.dart';
 import 'src/paperless_server.dart';
 import 'src/seed_data.dart';
+import 'src/test_certificates.dart';
 import 'src/test_server.dart';
 
 const _usage = '''
@@ -18,9 +21,12 @@ dart tools/test_server.dart test [flutter test options]
 dart tools/test_server.dart run <command> [arguments]
     Runs a command while a server is up. Its address, name and tokens are
     in SATCHEL_TEST_URL, SATCHEL_TEST_SERVER, SATCHEL_TEST_ADMIN_TOKEN and
-    SATCHEL_TEST_READER_TOKEN.
+    SATCHEL_TEST_READER_TOKEN. SATCHEL_TEST_CERTIFICATES is a folder with
+    certificates for tests.
 dart tools/test_server.dart seed
     Rebuilds tools/paperless/export through the API.
+dart tools/test_server.dart schema
+    Saves the parts of the API schema that the app uses in api_schema.
 ''';
 const _export = 'export';
 const _loginLimitTag = 'login-limit';
@@ -28,14 +34,18 @@ const _loginLimitTag = 'login-limit';
 Future<void> main(List<String> arguments) async {
   switch (arguments) {
     case ['test', ...final options]:
-      exitCode = await _withServer((server) => _test(server, options));
+      exitCode = await _withServer(
+        (server, certificates) => _test(server, certificates, options),
+      );
     case ['run', final command, ...final rest]:
-      exitCode = await _withServer((server) async {
+      exitCode = await _withServer((server, certificates) async {
         stdout.writeln('Server: ${server.url}');
-        return _run(command, rest, await _environment(server));
+        return _run(command, rest, await _environment(server, certificates));
       });
     case ['seed']:
-      exitCode = await _withServer(_seed, empty: true);
+      exitCode = await _withServer((server, _) => _seed(server), empty: true);
+    case ['schema']:
+      exitCode = await _withServer((server, _) => _schema(server), empty: true);
     default:
       stderr.write(_usage);
       exitCode = 64;
@@ -45,7 +55,7 @@ Future<void> main(List<String> arguments) async {
 }
 
 Future<int> _withServer(
-  Future<int> Function(PaperlessServer server) work, {
+  Future<int> Function(PaperlessServer server, Directory certificates) work, {
   bool empty = false,
 }) async {
   final docker = await findDocker();
@@ -57,6 +67,10 @@ Future<int> _withServer(
     Directory.current.uri.resolve('tools/paperless/'),
   ).path;
   final release = await docker.keepAwake();
+  // Deleted here, because an interruption does not wait for the work.
+  final certificates = await Directory.systemTemp.createTemp(
+    'satchel-certificates-',
+  );
   try {
     await deleteAbandoned(docker, directory);
     final server = await createTestServer(docker, directory);
@@ -66,7 +80,7 @@ Future<int> _withServer(
       (server) => _showingLogs(server, () async {
         if (!empty) await server.importFrom(_export);
         stdout.writeln('Server ready in ${stopwatch.elapsed.inSeconds} s.');
-        return work(server);
+        return work(server, certificates);
       }),
       firstUser: empty ? admin : null,
       interrupted: _interruption(),
@@ -75,6 +89,7 @@ Future<int> _withServer(
     stderr.writeln(error);
     return 1;
   } finally {
+    await certificates.delete(recursive: true);
     release();
   }
 }
@@ -111,8 +126,12 @@ Future<int> _showingLogs(
   }
 }
 
-Future<int> _test(PaperlessServer server, List<String> options) async {
-  final environment = await _environment(server);
+Future<int> _test(
+  PaperlessServer server,
+  Directory certificates,
+  List<String> options,
+) async {
+  final environment = await _environment(server, certificates);
   Future<int> tests(List<String> tagOptions) => _run('flutter', [
     'test',
     '--no-pub',
@@ -148,13 +167,24 @@ Future<int> _seed(PaperlessServer server) async {
   return 0;
 }
 
+Future<int> _schema(PaperlessServer server) async {
+  final schema = extractSchema(await serverSchema(server.url));
+  await File(savedSchema).writeAsString(schemaText(schema));
+  return 0;
+}
+
 /// The export has no tokens, so each server needs logins. Tests share these,
 /// because logins are limited by default.
-Future<Map<String, String>> _environment(PaperlessServer server) async {
+Future<Map<String, String>> _environment(
+  PaperlessServer server,
+  Directory certificates,
+) async {
+  await makeCertificates(server, certificates);
   final api = PaperlessApi(server.url);
   return {
     'SATCHEL_TEST_URL': '${server.url}',
     'SATCHEL_TEST_SERVER': server.project,
+    'SATCHEL_TEST_CERTIFICATES': certificates.path,
     'SATCHEL_TEST_ADMIN_TOKEN': await api.login(admin.name, admin.password),
     'SATCHEL_TEST_READER_TOKEN': await api.login(reader.name, reader.password),
   };

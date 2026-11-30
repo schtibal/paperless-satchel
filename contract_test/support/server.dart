@@ -15,6 +15,12 @@ late final PaperlessApi readerApi;
 /// the owner, so that the reader does not see it.
 late final PaperlessApi adminApi;
 
+/// The certificates made for this test run.
+final certificates = Directory(
+  Platform.environment['SATCHEL_TEST_CERTIFICATES'] ??
+      (throw StateError('SATCHEL_TEST_CERTIFICATES is not set.')),
+);
+
 /// Throws unless the server was started for this test run.
 Future<void> checkServer() async {
   final settings = await checkedSettings(Platform.environment);
