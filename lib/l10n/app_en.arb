@@ -7,5 +7,105 @@
   "appSubtitle": "For Paperless-ngx servers",
   "@appSubtitle": {
     "description": "Shown with the app name to say which server the app works with. Do not translate the name Paperless-ngx."
+  },
+  "loading": "Loading",
+  "@loading": {
+    "description": "Read out by screen readers while the app starts."
+  },
+  "loginTitle": "Log in",
+  "@loginTitle": {
+    "description": "Title of the login page."
+  },
+  "loginAgain": "Log in again to continue.",
+  "@loginAgain": {
+    "description": "Shown on the login page, above the server address and username of an account that is logged out."
+  },
+  "loginPlaceholder": "You cannot log in yet in this version of the app.",
+  "@loginPlaceholder": {
+    "description": "Shown on the login page while the app is under development."
+  },
+  "serverLabel": "Server",
+  "@serverLabel": {
+    "description": "Label for the address of a server."
+  },
+  "usernameLabel": "Username",
+  "@usernameLabel": {
+    "description": "Label for the name of a user."
+  },
+  "storageErrorTitle": "Data cannot be opened",
+  "@storageErrorTitle": {
+    "description": "Title of the page that is shown when the data on the device cannot be opened."
+  },
+  "storageErrorText": "The app could not open its data on this device. Nothing has been deleted.",
+  "@storageErrorText": {
+    "description": "Text of the page that is shown when the data on the device cannot be opened."
+  },
+  "updateNeededTitle": "Update needed",
+  "@updateNeededTitle": {
+    "description": "Title of the page that is shown when a newer version of the app has changed the data on the device."
+  },
+  "updateNeededText": "The data on this device was changed by a newer version of the app. Update the app to open it. Nothing has been deleted.",
+  "@updateNeededText": {
+    "description": "Text of the page that is shown when a newer version of the app has changed the data on the device."
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button that tries again what failed."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button that closes a question and changes nothing."
+  },
+  "accounts": "Accounts",
+  "@accounts": {
+    "description": "Button that opens the list of accounts, and the title of that list."
+  },
+  "accountLoggedOut": "Logged out",
+  "@accountLoggedOut": {
+    "description": "Shown below an account in the list that is logged out."
+  },
+  "accountActions": "Actions for {username}",
+  "@accountActions": {
+    "description": "Button next to an account in the list. Opens a menu to log out of or remove it.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "anna"
+      }
+    }
+  },
+  "logOut": "Log out",
+  "@logOut": {
+    "description": "Logs out of an account."
+  },
+  "logOutHint": "Data on this device stays.",
+  "@logOutHint": {
+    "description": "Says what logging out does. Shown below \"Log out\"."
+  },
+  "removeAccount": "Remove account",
+  "@removeAccount": {
+    "description": "Removes an account from the app."
+  },
+  "removeAccountHint": "Deletes its data on this device. The server keeps its documents.",
+  "@removeAccountHint": {
+    "description": "Says what removing an account does. Shown below \"Remove account\"."
+  },
+  "removeAccountQuestion": "Remove this account?",
+  "@removeAccountQuestion": {
+    "description": "Title of the question that is asked before an account is removed."
+  },
+  "removeAccountText": "The data of {username} on this device will be deleted. Documents on the server stay.",
+  "@removeAccountText": {
+    "description": "Text of the question that is asked before an account is removed.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "anna"
+      }
+    }
+  },
+  "accountChangeFailed": "That did not work. Try again.",
+  "@accountChangeFailed": {
+    "description": "Shown in the list of accounts when switching to, logging out of or removing an account failed."
   }
 }

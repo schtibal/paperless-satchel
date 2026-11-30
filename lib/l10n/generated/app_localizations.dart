@@ -105,6 +105,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For Paperless-ngx servers'**
   String get appSubtitle;
+
+  /// Read out by screen readers while the app starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// Title of the login page.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get loginTitle;
+
+  /// Shown on the login page, above the server address and username of an account that is logged out.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in again to continue.'**
+  String get loginAgain;
+
+  /// Shown on the login page while the app is under development.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot log in yet in this version of the app.'**
+  String get loginPlaceholder;
+
+  /// Label for the address of a server.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get serverLabel;
+
+  /// Label for the name of a user.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get usernameLabel;
+
+  /// Title of the page that is shown when the data on the device cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Data cannot be opened'**
+  String get storageErrorTitle;
+
+  /// Text of the page that is shown when the data on the device cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not open its data on this device. Nothing has been deleted.'**
+  String get storageErrorText;
+
+  /// Title of the page that is shown when a newer version of the app has changed the data on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Update needed'**
+  String get updateNeededTitle;
+
+  /// Text of the page that is shown when a newer version of the app has changed the data on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'The data on this device was changed by a newer version of the app. Update the app to open it. Nothing has been deleted.'**
+  String get updateNeededText;
+
+  /// Button that tries again what failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// Button that closes a question and changes nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Button that opens the list of accounts, and the title of that list.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get accounts;
+
+  /// Shown below an account in the list that is logged out.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged out'**
+  String get accountLoggedOut;
+
+  /// Button next to an account in the list. Opens a menu to log out of or remove it.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {username}'**
+  String accountActions(String username);
+
+  /// Logs out of an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logOut;
+
+  /// Says what logging out does. Shown below "Log out".
+  ///
+  /// In en, this message translates to:
+  /// **'Data on this device stays.'**
+  String get logOutHint;
+
+  /// Removes an account from the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove account'**
+  String get removeAccount;
+
+  /// Says what removing an account does. Shown below "Remove account".
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes its data on this device. The server keeps its documents.'**
+  String get removeAccountHint;
+
+  /// Title of the question that is asked before an account is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this account?'**
+  String get removeAccountQuestion;
+
+  /// Text of the question that is asked before an account is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'The data of {username} on this device will be deleted. Documents on the server stay.'**
+  String removeAccountText(String username);
+
+  /// Shown in the list of accounts when switching to, logging out of or removing an account failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Try again.'**
+  String get accountChangeFailed;
 }
 
 class _AppLocalizationsDelegate

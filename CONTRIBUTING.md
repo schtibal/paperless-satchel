@@ -54,6 +54,8 @@ Release targets are Android and iOS. The Windows target is for development only.
 - Write a failing test before the code that makes it pass.
 - Layout: `lib/core`, `lib/features/<feature>/{data,domain,presentation}` and
   `lib/shared`. DTOs stay in `data/`.
+- Put the routes of a feature in one file, add them in `lib/app_router.dart`, and keep pages of an
+  account below its address.
 - Requests go through `ApiClient`, which belongs to one account. DTOs are hand-written, and
   tested against the schema saved in `api_schema`. Add what a new DTO needs to
   `tools/src/api_schema.dart`, and run `dart tools/test_server.dart schema`.
@@ -69,7 +71,7 @@ Release targets are Android and iOS. The Windows target is for development only.
 
 - Tests in `test/` cannot use the network. Use a fake.
 - Show widgets with `tester.pumpApp` from `test/support`. It sets the locale and
-  text direction.
+  text direction. `testLayouts` checks a page in every layout: give each new page one.
 - `test/architecture` checks the layers, DTO locations and hard-coded text. When
   you add a rule, add a test that proves it catches a violation.
 

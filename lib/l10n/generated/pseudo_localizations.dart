@@ -14,4 +14,79 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
 
   @override
   String get appSubtitle => '[Ƒöŕ Þåþéŕļéšš-ñĝx šéŕvéŕš ~~~~~~~~~~]';
+
+  @override
+  String get loading => '[Löåðîñĝ ~~~]';
+
+  @override
+  String get loginTitle => '[Löĝ îñ ~~~]';
+
+  @override
+  String get loginAgain => '[Löĝ îñ åĝåîñ ţö çöñţîñûé. ~~~~~~~~~~]';
+
+  @override
+  String get loginPlaceholder =>
+      '[Yöû çåññöţ ļöĝ îñ ýéţ îñ ţĥîš véŕšîöñ öf ţĥé åþþ. ~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get serverLabel => '[Šéŕvéŕ ~~~]';
+
+  @override
+  String get usernameLabel => '[Ûšéŕñåmé ~~~~]';
+
+  @override
+  String get storageErrorTitle => '[Ðåţå çåññöţ bé öþéñéð ~~~~~~~~~]';
+
+  @override
+  String get storageErrorText =>
+      '[Ţĥé åþþ çöûļð ñöţ öþéñ îţš ðåţå öñ ţĥîš ðévîçé. Ñöţĥîñĝ ĥåš bééñ ðéļéţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get updateNeededTitle => '[Ûþðåţé ñééðéð ~~~~~~]';
+
+  @override
+  String get updateNeededText =>
+      '[Ţĥé ðåţå öñ ţĥîš ðévîçé ŵåš çĥåñĝéð bý å ñéŵéŕ véŕšîöñ öf ţĥé åþþ. Ûþðåţé ţĥé åþþ ţö öþéñ îţ. Ñöţĥîñĝ ĥåš bééñ ðéļéţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get retry => '[Ţŕý åĝåîñ ~~~~]';
+
+  @override
+  String get cancel => '[Çåñçéļ ~~~]';
+
+  @override
+  String get accounts => '[Åççöûñţš ~~~~]';
+
+  @override
+  String get accountLoggedOut => '[Löĝĝéð öûţ ~~~~]';
+
+  @override
+  String accountActions(String username) {
+    return '[Åçţîöñš föŕ $username ~~~~~]';
+  }
+
+  @override
+  String get logOut => '[Löĝ öûţ ~~~]';
+
+  @override
+  String get logOutHint => '[Ðåţå öñ ţĥîš ðévîçé šţåýš. ~~~~~~~~~~~]';
+
+  @override
+  String get removeAccount => '[Rémövé åççöûñţ ~~~~~~]';
+
+  @override
+  String get removeAccountHint =>
+      '[Ðéļéţéš îţš ðåţå öñ ţĥîš ðévîçé. Ţĥé šéŕvéŕ kééþš îţš ðöçûméñţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get removeAccountQuestion => '[Rémövé ţĥîš åççöûñţ? ~~~~~~~~]';
+
+  @override
+  String removeAccountText(String username) {
+    return '[Ţĥé ðåţå öf $username öñ ţĥîš ðévîçé ŵîļļ bé ðéļéţéð. Ðöçûméñţš öñ ţĥé šéŕvéŕ šţåý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+  }
+
+  @override
+  String get accountChangeFailed =>
+      '[Ţĥåţ ðîð ñöţ ŵöŕk. Ţŕý åĝåîñ. ~~~~~~~~~~~~]';
 }
