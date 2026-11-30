@@ -165,4 +165,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginErrorNotStored =>
       'The account could not be stored on this device, and nothing was kept. Try again.';
+
+  @override
+  String get menuDocuments => 'Documents';
+
+  @override
+  String get menuInbox => 'Inbox';
+
+  @override
+  String get menuSavedViews => 'Saved views';
+
+  @override
+  String get menuTags => 'Tags';
+
+  @override
+  String get menuCorrespondents => 'Correspondents';
+
+  @override
+  String get menuTypes => 'Types';
+
+  @override
+  String get menuStorage => 'Storage';
+
+  @override
+  String get menuSettings => 'Settings';
+
+  @override
+  String get showMenu => 'Show menu';
+
+  @override
+  String get hideMenu => 'Hide menu';
+
+  @override
+  String get notAvailableYet => 'This page is not available yet.';
+
+  @override
+  String get noDocuments => 'There are no documents.';
+
+  @override
+  String get documentsErrorConnection =>
+      'The server cannot be reached. Check your network, or try again later.';
+
+  @override
+  String get documentsErrorOther => 'The documents could not be loaded.';
+
+  @override
+  String get documentNotFound => 'This document was not found.';
+
+  @override
+  String get documentTitle => 'Document';
+
+  @override
+  String get closeDocument => 'Close document';
+
+  @override
+  String get documentPlaceholder => 'The document itself cannot be shown yet.';
+
+  @override
+  String get documentInfo => 'Info';
+
+  @override
+  String get documentTitleLabel => 'Title';
+
+  @override
+  String get documentCreatedLabel => 'Created';
 }

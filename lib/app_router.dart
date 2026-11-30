@@ -5,22 +5,29 @@ import 'package:go_router/go_router.dart';
 
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_routes.dart';
 import 'package:paperless_satchel/features/home/presentation/home_routes.dart';
 import 'package:paperless_satchel/features/login/presentation/login_routes.dart';
 import 'package:paperless_satchel/features/startup/presentation/startup_routes.dart';
 
-/// The routes of all features.
-final appRoutesProvider = Provider<List<RouteBase>>(
-  (ref) => [
-    ...startupRoutes,
-    ...loginRoutes,
-    homeRoute([addAccountRoute]),
-  ],
+/// The navigator of the whole window.
+final rootNavigatorProvider = Provider<GlobalKey<NavigatorState>>(
+  (ref) => GlobalKey<NavigatorState>(),
 );
+
+/// The routes of all features.
+final appRoutesProvider = Provider<List<RouteBase>>((ref) {
+  final root = ref.watch(rootNavigatorProvider);
+  return [
+    ...startupRoutes,
+    ...loginRoutes(root),
+    homeRoute(documentsRoute([...menuEntryRoutes, addAccountRoute(root)])),
+  ];
+});
 
 /// Shows the pages that the [StartState] allows, and no others.
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final navigator = GlobalKey<NavigatorState>();
+  final navigator = ref.watch(rootNavigatorProvider);
 
   // A link that could not be shown yet.
   String? waiting;

@@ -35,8 +35,15 @@ http.StreamedResponse answer(
   headers: {'content-type': 'application/json', ...headers},
 );
 
-/// What a paperless-ngx server answers to the check and to a login.
+/// What a paperless-ngx server answers to the check, to a login, and to a request
+/// for documents.
 http.StreamedResponse paperlessAnswer(http.BaseRequest request) =>
-    request.method == 'GET'
-    ? answer(405, '{}', headers: {'allow': 'POST, OPTIONS'})
-    : answer(200, '{"token":"made-up-token"}');
+    switch ((request.method, request.url.path)) {
+      ('GET', final path) when path.endsWith('/api/documents/') => answer(
+        200,
+        '{"count":1,"next":null,"results":'
+        '[{"id":7,"title":"Made-up bill","created":"2026-01-15"}]}',
+      ),
+      ('GET', _) => answer(405, '{}', headers: {'allow': 'POST, OPTIONS'}),
+      _ => answer(200, '{"token":"made-up-token"}'),
+    };

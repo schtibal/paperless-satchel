@@ -1,0 +1,34 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
+
+/// The entries of the main menu, in order.
+enum MenuEntry {
+  documents('', Icons.description_outlined),
+  inbox('inbox', Icons.inbox_outlined),
+  savedViews('saved-views', Icons.bookmark_outline),
+  tags('tags', Icons.sell_outlined),
+  correspondents('correspondents', Icons.person_outline),
+  types('types', Icons.view_agenda_outlined),
+  storage('storage', Icons.folder_outlined),
+  settings('settings', Icons.tune);
+
+  const MenuEntry(this.path, this.icon);
+
+  /// Below the address of the account. Empty for the page that the app starts
+  /// on.
+  final String path;
+
+  final IconData icon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    documents => l10n.menuDocuments,
+    inbox => l10n.menuInbox,
+    savedViews => l10n.menuSavedViews,
+    tags => l10n.menuTags,
+    correspondents => l10n.menuCorrespondents,
+    types => l10n.menuTypes,
+    storage => l10n.menuStorage,
+    settings => l10n.menuSettings,
+  };
+}

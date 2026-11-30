@@ -10,7 +10,7 @@
   },
   "loading": "Loading",
   "@loading": {
-    "description": "Read out by screen readers while the app starts."
+    "description": "Read out by screen readers while something loads."
   },
   "loginTitle": "Log in",
   "@loginTitle": {
@@ -190,5 +190,89 @@
   "loginErrorNotStored": "The account could not be stored on this device, and nothing was kept. Try again.",
   "@loginErrorNotStored": {
     "description": "Shown when a login worked, but the account could not be stored on the device."
+  },
+  "menuDocuments": "Documents",
+  "@menuDocuments": {
+    "description": "Entry of the main menu, and the title of its page: all documents."
+  },
+  "menuInbox": "Inbox",
+  "@menuInbox": {
+    "description": "Entry of the main menu, and the title of its page: documents that are new."
+  },
+  "menuSavedViews": "Saved views",
+  "@menuSavedViews": {
+    "description": "Entry of the main menu, and the title of its page: lists of documents that the user has saved."
+  },
+  "menuTags": "Tags",
+  "@menuTags": {
+    "description": "Entry of the main menu, and the title of its page: the tags of documents."
+  },
+  "menuCorrespondents": "Correspondents",
+  "@menuCorrespondents": {
+    "description": "Entry of the main menu, and the title of its page: the people and organizations that documents come from."
+  },
+  "menuTypes": "Types",
+  "@menuTypes": {
+    "description": "Entry of the main menu, and the title of its page: the types of documents, such as invoice."
+  },
+  "menuStorage": "Storage",
+  "@menuStorage": {
+    "description": "Entry of the main menu, and the title of its page: where the server stores documents."
+  },
+  "menuSettings": "Settings",
+  "@menuSettings": {
+    "description": "Entry of the main menu, and the title of its page: settings of the app."
+  },
+  "showMenu": "Show menu",
+  "@showMenu": {
+    "description": "Button that shows the main menu at the side of the window."
+  },
+  "hideMenu": "Hide menu",
+  "@hideMenu": {
+    "description": "Button that hides the main menu at the side of the window."
+  },
+  "notAvailableYet": "This page is not available yet.",
+  "@notAvailableYet": {
+    "description": "Shown on a page that has not been built yet."
+  },
+  "noDocuments": "There are no documents.",
+  "@noDocuments": {
+    "description": "Shown instead of the list of documents when it is empty."
+  },
+  "documentsErrorConnection": "The server cannot be reached. Check your network, or try again later.",
+  "@documentsErrorConnection": {
+    "description": "Shown instead of documents when there is no connection, or no answer in time."
+  },
+  "documentsErrorOther": "The documents could not be loaded.",
+  "@documentsErrorOther": {
+    "description": "Shown instead of documents when loading them failed for another reason."
+  },
+  "documentNotFound": "This document was not found.",
+  "@documentNotFound": {
+    "description": "Shown instead of a document that does not exist."
+  },
+  "documentTitle": "Document",
+  "@documentTitle": {
+    "description": "Title of the page of a document whose own title is not known."
+  },
+  "closeDocument": "Close document",
+  "@closeDocument": {
+    "description": "Button that closes the document."
+  },
+  "documentPlaceholder": "The document itself cannot be shown yet.",
+  "@documentPlaceholder": {
+    "description": "Shown in place of the pages of a document."
+  },
+  "documentInfo": "Info",
+  "@documentInfo": {
+    "description": "Button that shows or hides the details of a document, and their title."
+  },
+  "documentTitleLabel": "Title",
+  "@documentTitleLabel": {
+    "description": "Label of the title in the details of a document."
+  },
+  "documentCreatedLabel": "Created",
+  "@documentCreatedLabel": {
+    "description": "Label of the date in the details of a document."
   }
 }

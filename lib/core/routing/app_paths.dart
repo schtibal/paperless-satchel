@@ -13,5 +13,21 @@ abstract final class AppPaths {
   /// The part after the first page of a state, where the user can add an account.
   static const addAccount = 'add';
 
+  /// The part below an account that its documents are below.
+  static const documents = 'documents';
+
+  /// The name of the part that holds a document's ID.
+  static const documentId = 'document';
+
+  /// A document, below an account.
+  static const documentPattern = '$documents/:$documentId';
+
   static String home(String accountId) => '/accounts/$accountId';
+
+  static String document(String accountId, int documentId) =>
+      '${home(accountId)}/$documents/$documentId';
+
+  /// The page of the main menu with [path]. The first page if that is empty.
+  static String menuEntry(String accountId, String path) =>
+      path.isEmpty ? home(accountId) : '${home(accountId)}/$path';
 }
