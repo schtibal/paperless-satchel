@@ -193,7 +193,7 @@ abstract class AppLocalizations {
   /// Says what logging out does. Shown below "Log out".
   ///
   /// In en, this message translates to:
-  /// **'Data on this device stays.'**
+  /// **'Deletes cached files. Settings stay on this device.'**
   String get logOutHint;
 
   /// Removes an account from the app.

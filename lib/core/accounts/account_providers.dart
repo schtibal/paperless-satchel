@@ -7,6 +7,7 @@ import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/core/storage/app_directories.dart';
 import 'package:paperless_satchel/core/storage/database_errors.dart';
+import 'package:paperless_satchel/core/storage/file_cache.dart';
 import 'package:paperless_satchel/core/storage/secret_store.dart';
 
 final secretStoreProvider = Provider<SecretStore>((ref) => DeviceSecretStore());
@@ -105,4 +106,15 @@ final accountDatabaseProvider = FutureProvider.family<AccountDatabase, String>((
   if (!(state.byId(id)?.loggedIn ?? false)) throw const NotLoggedInException();
   final store = await ref.watch(accountStoreProvider.future);
   return store.database(id);
+}, retry: noRetry);
+
+/// The cached files of the account with an ID. An error while it is logged out.
+final fileCacheProvider = FutureProvider.family<FileCache, String>((
+  ref,
+  id,
+) async {
+  // Opened and closed with it.
+  await ref.watch(accountDatabaseProvider(id).future);
+  final store = await ref.watch(accountStoreProvider.future);
+  return store.cache(id);
 }, retry: noRetry);

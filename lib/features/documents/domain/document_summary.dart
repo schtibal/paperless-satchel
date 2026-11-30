@@ -6,6 +6,7 @@ class DocumentSummary extends Equatable {
     required this.id,
     required this.title,
     required this.created,
+    required this.modified,
   });
 
   final int id;
@@ -14,16 +15,25 @@ class DocumentSummary extends Equatable {
   /// A date without a time.
   final DateTime created;
 
-  DocumentSummary copyWith({int? id, String? title, DateTime? created}) {
+  /// When the server last changed it, in UTC.
+  final DateTime modified;
+
+  DocumentSummary copyWith({
+    int? id,
+    String? title,
+    DateTime? created,
+    DateTime? modified,
+  }) {
     return DocumentSummary(
       id: id ?? this.id,
       title: title ?? this.title,
       created: created ?? this.created,
+      modified: modified ?? this.modified,
     );
   }
 
   @override
-  List<Object?> get props => [id, title, created];
+  List<Object?> get props => [id, title, created, modified];
 
   // Titles stay out of logs.
   @override

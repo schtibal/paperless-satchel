@@ -27,11 +27,19 @@ void main() {
           answer(200, '{"count":1,"next":null,"results":[$document]}');
 
   test('reads a page, and asks only for what it needs', () async {
-    answerWith('{"id":7,"title":"Bill","created":"2026-01-15"}');
+    answerWith(
+      '{"id":7,"title":"Bill","created":"2026-01-15",'
+      '"modified":"2026-11-30T14:04:09.798525+01:00"}',
+    );
     final page = await repository.page(2, pageSize: 25);
 
     expect(page.items, [
-      DocumentSummary(id: 7, title: 'Bill', created: DateTime(2026, 1, 15)),
+      DocumentSummary(
+        id: 7,
+        title: 'Bill',
+        created: DateTime(2026, 1, 15),
+        modified: DateTime.utc(2026, 11, 30, 13, 4, 9, 798, 525),
+      ),
     ]);
     final url = fake.requests.single.url;
     expect(url.path, '/api/documents/');
@@ -41,14 +49,17 @@ void main() {
       'id',
       'title',
       'created',
+      'modified',
     });
   });
 
   for (final document in [
-    '{"id":7,"title":"Bill"}',
-    '{"id":7,"title":null,"created":"2026-01-15"}',
-    '{"id":"7","title":"Bill","created":"2026-01-15"}',
-    '{"id":7,"title":"Bill","created":"soon"}',
+    '{"id":7,"title":"Bill","modified":"2026-11-30T13:04:09Z"}',
+    '{"id":7,"title":"Bill","created":"2026-01-15"}',
+    '{"id":7,"title":"Bill","created":"2026-01-15","modified":"soon"}',
+    '{"id":7,"title":null,"created":"2026-01-15","modified":"2026-11-30T13:04:09Z"}',
+    '{"id":"7","title":"Bill","created":"2026-01-15","modified":"2026-11-30T13:04:09Z"}',
+    '{"id":7,"title":"Bill","created":"soon","modified":"2026-11-30T13:04:09Z"}',
   ]) {
     test('$document is an unexpected answer', () async {
       answerWith(document);
@@ -64,6 +75,7 @@ void main() {
       id: 7,
       title: 'Private',
       created: DateTime(2026),
+      modified: DateTime.utc(2026),
     );
     expect('$document', isNot(contains('Private')));
     expect(document.copyWith(title: 'x').title, 'x');

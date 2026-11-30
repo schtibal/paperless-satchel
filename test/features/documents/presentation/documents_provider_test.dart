@@ -35,7 +35,8 @@ void main() {
     fake.answer = (_) => answer(
       200,
       '{"count":1,"next":null,"results":'
-      '[{"id":7,"title":"Bill","created":"2026-01-15"}]}',
+      '[{"id":7,"title":"Bill","created":"2026-01-15",'
+      '"modified":"2026-11-30T13:04:09.798525Z"}]}',
     );
     container.listen(documentsProvider('a'), (_, _) {});
     final page = await container.read(documentsProvider('a').future);

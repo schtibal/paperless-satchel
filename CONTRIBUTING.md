@@ -166,7 +166,8 @@ They keep their data apart from other installs.
   called Satchel Test. A later build updates it and keeps the accounts. Uninstalling deletes them.
 - **Windows, 64-bit:** extract the zip to a new folder, and start `paperless_satchel.exe`. It is not
   signed, so Windows may warn. Windows is for development only, not a release target. Data stays in
-  `%APPDATA%\Paperless Satchel contributors\Paperless Satchel Test`.
+  `%APPDATA%\Paperless Satchel contributors\Paperless Satchel Test`, and cached files in the same
+  folder of `%LOCALAPPDATA%`.
 
 The signing key and the settings are described in [docs/tools.md](docs/tools.md#test-builds).
 

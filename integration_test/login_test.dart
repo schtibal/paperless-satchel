@@ -60,7 +60,8 @@ void main() {
       if (request.uri.path == '/api/documents/') {
         response.write(
           '{"count":1,"next":null,"results":'
-          '[{"id":7,"title":"Made-up bill","created":"2026-01-15"}]}',
+          '[{"id":7,"title":"Made-up bill","created":"2026-01-15",'
+          '"modified":"2026-11-30T13:04:09.798525Z"}]}',
         );
       } else if (request.method == 'GET') {
         response.statusCode = HttpStatus.methodNotAllowed;

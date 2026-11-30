@@ -18,14 +18,14 @@ typedef JsonObject = Map<String, Object?>;
 
 /// What the server answered, whatever its status.
 class ApiResponse {
-  const ApiResponse(this.status, this.headers, this._bytes);
+  const ApiResponse(this.status, this.headers, this.bytes);
 
   final int status;
 
   /// By name in lower case.
   final Map<String, String> headers;
 
-  final Uint8List _bytes;
+  final Uint8List bytes;
 
   bool get isJson =>
       headers['content-type']?.startsWith('application/json') ?? false;
@@ -33,7 +33,7 @@ class ApiResponse {
   /// The JSON object in the answer.
   JsonObject get object {
     try {
-      final json = jsonDecode(utf8.decode(_bytes));
+      final json = jsonDecode(utf8.decode(bytes));
       if (json is JsonObject) return json;
     } on FormatException {
       // Not passed on, because its text repeats the answer.
@@ -82,6 +82,21 @@ class ApiClient {
   }) async {
     final response = await send('POST', path, body: body, cancel: cancel);
     return success(response).object;
+  }
+
+  /// A file whose type starts with [type], such as `image/`.
+  Future<Uint8List> getFile(
+    String path, {
+    required String type,
+    Future<void>? cancel,
+  }) async {
+    final response = success(await send('GET', path, cancel: cancel));
+    final isOfType =
+        response.headers['content-type']?.startsWith(type) ?? false;
+    if (!isOfType || response.bytes.isEmpty) {
+      throw const UnexpectedAnswerException();
+    }
+    return response.bytes;
   }
 
   /// One page of a list, counted from 1. A page after the last is a

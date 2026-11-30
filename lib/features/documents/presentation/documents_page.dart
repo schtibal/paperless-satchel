@@ -6,7 +6,7 @@ import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
-import 'package:paperless_satchel/features/documents/presentation/paper.dart';
+import 'package:paperless_satchel/features/documents/presentation/thumbnail.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/shared/window_layout.dart';
 
@@ -48,6 +48,7 @@ class DocumentsPage extends ConsumerWidget {
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       itemCount: documents.length,
       itemBuilder: (context, index) => _ListItem(
+        accountId: accountId,
         document: documents[index],
         onTap: () => _open(context, documents[index]),
       ),
@@ -70,6 +71,7 @@ class DocumentsPage extends ConsumerWidget {
       ),
       itemCount: documents.length,
       itemBuilder: (context, index) => _GridItem(
+        accountId: accountId,
         document: documents[index],
         onTap: () => _open(context, documents[index]),
       ),
@@ -81,8 +83,13 @@ class DocumentsPage extends ConsumerWidget {
 }
 
 class _ListItem extends StatelessWidget {
-  const _ListItem({required this.document, required this.onTap});
+  const _ListItem({
+    required this.accountId,
+    required this.document,
+    required this.onTap,
+  });
 
+  final String accountId;
   final DocumentSummary document;
   final VoidCallback onTap;
 
@@ -94,7 +101,10 @@ class _ListItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            const SizedBox(width: 60, child: Paper()),
+            SizedBox(
+              width: 60,
+              child: Thumbnail(accountId: accountId, document: document),
+            ),
             const SizedBox(width: 16),
             Expanded(child: _Summary(document)),
           ],
@@ -105,8 +115,13 @@ class _ListItem extends StatelessWidget {
 }
 
 class _GridItem extends StatelessWidget {
-  const _GridItem({required this.document, required this.onTap});
+  const _GridItem({
+    required this.accountId,
+    required this.document,
+    required this.onTap,
+  });
 
+  final String accountId;
   final DocumentSummary document;
   final VoidCallback onTap;
 
@@ -123,9 +138,11 @@ class _GridItem extends StatelessWidget {
             Expanded(
               child: ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                child: const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: Paper()),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: Thumbnail(accountId: accountId, document: document),
+                  ),
                 ),
               ),
             ),

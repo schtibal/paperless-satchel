@@ -10,6 +10,7 @@ class DocumentSummaryDto {
     required this.id,
     required this.title,
     required this.created,
+    required this.modified,
   });
 
   factory DocumentSummaryDto.fromJson(Map<String, Object?> json) =>
@@ -21,7 +22,12 @@ class DocumentSummaryDto {
   final int id;
   final String title;
   final DateTime created;
+  final DateTime modified;
 
-  DocumentSummary toEntity() =>
-      DocumentSummary(id: id, title: title, created: created);
+  DocumentSummary toEntity() => DocumentSummary(
+    id: id,
+    title: title,
+    created: created,
+    modified: modified.toUtc(),
+  );
 }

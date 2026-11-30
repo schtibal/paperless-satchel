@@ -15,22 +15,61 @@ class Owners extends Table {
   Set<Column<Object>> get primaryKey => {accountId};
 }
 
+/// A moment, kept as UTC text. Drift itself would keep only its seconds.
+class UtcText extends TypeConverter<DateTime, String> {
+  const UtcText();
+
+  @override
+  DateTime fromSql(String fromDb) => DateTime.parse(fromDb);
+
+  @override
+  String toSql(DateTime value) => value.toUtc().toIso8601String();
+}
+
+/// The manifest of the files that are cached on the device.
+@DataClassName('CachedFileRow')
+class CachedFiles extends Table {
+  /// What the file is of the document.
+  TextColumn get kind => text()();
+
+  IntColumn get documentId => integer()();
+
+  /// When the server last changed the document, as known at the download.
+  TextColumn get modified => text().map(const UtcText())();
+
+  TextColumn get downloaded => text().map(const UtcText())();
+
+  /// In the folder of the account.
+  TextColumn get fileName => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kind, documentId};
+}
+
 /// What belongs to one account.
 ///
 /// Holds data that exists nowhere else. When the schema changes, raise
 /// [schemaVersion], add a step, and save the schema in drift_schemas/.
-@DriftDatabase(tables: [Owners, Settings])
+@DriftDatabase(tables: [Owners, Settings, CachedFiles])
 class AccountDatabase extends _$AccountDatabase {
   AccountDatabase(super.executor, {required this.accountId});
 
-  static const currentVersion = 1;
+  static const currentVersion = 2;
 
   final String accountId;
 
   @override
   int get schemaVersion => currentVersion;
 
-  Map<int, MigrationStep> get steps => const {};
+  Map<int, MigrationStep> get steps => {
+    // Not createTable, which would follow later changes of the table.
+    2: (_) => customStatement(
+      'CREATE TABLE "cached_files" ("kind" TEXT NOT NULL, '
+      '"document_id" INTEGER NOT NULL, "modified" TEXT NOT NULL, '
+      '"downloaded" TEXT NOT NULL, "file_name" TEXT NOT NULL, '
+      'PRIMARY KEY ("kind", "document_id"))',
+    ),
+  };
 
   @override
   MigrationStrategy get migration => keepData(

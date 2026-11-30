@@ -11,6 +11,7 @@ import 'package:paperless_satchel/core/storage/app_database.dart';
 import 'package:paperless_satchel/core/storage/app_directories.dart';
 import 'package:paperless_satchel/core/storage/database_errors.dart';
 import 'package:paperless_satchel/core/storage/database_opener.dart';
+import 'package:paperless_satchel/core/storage/file_cache.dart';
 import 'package:paperless_satchel/core/storage/secret_store.dart';
 
 const _tokenPrefix = 'token.';
@@ -71,6 +72,7 @@ class AccountStore {
   final SecretStore _secrets;
   final AppDirectories _directories;
   final _open = <String, AccountDatabase>{};
+  final _caches = <String, FileCache>{};
   final _logins = <String, int>{};
   Future<void> _last = Future.value();
 
@@ -207,11 +209,18 @@ class AccountStore {
     }
   }
 
-  /// Deletes the token. Everything else stays.
+  /// Deletes the token and the cached files. Everything else stays.
   Future<void> logOut(String id) => _inTurn(() async {
     await _row(id);
+    try {
+      await _caches[id]?.clear();
+    } on Object {
+      // Never keeps a user from logging out. Entries without a file are deleted
+      // when the cache is next opened.
+    }
     await _close(id);
     await _secrets.delete(_tokenPrefix + id);
+    await _deleteCache(_cacheFolder(id));
   });
 
   /// Deletes the account and everything that belongs to it.
@@ -232,7 +241,9 @@ class AccountStore {
 
   /// The database of an account that is logged in. Close it by logging out or
   /// removing the account, or by closing the store.
-  Future<AccountDatabase> database(String id) => _inTurn(() async {
+  Future<AccountDatabase> database(String id) => _inTurn(() => _database(id));
+
+  Future<AccountDatabase> _database(String id) async {
     await _row(id);
     if (_open[id] case final database?) return database;
     final secrets = await _readSecrets(id);
@@ -246,6 +257,15 @@ class AccountStore {
         accountId: id,
       ),
     );
+  }
+
+  /// The cached files of an account that is logged in. Closed with its database.
+  Future<FileCache> cache(String id) => _inTurn(() async {
+    final database = await _database(id);
+    if (_caches[id] case final cache?) return cache;
+    final cache = FileCache(database: database, folder: _cacheFolder(id));
+    await cache.clean();
+    return _caches[id] = cache;
   });
 
   Future<void> close() => _inTurn(() async {
@@ -271,13 +291,39 @@ class AccountStore {
 
     // Adding an account writes its secrets before its row.
     final known = {for (final row in rows) row.id};
-    for (final name in await _secrets.names()) {
+    final names = await _secrets.names();
+    for (final name in names) {
       if (name == _appKey) continue;
       final id = _idIn(name);
       if (id == null || known.contains(id)) continue;
       // The key of a file that is still there may be needed again.
       if (name.startsWith(_keyPrefix) && await _file(id).exists()) continue;
       await _secrets.delete(name);
+    }
+    await _deleteCachesExcept({
+      for (final id in known)
+        if (names.contains(_tokenPrefix + id)) id,
+    });
+  }
+
+  /// Deletes what could not be deleted by logging out or removing.
+  Future<void> _deleteCachesExcept(Set<String> ids) async {
+    try {
+      if (!await _directories.cache.exists()) return;
+      await for (final entry in _directories.cache.list()) {
+        if (!ids.contains(p.basename(entry.path))) await _deleteCache(entry);
+      }
+    } on FileSystemException {
+      // Tried again at the next start.
+    }
+  }
+
+  /// What is in use cannot be deleted on Windows. The next start tries again.
+  Future<void> _deleteCache(FileSystemEntity entry) async {
+    try {
+      if (await entry.exists()) await entry.delete(recursive: true);
+    } on FileSystemException {
+      // Nothing uses it without a token.
     }
   }
 
@@ -298,10 +344,17 @@ class AccountStore {
       final file = File(_file(id).path + suffix);
       if (await file.exists()) await file.delete();
     }
+    await _deleteCache(_cacheFolder(id));
     await (_app.delete(_app.accounts)..where((row) => row.id.equals(id))).go();
   }
 
-  Future<void> _close(String id) async => _open.remove(id)?.close();
+  Future<void> _close(String id) async {
+    await _caches.remove(id)?.close();
+    await _open.remove(id)?.close();
+  }
+
+  Directory _cacheFolder(String id) =>
+      Directory(p.join(_directories.cache.path, id));
 
   File _file(String id) => File(p.join(_directories.databases.path, '$id.db'));
 

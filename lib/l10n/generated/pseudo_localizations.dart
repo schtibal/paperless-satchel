@@ -62,7 +62,8 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   String get logOut => '[Löĝ öûţ ~~~]';
 
   @override
-  String get logOutHint => '[Ðåţå öñ ţĥîš ðévîçé šţåýš. ~~~~~~~~~~~]';
+  String get logOutHint =>
+      '[Ðéļéţéš çåçĥéð fîļéš. Šéţţîñĝš šţåý öñ ţĥîš ðévîçé. ~~~~~~~~~~~~~~~~~~~~~]';
 
   @override
   String get removeAccount => '[Rémövé åççöûñţ ~~~~~~]';

@@ -62,7 +62,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logOut => 'Log out';
 
   @override
-  String get logOutHint => 'Data on this device stays.';
+  String get logOutHint =>
+      'Deletes cached files. Settings stay on this device.';
 
   @override
   String get removeAccount => 'Remove account';

@@ -311,4 +311,60 @@ void main() {
       }
     }
   });
+
+  group('a file', () {
+    Future<List<int>> file() =>
+        client().getFile('documents/7/thumb/', type: 'image/');
+
+    http.StreamedResponse image(
+      int status, [
+      List<int> bytes = const [0, 255, 3],
+    ]) => http.StreamedResponse(
+      Stream.value(bytes),
+      status,
+      headers: {'content-type': 'image/webp'},
+    );
+
+    test('is what the server answers', () async {
+      fake.answer = (_) => image(200);
+      expect(await file(), [0, 255, 3]);
+      final request = fake.requests.single;
+      expect(request.url.path, '/api/documents/7/thumb/');
+      expect(request.headers['Authorization'], 'Token $_token');
+      expect(request.followRedirects, isFalse);
+    });
+
+    test('of another type is an unexpected answer', () async {
+      fake.answer = (_) => answer(200, '{}');
+      await expectLater(file(), throwsA(isA<UnexpectedAnswerException>()));
+    });
+
+    test('without content is an unexpected answer', () async {
+      fake.answer = (_) => image(200, []);
+      await expectLater(file(), throwsA(isA<UnexpectedAnswerException>()));
+    });
+
+    test('that is not there is not found', () async {
+      fake.answer = (_) => image(404);
+      await expectLater(file(), throwsA(isA<NotFoundException>()));
+    });
+
+    test('with a refused token is reported', () async {
+      fake.answer = (_) => image(401);
+      await expectLater(file(), throwsA(isA<TokenRefusedException>()));
+      expect(refusals, 1);
+    });
+
+    test('can be cancelled', () async {
+      fake.answer = (_) => Completer<http.StreamedResponse>().future;
+      await expectLater(
+        client().getFile(
+          'documents/7/thumb/',
+          type: 'image/',
+          cancel: Future.value(),
+        ),
+        throwsA(isA<RequestCancelledException>()),
+      );
+    });
+  });
 }
