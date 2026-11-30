@@ -107,6 +107,36 @@ void main() {
     expect((await cache.find(kind, 7))!.file.readAsBytesSync(), [9]);
   });
 
+  test('what is deleted is gone, and other kinds and documents stay', () async {
+    await save(7);
+    await save(8);
+    await cache.save(CachedKind.document, 7, modified: modified, bytes: [4]);
+    await cache.delete(kind, 7);
+
+    expect(await cache.find(kind, 7), isNull);
+    expect(await cache.find(kind, 8), isNotNull);
+    expect(await cache.find(CachedKind.document, 7), isNotNull);
+    expect(files(), hasLength(2));
+    expect(await entries(), hasLength(2));
+  });
+
+  test('deleting what is not cached does nothing', () async {
+    await save(8);
+    await cache.delete(kind, 7);
+    expect(await entries(), hasLength(1));
+  });
+
+  test('a document is an entry of the kind document', () async {
+    final file = await cache.save(
+      CachedKind.document,
+      7,
+      modified: modified,
+      bytes: [4],
+    );
+    expect((await entries()).single.kind, 'document');
+    expect(files(), {p.basename(file.path)});
+  });
+
   test('an old file that cannot be deleted does not matter', () async {
     final first = await save(7);
     first.deleteSync();

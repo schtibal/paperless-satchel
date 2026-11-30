@@ -19,7 +19,8 @@ the repository root:
 
     dart tools/setup.dart
 
-`dart tools/doctor.dart` says what else you need, without changing anything.
+`dart tools/doctor.dart` says what else you need, without changing anything. Building and testing
+need a C compiler, and download SQLCipher and PDFium from GitHub the first time.
 
 Setup also enables a pre-push hook that runs `dart tools/check.dart`: format,
 localization, analysis and tests.
@@ -77,10 +78,11 @@ Release targets are Android and iOS. The Windows target is for development only.
 
 | To run | You need |
 | --- | --- |
-| `dart tools/check.dart` | Flutter |
+| `dart tools/check.dart` | Flutter, a C compiler, and on Windows Developer Mode |
 | `dart tools/test_server.dart test` | Docker with Compose 2.17 or later |
 | `dart tools/dev_server.dart start` | The same |
 | `integration_test/storage_test.dart` and `login_test.dart`, which delete all accounts | An emulator without data you need |
+| `integration_test/pdf_test.dart` | An emulator, or Windows |
 | The app on Android | Android SDK, and an emulator or phone |
 | The app on iOS | A Mac with Xcode |
 | The app on Windows | Visual Studio with C++ ATL |

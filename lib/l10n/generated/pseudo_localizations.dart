@@ -225,8 +225,50 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   String get closeDocument => '[Çļöšé ðöçûméñţ ~~~~~~]';
 
   @override
-  String get documentPlaceholder =>
-      '[Ţĥé ðöçûméñţ îţšéļf çåññöţ bé šĥöŵñ ýéţ. ~~~~~~~~~~~~~~~~]';
+  String documentPage(int page, int count) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '[$pageString / $countString ~~]';
+  }
+
+  @override
+  String documentPageLabel(int page, int count) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '[Þåĝé $pageString öf $countString ~~~~]';
+  }
+
+  @override
+  String get documentTypeNotShown =>
+      '[Ðöçûméñţš öf ţĥîš ţýþé çåññöţ bé šĥöŵñ ýéţ. ~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentDamaged =>
+      '[Ţĥé ðöçûméñţ îš ðåmåĝéð. Yöû çåñ ţŕý ţö ðöŵñļöåð îţ åĝåîñ. ~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentProtected =>
+      '[Ðöçûméñţš ţĥåţ åŕé þŕöţéçţéð bý å þåššŵöŕð çåññöţ bé šĥöŵñ ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentNoPermission =>
+      '[Yöû ðö ñöţ ĥåvé þéŕmîššîöñ ţö vîéŵ ţĥîš ðöçûméñţ. ~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentErrorOther =>
+      '[Ţĥé ðöçûméñţ çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~]';
 
   @override
   String get documentInfo => '[Îñfö ~~]';

@@ -6,7 +6,7 @@ import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/core/storage/database_opener.dart';
 
 /// What a cached file is of its document. The names are stored: do not rename.
-enum CachedKind { thumbnail }
+enum CachedKind { thumbnail, document }
 
 /// The account was logged out or removed.
 class CacheClosedException implements Exception {
@@ -89,6 +89,16 @@ class FileCache {
     }
     if (before != null) await _delete(_file(before.fileName));
     return file;
+  });
+
+  /// Deletes what is cached of a document.
+  Future<void> delete(CachedKind kind, int documentId) => _inTurn(() async {
+    final row = await _row(kind, documentId);
+    if (row == null) return;
+    final entry = _database.delete(_database.cachedFiles)
+      ..where((entry) => entry.fileName.equals(row.fileName));
+    await entry.go();
+    await _delete(_file(row.fileName));
   });
 
   /// Deletes files without an entry, and entries without a file.

@@ -366,5 +366,93 @@ void main() {
         throwsA(isA<RequestCancelledException>()),
       );
     });
+
+    test('of another type is refused before its content', () async {
+      var ended = false;
+      final body = StreamController<List<int>>(onCancel: () => ended = true);
+      addTearDown(() => unawaited(body.close()));
+      fake.answer = (_) => http.StreamedResponse(
+        body.stream,
+        200,
+        headers: {'content-type': 'text/plain'},
+      );
+      await expectLater(
+        file().timeout(const Duration(seconds: 1)),
+        throwsA(isA<WrongFileTypeException>()),
+      );
+      // Otherwise the connection would stay open.
+      expect(ended, isTrue);
+    });
+
+    test('that is refused is not one of another type', () async {
+      fake.answer = (_) => answer(403, '{}');
+      await expectLater(file(), throwsA(isA<NoPermissionException>()));
+    });
+
+    for (final total in [3, null]) {
+      test('tells its progress, of $total bytes', () async {
+        fake.answer = (_) => http.StreamedResponse(
+          Stream.fromIterable([
+            [1],
+            [2, 3],
+          ]),
+          200,
+          contentLength: total,
+          headers: {'content-type': 'image/webp'},
+        );
+        final progress = <(int, int?)>[];
+        await client().getFile(
+          'documents/7/thumb/',
+          type: 'image/',
+          onProgress: (received, total) => progress.add((received, total)),
+        );
+        expect(progress, [(0, total), (1, total), (3, total)]);
+      });
+    }
+
+    test('may take longer than the time limit while data comes', () async {
+      fake.answer = (_) => http.StreamedResponse(
+        Stream.periodic(
+          const Duration(milliseconds: 100),
+          (count) => [count],
+        ).take(8),
+        200,
+        headers: {'content-type': 'image/webp'},
+      );
+      expect(
+        await client(timeLimit: const Duration(milliseconds: 400))
+            .getFile('documents/7/thumb/', type: 'image/'),
+        hasLength(8),
+      );
+    });
+
+    test('is given up when no more data comes', () async {
+      final body = StreamController<List<int>>()..add([1]);
+      addTearDown(() => unawaited(body.close()));
+      fake.answer = (_) => http.StreamedResponse(
+        body.stream,
+        200,
+        headers: {'content-type': 'image/webp'},
+      );
+      await expectLater(
+        client(timeLimit: const Duration(milliseconds: 100))
+            .getFile('documents/7/thumb/', type: 'image/'),
+        throwsA(isA<RequestTimeoutException>()),
+      );
+      expect(fake.aborted, 1);
+    });
+
+    test('whose connection breaks is no connection', () async {
+      final body = StreamController<List<int>>()
+        ..add([1])
+        ..addError(http.ClientException('private'));
+      addTearDown(() => unawaited(body.close()));
+      fake.answer = (_) => http.StreamedResponse(
+        body.stream,
+        200,
+        headers: {'content-type': 'image/webp'},
+      );
+      await expectLater(file(), throwsA(isA<NoConnectionException>()));
+    });
   });
 }

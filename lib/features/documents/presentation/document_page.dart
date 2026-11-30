@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
+import 'package:paperless_satchel/features/documents/presentation/document_viewer.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
-import 'package:paperless_satchel/features/documents/presentation/paper.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/shared/window_layout.dart';
 
@@ -32,6 +32,9 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
 
   /// Whether info is shown, if there is room for it beside the document.
   bool _infoBeside = false;
+
+  /// The page that the user is on, also when the document is loaded again.
+  int _page = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +63,7 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
             body: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _content(context, room: room)),
+                Expanded(child: _content()),
                 if (beside)
                   SizedBox(
                     width: _infoWidth,
@@ -123,33 +126,26 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
     );
   }
 
-  Widget _content(BuildContext context, {required bool room}) {
+  Widget _content() {
     return DocumentsState(
       accountId: widget.accountId,
       builder: (context, documents) {
-        final l10n = AppLocalizations.of(context);
-        if (!documents.any((document) => document.id == widget.documentId)) {
-          return DocumentsMessage(text: l10n.documentNotFound);
+        final document = documents
+            .where((document) => document.id == widget.documentId)
+            .firstOrNull;
+        if (document == null) {
+          return DocumentsMessage(
+            text: AppLocalizations.of(context).documentNotFound,
+          );
         }
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(room ? 16 : 0)
-              .copyWith(bottom: 16 + MediaQuery.paddingOf(context).bottom),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 880),
-              child: Paper(
-                key: const ValueKey('paper'),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Center(
-                    child: Text(
-                      l10n.documentPlaceholder,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+        return SafeArea(
+          top: false,
+          child: DocumentViewer(
+            accountId: widget.accountId,
+            document: document,
+            initialPage: _page,
+            // Nothing here shows it.
+            onPage: (page) => _page = page,
           ),
         );
       },

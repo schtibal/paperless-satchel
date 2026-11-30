@@ -25,6 +25,10 @@ final _impurePackage = RegExp(
   r'^(http|material_ui|cupertino_ui|(flutter|drift|sqlite3|sqlcipher)(_.*)?)$',
 );
 
+/// The PDF package and its parts, and the only file that uses them.
+final _pdfPackage = RegExp(r'^package:(pdfrx|pdfium)[a-z_]*/');
+const _pdfWidget = 'lib/features/documents/presentation/pdf_view.dart';
+
 /// Checks the layer rules in one file. [path] starts with lib/ and uses
 /// forward slashes.
 List<Violation> checkSource(String path, String source) {
@@ -83,6 +87,9 @@ Iterable<String> _uris(UriBasedDirective directive) sync* {
 Iterable<String> _brokenRules(_Location from, String uri) sync* {
   final target = _resolve(from.path, uri);
   if (target == null) {
+    if (_pdfPackage.hasMatch(uri) && from.path != _pdfWidget) {
+      yield 'one-pdf-widget';
+    }
     if (from.layer == 'domain' && _isImpure(uri)) yield 'pure-domain';
     return;
   }

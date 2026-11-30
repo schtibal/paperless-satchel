@@ -14,6 +14,8 @@ import 'package:paperless_satchel/app.dart';
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
 
+import '../tools/src/synthetic_pdf.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -53,6 +55,7 @@ void main() {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     var logins = 0;
+    var previews = 0;
     server.listen((request) async {
       final body = await utf8.decodeStream(request);
       final response = request.response;
@@ -62,6 +65,18 @@ void main() {
           '{"count":1,"next":null,"results":'
           '[{"id":7,"title":"Made-up bill","created":"2026-01-15",'
           '"modified":"2026-11-30T13:04:09.798525Z"}]}',
+        );
+      } else if (request.uri.path == '/api/documents/7/preview/') {
+        previews++;
+        response.headers.contentType = ContentType('application', 'pdf');
+        response.add(
+          buildPdf(
+            title: 'Made-up bill',
+            pages: [
+              ['Made-up bill'],
+              ['Second page'],
+            ],
+          ),
         );
       } else if (request.method == 'GET') {
         response.statusCode = HttpStatus.methodNotAllowed;
@@ -111,15 +126,20 @@ void main() {
     expect(logins, 1);
 
     await tap(tester, find.text('Made-up bill'));
-    await waitFor(
-      tester,
-      find.text('The document itself cannot be shown yet.'),
-    );
+    await waitFor(tester, find.text('1 / 2'));
+    expect(previews, 1);
     await tap(tester, find.byTooltip('Close document'));
     await waitFor(tester, home);
 
     await stop(tester);
     await start(tester);
+    await waitFor(tester, home);
+
+    // From the cache.
+    await tap(tester, find.text('Made-up bill'));
+    await waitFor(tester, find.text('1 / 2'));
+    expect(previews, 1);
+    await tap(tester, find.byTooltip('Close document'));
     await waitFor(tester, home);
 
     await tap(tester, find.byTooltip('Accounts'));

@@ -16,6 +16,9 @@ final _path = RegExp(r'^([A-Za-z0-9_-]+/)+$');
 
 typedef JsonObject = Map<String, Object?>;
 
+/// Hears how many bytes have been received, and of how many if that is known.
+typedef OnProgress = void Function(int received, int? total);
+
 /// What the server answered, whatever its status.
 class ApiResponse {
   const ApiResponse(this.status, this.headers, this.bytes);
@@ -84,18 +87,37 @@ class ApiClient {
     return success(response).object;
   }
 
-  /// A file whose type starts with [type], such as `image/`.
+  /// A file whose type starts with [type], such as `image/`. One of another type
+  /// is not received.
+  ///
+  /// It may take longer than the time limit, as long as data keeps coming.
   Future<Uint8List> getFile(
     String path, {
     required String type,
     Future<void>? cancel,
+    OnProgress? onProgress,
   }) async {
-    final response = success(await send('GET', path, cancel: cancel));
-    final isOfType =
-        response.headers['content-type']?.startsWith(type) ?? false;
-    if (!isOfType || response.bytes.isEmpty) {
-      throw const UnexpectedAnswerException();
-    }
+    var received = 0;
+    final response = success(
+      await _exchange(
+        'GET',
+        path,
+        cancel: cancel,
+        onHeaders: (response) {
+          if (!_isSuccess(response.statusCode)) return;
+          if (!(response.headers['content-type']?.startsWith(type) ?? false)) {
+            throw const WrongFileTypeException();
+          }
+          onProgress?.call(0, response.contentLength);
+        },
+        onData: (response, data) {
+          if (!_isSuccess(response.statusCode)) return;
+          received += data.length;
+          onProgress?.call(received, response.contentLength);
+        },
+      ),
+    );
+    if (response.bytes.isEmpty) throw const UnexpectedAnswerException();
     return response.bytes;
   }
 
@@ -127,6 +149,18 @@ class ApiClient {
     Map<String, String> query = const {},
     Object? body,
     Future<void>? cancel,
+  }) => _exchange(method, path, query: query, body: body, cancel: cancel);
+
+  /// With [onData], the time limit starts again whenever data comes. An exception
+  /// that [onHeaders] throws ends the request.
+  Future<ApiResponse> _exchange(
+    String method,
+    String path, {
+    Map<String, String> query = const {},
+    Object? body,
+    Future<void>? cancel,
+    void Function(http.StreamedResponse response)? onHeaders,
+    void Function(http.StreamedResponse response, List<int> data)? onData,
   }) async {
     if (_closed) throw const RequestCancelledException();
 
@@ -149,16 +183,25 @@ class ApiClient {
       request.bodyBytes = utf8.encode(jsonEncode(body));
     }
 
-    final timer = Timer(
-      timeLimit,
-      () => stopWith(const RequestTimeoutException()),
-    );
+    Timer startTimer() =>
+        Timer(timeLimit, () => stopWith(const RequestTimeoutException()));
+    var timer = startTimer();
     unawaited(cancel?.then((_) => stopWith(const RequestCancelledException())));
     _pending.add(stop);
     try {
       // Not left to the HTTP client, which cannot stop while it connects.
       return await Future.any([
-        _receive(request),
+        _receive(
+          request,
+          onHeaders: (response) => onHeaders?.call(response),
+          onData: (response, data) {
+            // Also called when there is nobody to wait for it any more.
+            if (onData == null || stop.isCompleted) return;
+            timer.cancel();
+            timer = startTimer();
+            onData(response, data);
+          },
+        ),
         stop.future.then((reason) => throw reason),
       ]);
     } finally {
@@ -169,7 +212,7 @@ class ApiClient {
 
   /// Returns [response], or throws what its status means.
   ApiResponse success(ApiResponse response) {
-    if (response.status >= 200 && response.status < 300) return response;
+    if (_isSuccess(response.status)) return response;
     if (response.status == 401 && _token != null && !_closed) {
       _onTokenRefused?.call();
     }
@@ -202,13 +245,31 @@ class ApiClient {
     );
   }
 
-  Future<ApiResponse> _receive(http.BaseRequest request) async {
+  Future<ApiResponse> _receive(
+    http.BaseRequest request, {
+    required void Function(http.StreamedResponse response) onHeaders,
+    required void Function(http.StreamedResponse response, List<int> data)
+    onData,
+  }) async {
     try {
       final response = await _http.send(request);
+      try {
+        onHeaders(response);
+      } on ApiException {
+        // Closes the connection, which an abort does not do before someone
+        // listens.
+        response.stream.listen(null).cancel().ignore();
+        rethrow;
+      }
+      final bytes = BytesBuilder(copy: false);
+      await for (final data in response.stream) {
+        bytes.add(data);
+        onData(response, data);
+      }
       return ApiResponse(
         response.statusCode,
         response.headers,
-        await response.stream.toBytes(),
+        bytes.takeBytes(),
       );
     } on TlsException catch (error) {
       throw _isAboutCertificate(error)
@@ -220,6 +281,8 @@ class ApiClient {
       throw const NoConnectionException();
     }
   }
+
+  static bool _isSuccess(int status) => status >= 200 && status < 300;
 
   // Only the text tells. A handshake also fails when the port has no TLS.
   static bool _isAboutCertificate(TlsException error) =>

@@ -72,6 +72,11 @@ class UnexpectedAnswerException extends ApiException {
   const UnexpectedAnswerException();
 }
 
+/// The file is not of the type that was asked for.
+class WrongFileTypeException extends UnexpectedAnswerException {
+  const WrongFileTypeException();
+}
+
 /// The caller cancelled the request, or the account was logged out.
 class RequestCancelledException extends ApiException {
   const RequestCancelledException();

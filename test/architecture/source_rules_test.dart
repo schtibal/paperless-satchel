@@ -124,6 +124,25 @@ void main() {
     });
   }
 
+  group('the PDF package', () {
+    for (final uri in [
+      'package:pdfrx/pdfrx.dart',
+      'package:pdfrx_engine/pdfrx_engine.dart',
+      'package:pdfium_dart/pdfium_dart.dart',
+    ]) {
+      test('$uri is used in one file only', () {
+        expect(_rules(_page, "import '$uri';"), ['one-pdf-widget']);
+        expect(
+          _rules(
+            'lib/features/documents/presentation/pdf_view.dart',
+            "import '$uri';",
+          ),
+          isEmpty,
+        );
+      });
+    }
+  });
+
   test('a violation names the file and line', () {
     final violation = checkSource(
       _domain,

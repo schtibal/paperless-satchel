@@ -220,7 +220,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeDocument => 'Close document';
 
   @override
-  String get documentPlaceholder => 'The document itself cannot be shown yet.';
+  String documentPage(int page, int count) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$pageString / $countString';
+  }
+
+  @override
+  String documentPageLabel(int page, int count) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Page $pageString of $countString';
+  }
+
+  @override
+  String get documentTypeNotShown =>
+      'Documents of this type cannot be shown yet.';
+
+  @override
+  String get documentDamaged =>
+      'The document is damaged. You can try to download it again.';
+
+  @override
+  String get documentProtected =>
+      'Documents that are protected by a password cannot be shown yet.';
+
+  @override
+  String get documentNoPermission =>
+      'You do not have permission to view this document.';
+
+  @override
+  String get documentErrorOther => 'The document could not be loaded.';
 
   @override
   String get documentInfo => 'Info';

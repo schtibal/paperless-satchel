@@ -259,9 +259,57 @@
   "@closeDocument": {
     "description": "Button that closes the document."
   },
-  "documentPlaceholder": "The document itself cannot be shown yet.",
-  "@documentPlaceholder": {
-    "description": "Shown in place of the pages of a document."
+  "documentPage": "{page} / {count}",
+  "@documentPage": {
+    "description": "Shown over a document: the page that is shown, and how many pages there are.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "14"
+      }
+    }
+  },
+  "documentPageLabel": "Page {page} of {count}",
+  "@documentPageLabel": {
+    "description": "Read out in place of documentPage.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "14"
+      }
+    }
+  },
+  "documentTypeNotShown": "Documents of this type cannot be shown yet.",
+  "@documentTypeNotShown": {
+    "description": "Shown instead of a document that is not a PDF."
+  },
+  "documentDamaged": "The document is damaged. You can try to download it again.",
+  "@documentDamaged": {
+    "description": "Shown instead of a document that cannot be read, above a button to try again."
+  },
+  "documentProtected": "Documents that are protected by a password cannot be shown yet.",
+  "@documentProtected": {
+    "description": "Shown instead of a document that needs a password."
+  },
+  "documentNoPermission": "You do not have permission to view this document.",
+  "@documentNoPermission": {
+    "description": "Shown instead of a document that the server does not let the user see."
+  },
+  "documentErrorOther": "The document could not be loaded.",
+  "@documentErrorOther": {
+    "description": "Shown instead of a document when loading it failed for another reason."
   },
   "documentInfo": "Info",
   "@documentInfo": {
