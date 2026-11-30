@@ -4,6 +4,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// A test build has an ID and a key of its own. See docs/tools.md.
+val testKeystore = System.getenv("SATCHEL_TEST_KEYSTORE").orEmpty()
+val testKeystorePassword = System.getenv("SATCHEL_TEST_KEYSTORE_PASSWORD").orEmpty()
+val isTestBuild = testKeystore.isNotEmpty()
+require(isTestBuild == testKeystorePassword.isNotEmpty()) {
+    "Set both SATCHEL_TEST_KEYSTORE and SATCHEL_TEST_KEYSTORE_PASSWORD, or neither."
+}
+
 android {
     namespace = "io.github.schtibal.satchel"
     compileSdk = flutter.compileSdkVersion
@@ -27,13 +35,31 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appName"] = "Paperless Satchel"
+    }
+
+    signingConfigs {
+        if (isTestBuild) {
+            create("test") {
+                storeFile = file(testKeystore)
+                storeType = "pkcs12"
+                storePassword = testKeystorePassword
+                keyAlias = "satchel-test"
+                keyPassword = testKeystorePassword
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (isTestBuild) {
+                applicationIdSuffix = ".test"
+                manifestPlaceholders["appName"] = "Satchel Test"
+                signingConfig = signingConfigs.getByName("test")
+            } else {
+                // Until there is a store key, so that `flutter run --release` works.
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 }

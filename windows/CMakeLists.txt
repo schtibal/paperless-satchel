@@ -6,6 +6,15 @@ project(paperless_satchel LANGUAGES CXX)
 # the on-disk name of your application.
 set(BINARY_NAME "paperless_satchel")
 
+# A test build keeps its data apart. The product name names the data folder, and
+# the prefix the key of the secure storage. See docs/tools.md.
+if("$ENV{SATCHEL_TEST_BUILD}" STREQUAL "true")
+  set(PRODUCT_NAME "Paperless Satchel Test")
+  set(STORAGE_PREFIX "paperless_satchel_test")
+else()
+  set(PRODUCT_NAME "Paperless Satchel")
+endif()
+
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
 cmake_policy(VERSION 3.14...3.25)
@@ -86,6 +95,14 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endif()
+
+# Add the Visual C++ runtime, so that the app runs without Visual Studio.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+include(InstallRequiredSystemLibraries)
+install(PROGRAMS ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS}
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  CONFIGURATIONS Profile;Release
+  COMPONENT Runtime)
 
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
