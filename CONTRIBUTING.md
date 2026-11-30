@@ -124,8 +124,9 @@ Android emulator reaches it at `http://10.0.2.2:8010`. A phone can use
 ## Test builds
 
 CI builds an app for Android and Windows from `main` and from pull requests of this repository. On
-GitHub, sign in, open Actions, then Builds, then a run, and download from Artifacts. They are kept for
-7 days. Their names hold the commit. They keep their data apart from other installs.
+GitHub, sign in, and use the links in the comment on the pull request. For `main`, open Actions, then
+Builds, then a run, and download from Artifacts. They are kept for 7 days. Their names hold the commit.
+They keep their data apart from other installs.
 
 - **Android:** open the `.apk` on the phone, and allow the browser or file app to install it. It is
   called Satchel Test. A later build updates it and keeps the accounts. Uninstalling deletes them.

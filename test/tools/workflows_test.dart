@@ -53,6 +53,39 @@ void main() {
       }
     });
 
+    const comment =
+        '  a:\n    permissions:\n      pull-requests: write\n    steps:\n';
+
+    test('accepts a job that only comments on the pull request', () {
+      expect(
+        workflowProblems(workflow(steps: '$comment      - run: gh api\n')),
+        isEmpty,
+      );
+    });
+
+    test('finds a job that comments, and runs actions or has secrets', () {
+      for (final step in [
+        '      - uses: ./c\n',
+        '      - run: gh api\n        env:\n          A: \${{ secrets.A }}\n',
+      ]) {
+        expect(workflowProblems(workflow(steps: '$comment$step')), [
+          'does not limit permissions to reading',
+        ]);
+      }
+    });
+
+    test('finds permission to comment for the whole workflow', () {
+      expect(
+        workflowProblems(
+          workflow(
+            permissions:
+                'permissions:\n  contents: read\n  pull-requests: write\n',
+          ),
+        ),
+        ['does not limit permissions to reading'],
+      );
+    });
+
     test('finds an upload without a limit, or that may be empty', () {
       expect(
         workflowProblems(
@@ -84,6 +117,19 @@ void main() {
     expect(files, isNotEmpty);
     for (final file in files) {
       expect(workflowProblems(_read(file.path)), isEmpty, reason: file.path);
+    }
+  });
+
+  test('the comment links both builds, and skips when they are skipped', () {
+    final source = _read(p.join('.github', 'workflows', 'builds.yml'));
+    for (final part in [
+      'pull-requests: write\n',
+      'needs: [android, windows]\n',
+      "needs.android.result != 'skipped'",
+      r'${{ needs.android.outputs.url }}',
+      r'${{ needs.windows.outputs.url }}',
+    ]) {
+      expect(source, contains(part));
     }
   });
 

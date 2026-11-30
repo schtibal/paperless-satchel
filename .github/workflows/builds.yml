@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Test builds to download, described in docs/tools.md. Not required checks.
-# Forks and Dependabot get no secrets, so both jobs skip their pull requests.
+# Forks and Dependabot get no secrets, so all jobs skip their pull requests.
 env:
   COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
 
@@ -26,6 +26,8 @@ jobs:
       github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      url: ${{ steps.upload.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,7 +66,8 @@ jobs:
             exit 1
           fi
           echo "APK=$apk" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ${{ env.APK }}
           archive: false
@@ -80,6 +83,8 @@ jobs:
     # Has Visual Studio 2022 with C++ ATL.
     runs-on: windows-2022
     timeout-minutes: 30
+    outputs:
+      url: ${{ steps.upload.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,9 +107,61 @@ jobs:
           $name = (Get-Item "$folder/paperless_satchel.exe").VersionInfo.ProductName
           if ($name -ne 'Paperless Satchel Test') { throw "The product name is $name" }
           "NAME=satchel-test-windows-x64-$($env:COMMIT.Substring(0, 7))" >> $env:GITHUB_ENV
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.NAME }}
           path: build/windows/x64/runner/Release
           retention-days: 7
           if-no-files-found: error
+
+  comment:
+    name: Link the test builds
+    needs: [android, windows]
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      needs.android.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Can write, so it must not run code of the repository or get secrets.
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Write the comment, or update the one that exists
+        run: |
+          row() {
+            if [ -n "$2" ]; then
+              echo "| $1 | [Download]($2) |"
+            else
+              echo "| $1 | [Failed]($RUN) |"
+            fi
+          }
+          {
+            echo "$MARKER"
+            echo "**Test builds for this PR** · commit $COMMIT"
+            echo
+            echo "| Platform | Download |"
+            echo "|---|---|"
+            row "Android (APK)" "$ANDROID"
+            row "Windows (x64, zip)" "$WINDOWS"
+            echo
+            echo "Kept for 7 days. Sign in to GitHub to download."
+            echo "[How to install]($GITHUB_SERVER_URL/$GH_REPO/blob/$COMMIT/CONTRIBUTING.md#test-builds)"
+          } > comment.md
+          ids=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" --jq '
+            .[] | select(.user.login == "github-actions[bot]")
+            | select(.body | startswith(env.MARKER)) | .id')
+          id=$(head -n 1 <<< "$ids")
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@comment.md
+          else
+            gh api --method POST "repos/$GH_REPO/issues/$PR/comments" -F body=@comment.md
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MARKER: '<!-- test-builds -->'
+          PR: ${{ github.event.pull_request.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ANDROID: ${{ needs.android.outputs.url }}
+          WINDOWS: ${{ needs.windows.outputs.url }}

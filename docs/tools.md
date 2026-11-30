@@ -238,6 +238,8 @@ checks are not required. `CONTRIBUTING.md` says how to download and install the 
   development build or a store release. Any test build can replace any other.
 - **Commit:** the file name holds it. A pull request is built from its last commit.
 - **Kept:** 7 days.
+- **Comment:** on a pull request, the workflow links both builds in a comment, and updates that
+  comment after each push. A build that failed links its run instead.
 - **Without the secrets:** the Android job fails. The Windows job needs none.
 - **Tests:** `test/tools/workflows_test.dart`. The jobs check the ID, signature, product name and
   files before the upload.
