@@ -1,22 +1,27 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:paperless_satchel/features/home/presentation/home_page.dart';
+import 'package:paperless_satchel/app_router.dart';
+import 'package:paperless_satchel/core/theme.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/l10n/pseudo_locale.dart';
 
-class SatchelApp extends StatelessWidget {
+class SatchelApp extends ConsumerWidget {
   const SatchelApp({super.key, this.usePseudoLocale = pseudoLocaleRequested});
 
   /// Ignored in release builds.
   final bool usePseudoLocale;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final pseudo = !kReleaseMode && usePseudoLocale;
 
-    return MaterialApp(
+    return MaterialApp.router(
+      routerConfig: ref.watch(appRouterProvider),
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // The generated list covers the old Material library, not material_ui.
       localizationsDelegates: [
@@ -29,7 +34,6 @@ class SatchelApp extends StatelessWidget {
         ...AppLocalizations.supportedLocales,
         if (pseudo) pseudoLocale,
       ],
-      home: const HomePage(),
     );
   }
 }

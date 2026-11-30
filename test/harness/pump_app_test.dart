@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
@@ -41,7 +42,30 @@ void main() {
     );
   });
 
+  testWidgets('can replace providers, also a second time', (tester) async {
+    final provider = Provider((ref) => 'real');
+    final home = Consumer(builder: (_, ref, _) => Text(ref.watch(provider)));
+    for (final value in ['first', 'second']) {
+      await tester.pumpApp(
+        home,
+        overrides: [provider.overrideWithValue(value)],
+      );
+      expect(find.text(value), findsOneWidget);
+    }
+  });
+
   group('unlocalizedText', () {
+    testWidgets('leaves out icons and what is said to be content', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        const Column(children: [Icon(Icons.abc), Text('anna'), Text('Missed')]),
+        locale: pseudoLocale,
+      );
+
+      expect(tester.unlocalizedText(content: {'anna'}), ['Missed']);
+    });
+
     testWidgets('finds text that is not from the pseudo-locale', (
       tester,
     ) async {

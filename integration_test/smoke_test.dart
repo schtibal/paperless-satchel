@@ -8,10 +8,14 @@ import 'package:paperless_satchel/main.dart' as app;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('starts and shows the home page', (tester) async {
+  testWidgets('starts and asks for a login', (tester) async {
     app.main();
-    await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Paperless Satchel'), findsOneWidget);
+    // Files and secure storage take real time.
+    final login = find.widgetWithText(AppBar, 'Log in');
+    for (var i = 0; i < 100 && login.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(login, findsOneWidget);
   });
 }
