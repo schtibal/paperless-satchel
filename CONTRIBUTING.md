@@ -80,7 +80,7 @@ Release targets are Android and iOS. The Windows target is for development only.
 | `dart tools/check.dart` | Flutter |
 | `dart tools/test_server.dart test` | Docker with Compose 2.17 or later |
 | `dart tools/dev_server.dart start` | The same |
-| `integration_test/storage_test.dart`, which deletes all accounts | An emulator without data you need |
+| `integration_test/storage_test.dart` and `login_test.dart`, which delete all accounts | An emulator without data you need |
 | The app on Android | Android SDK, and an emulator or phone |
 | The app on iOS | A Mac with Xcode |
 | The app on Windows | Visual Studio with C++ ATL |

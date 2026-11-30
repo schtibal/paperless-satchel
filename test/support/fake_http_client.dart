@@ -34,3 +34,9 @@ http.StreamedResponse answer(
   status,
   headers: {'content-type': 'application/json', ...headers},
 );
+
+/// What a paperless-ngx server answers to the check and to a login.
+http.StreamedResponse paperlessAnswer(http.BaseRequest request) =>
+    request.method == 'GET'
+    ? answer(405, '{}', headers: {'allow': 'POST, OPTIONS'})
+    : answer(200, '{"token":"made-up-token"}');

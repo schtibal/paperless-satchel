@@ -131,7 +131,7 @@ class AccountStore {
   });
 
   /// Adds and selects an account. When it is there already, only its token is
-  /// replaced.
+  /// replaced. When this fails, all is as before.
   Future<Account> add({
     required Uri serverUrl,
     required String username,
@@ -143,9 +143,10 @@ class AccountStore {
         await _finishRemoval(row.id);
         break;
       }
-      await _secrets.write(_tokenPrefix + row.id, token);
+      await _writingSecrets({_tokenPrefix + row.id: token}, () {
+        return _app.setSetting(_selectedSetting, row.id);
+      });
       _logins.update(row.id, (count) => count + 1, ifAbsent: () => 1);
-      await _app.setSetting(_selectedSetting, row.id);
       return _account(row);
     }
 
@@ -154,22 +155,57 @@ class AccountStore {
       serverUrl: serverUrl,
       username: username,
     );
-    await _secrets.write(_keyPrefix + account.id, newDatabaseKey());
-    await _secrets.write(_tokenPrefix + account.id, token);
-    await _app.transaction(() async {
-      await _app
-          .into(_app.accounts)
-          .insert(
-            AccountsCompanion.insert(
-              id: account.id,
-              serverUrl: '$serverUrl',
-              username: username,
-            ),
-          );
-      await _app.setSetting(_selectedSetting, account.id);
-    });
+    await _writingSecrets({
+      _keyPrefix + account.id: newDatabaseKey(),
+      _tokenPrefix + account.id: token,
+    }, () => _app.transaction(() => _insert(account)));
     return account;
   });
+
+  Future<void> _insert(Account account) async {
+    await _app
+        .into(_app.accounts)
+        .insert(
+          AccountsCompanion.insert(
+            id: account.id,
+            serverUrl: '${account.serverUrl}',
+            username: account.username,
+          ),
+        );
+    await _app.setSetting(_selectedSetting, account.id);
+  }
+
+  /// Writes [secrets] and runs [action]. When either fails, the secrets are as
+  /// they were.
+  Future<void> _writingSecrets(
+    Map<String, String> secrets,
+    Future<void> Function() action,
+  ) async {
+    final before = <String, String?>{};
+    try {
+      for (final MapEntry(key: name, :value) in secrets.entries) {
+        before[name] = await _secrets.read(name);
+        await _secrets.write(name, value);
+      }
+      await action();
+    } on Object {
+      for (final MapEntry(key: name, :value) in before.entries) {
+        await _restore(name, value);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _restore(String name, String? value) async {
+    try {
+      await (value == null
+          ? _secrets.delete(name)
+          : _secrets.write(name, value));
+    } on SecretStoreException {
+      // The first error matters more. What belongs to no account is deleted at
+      // the next start.
+    }
+  }
 
   /// Deletes the token. Everything else stays.
   Future<void> logOut(String id) => _inTurn(() async {

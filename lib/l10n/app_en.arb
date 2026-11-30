@@ -18,19 +18,11 @@
   },
   "loginAgain": "Log in again to continue.",
   "@loginAgain": {
-    "description": "Shown on the login page, above the server address and username of an account that is logged out."
-  },
-  "loginPlaceholder": "You cannot log in yet in this version of the app.",
-  "@loginPlaceholder": {
-    "description": "Shown on the login page while the app is under development."
-  },
-  "serverLabel": "Server",
-  "@serverLabel": {
-    "description": "Label for the address of a server."
+    "description": "Shown on the login page, above the form, for an account that is logged out."
   },
   "usernameLabel": "Username",
   "@usernameLabel": {
-    "description": "Label for the name of a user."
+    "description": "Label of the field for the name of a user."
   },
   "storageErrorTitle": "Data cannot be opened",
   "@storageErrorTitle": {
@@ -107,5 +99,96 @@
   "accountChangeFailed": "That did not work. Try again.",
   "@accountChangeFailed": {
     "description": "Shown in the list of accounts when switching to, logging out of or removing an account failed."
+  },
+  "serverAddressLabel": "Server address",
+  "@serverAddressLabel": {
+    "description": "Label of the field for the address of a server."
+  },
+  "passwordLabel": "Password",
+  "@passwordLabel": {
+    "description": "Label of the field for a password."
+  },
+  "showPassword": "Show password",
+  "@showPassword": {
+    "description": "Button that makes the password in the field readable."
+  },
+  "hidePassword": "Hide password",
+  "@hidePassword": {
+    "description": "Button that hides the password in the field."
+  },
+  "loggingIn": "Logging in",
+  "@loggingIn": {
+    "description": "Read out by screen readers while a login runs."
+  },
+  "addAccount": "Add account",
+  "@addAccount": {
+    "description": "Button in the list of accounts that leads to a login to another account, and the title of that page."
+  },
+  "enterServerAddress": "Enter the address of your server.",
+  "@enterServerAddress": {
+    "description": "Shown at the field for the server address when it is empty or not an address."
+  },
+  "enterUsername": "Enter your username.",
+  "@enterUsername": {
+    "description": "Shown at the field for the username when it is empty."
+  },
+  "enterPassword": "Enter your password.",
+  "@enterPassword": {
+    "description": "Shown at the field for the password when it is empty."
+  },
+  "plainHttpWarning": "This address is not encrypted. Others in the network could read your password and documents. Use https if your server offers it.",
+  "@plainHttpWarning": {
+    "description": "Warning below the server address when it starts with http."
+  },
+  "loginErrorNoConnection": "The server cannot be reached. Check the address and your network.",
+  "@loginErrorNoConnection": {
+    "description": "Shown when a login failed because there is no connection."
+  },
+  "loginErrorTimeout": "The server took too long to answer. Check the address and your network, or try again later.",
+  "@loginErrorTimeout": {
+    "description": "Shown when a login failed because the server did not answer in time."
+  },
+  "loginErrorCertificate": "The certificate of the server is not trusted, so nothing was sent. Check the address, or ask the person who runs the server.",
+  "@loginErrorCertificate": {
+    "description": "Shown when a login failed because the TLS certificate is expired, for another address, or from an unknown authority. There is no way to continue."
+  },
+  "loginErrorNotPaperless": "There is no Paperless-ngx server at this address. Check it, including the part after the server name.",
+  "@loginErrorNotPaperless": {
+    "description": "Shown when a login failed because the address is not that of a Paperless-ngx server. Do not translate the name Paperless-ngx."
+  },
+  "loginErrorVersion": "This version of Paperless-ngx does not work with the app. The server, or the app, needs an update.",
+  "@loginErrorVersion": {
+    "description": "Shown when a login failed because the server does not offer the API version of the app. Do not translate the name Paperless-ngx."
+  },
+  "loginErrorWrong": "Username or password is wrong.",
+  "@loginErrorWrong": {
+    "description": "Shown when the server did not accept the login."
+  },
+  "loginErrorLimit": "{seconds, plural, =1{Too many attempts. Wait 1 second and try again.} other{Too many attempts. Wait {seconds} seconds and try again.}}",
+  "@loginErrorLimit": {
+    "description": "Shown when the server refuses further logins for some time.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "42"
+      }
+    }
+  },
+  "loginErrorLimitUnknown": "Too many attempts. Wait a few minutes and try again.",
+  "@loginErrorLimitUnknown": {
+    "description": "Shown when the server refuses further logins and does not say for how long."
+  },
+  "loginErrorServer": "The server has a problem. Try again later.",
+  "@loginErrorServer": {
+    "description": "Shown when a login failed because of an error in the server."
+  },
+  "loginErrorUnexpected": "The server gave an answer that the app does not understand. Check the address, or ask the person who runs the server.",
+  "@loginErrorUnexpected": {
+    "description": "Shown when a login failed because of an unexpected answer."
+  },
+  "loginErrorNotStored": "The account could not be stored on this device, and nothing was kept. Try again.",
+  "@loginErrorNotStored": {
+    "description": "Shown when a login worked, but the account could not be stored on the device."
   }
 }

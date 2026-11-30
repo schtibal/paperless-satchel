@@ -11,7 +11,11 @@ import 'package:paperless_satchel/features/startup/presentation/startup_routes.d
 
 /// The routes of all features.
 final appRoutesProvider = Provider<List<RouteBase>>(
-  (ref) => [...startupRoutes, ...loginRoutes, homeRoute(const [])],
+  (ref) => [
+    ...startupRoutes,
+    ...loginRoutes,
+    homeRoute([addAccountRoute]),
+  ],
 );
 
 /// Shows the pages that the [StartState] allows, and no others.
@@ -58,8 +62,7 @@ String _first(StartState state) => switch (state) {
 
 bool _allows(StartState state, Uri uri) {
   final first = _first(state);
-  return uri.path == first ||
-      state is LoggedIn && uri.path.startsWith('$first/');
+  return uri.path == first || uri.path.startsWith('$first/');
 }
 
 /// Whether the app itself leads to [uri] while nobody is logged in.

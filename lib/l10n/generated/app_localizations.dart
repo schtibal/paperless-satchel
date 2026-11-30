@@ -118,25 +118,13 @@ abstract class AppLocalizations {
   /// **'Log in'**
   String get loginTitle;
 
-  /// Shown on the login page, above the server address and username of an account that is logged out.
+  /// Shown on the login page, above the form, for an account that is logged out.
   ///
   /// In en, this message translates to:
   /// **'Log in again to continue.'**
   String get loginAgain;
 
-  /// Shown on the login page while the app is under development.
-  ///
-  /// In en, this message translates to:
-  /// **'You cannot log in yet in this version of the app.'**
-  String get loginPlaceholder;
-
-  /// Label for the address of a server.
-  ///
-  /// In en, this message translates to:
-  /// **'Server'**
-  String get serverLabel;
-
-  /// Label for the name of a user.
+  /// Label of the field for the name of a user.
   ///
   /// In en, this message translates to:
   /// **'Username'**
@@ -237,6 +225,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That did not work. Try again.'**
   String get accountChangeFailed;
+
+  /// Label of the field for the address of a server.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get serverAddressLabel;
+
+  /// Label of the field for a password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// Button that makes the password in the field readable.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// Button that hides the password in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// Read out by screen readers while a login runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging in'**
+  String get loggingIn;
+
+  /// Button in the list of accounts that leads to a login to another account, and the title of that page.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get addAccount;
+
+  /// Shown at the field for the server address when it is empty or not an address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address of your server.'**
+  String get enterServerAddress;
+
+  /// Shown at the field for the username when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username.'**
+  String get enterUsername;
+
+  /// Shown at the field for the password when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get enterPassword;
+
+  /// Warning below the server address when it starts with http.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is not encrypted. Others in the network could read your password and documents. Use https if your server offers it.'**
+  String get plainHttpWarning;
+
+  /// Shown when a login failed because there is no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. Check the address and your network.'**
+  String get loginErrorNoConnection;
+
+  /// Shown when a login failed because the server did not answer in time.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to answer. Check the address and your network, or try again later.'**
+  String get loginErrorTimeout;
+
+  /// Shown when a login failed because the TLS certificate is expired, for another address, or from an unknown authority. There is no way to continue.
+  ///
+  /// In en, this message translates to:
+  /// **'The certificate of the server is not trusted, so nothing was sent. Check the address, or ask the person who runs the server.'**
+  String get loginErrorCertificate;
+
+  /// Shown when a login failed because the address is not that of a Paperless-ngx server. Do not translate the name Paperless-ngx.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no Paperless-ngx server at this address. Check it, including the part after the server name.'**
+  String get loginErrorNotPaperless;
+
+  /// Shown when a login failed because the server does not offer the API version of the app. Do not translate the name Paperless-ngx.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Paperless-ngx does not work with the app. The server, or the app, needs an update.'**
+  String get loginErrorVersion;
+
+  /// Shown when the server did not accept the login.
+  ///
+  /// In en, this message translates to:
+  /// **'Username or password is wrong.'**
+  String get loginErrorWrong;
+
+  /// Shown when the server refuses further logins for some time.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Too many attempts. Wait 1 second and try again.} other{Too many attempts. Wait {seconds} seconds and try again.}}'**
+  String loginErrorLimit(int seconds);
+
+  /// Shown when the server refuses further logins and does not say for how long.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes and try again.'**
+  String get loginErrorLimitUnknown;
+
+  /// Shown when a login failed because of an error in the server.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has a problem. Try again later.'**
+  String get loginErrorServer;
+
+  /// Shown when a login failed because of an unexpected answer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server gave an answer that the app does not understand. Check the address, or ask the person who runs the server.'**
+  String get loginErrorUnexpected;
+
+  /// Shown when a login worked, but the account could not be stored on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'The account could not be stored on this device, and nothing was kept. Try again.'**
+  String get loginErrorNotStored;
 }
 
 class _AppLocalizationsDelegate

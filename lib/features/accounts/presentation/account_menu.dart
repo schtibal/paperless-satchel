@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/account_store.dart';
+import 'package:paperless_satchel/core/accounts/start_state.dart';
+import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/accounts/presentation/remove_account_dialog.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
@@ -46,6 +49,12 @@ class _AccountListState extends ConsumerState<AccountList> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(accountsNotifierProvider).value;
+    final addPath = switch (ref.watch(startNotifierProvider)) {
+      LoggedIn(:final account) =>
+        '${AppPaths.home(account.id)}/${AppPaths.addAccount}',
+      LoginNeeded() => '${AppPaths.login}/${AppPaths.addAccount}',
+      StartLoading() || StorageFailed() => null,
+    };
 
     return ListView(
       shrinkWrap: true,
@@ -76,6 +85,17 @@ class _AccountListState extends ConsumerState<AccountList> {
             onSelect: () => _select(status.account.id),
             onLogOut: () => _change(() => _accounts.logOut(status.account.id)),
             onRemove: () => _remove(status),
+          ),
+        if (addPath != null)
+          ListTile(
+            leading: const Icon(Icons.add),
+            title: Text(l10n.addAccount),
+            enabled: !_busy,
+            onTap: () {
+              final router = GoRouter.of(context);
+              Navigator.pop(context);
+              router.go(addPath);
+            },
           ),
       ],
     );

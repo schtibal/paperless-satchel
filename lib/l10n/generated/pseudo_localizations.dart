@@ -25,13 +25,6 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   String get loginAgain => '[Löĝ îñ åĝåîñ ţö çöñţîñûé. ~~~~~~~~~~]';
 
   @override
-  String get loginPlaceholder =>
-      '[Yöû çåññöţ ļöĝ îñ ýéţ îñ ţĥîš véŕšîöñ öf ţĥé åþþ. ~~~~~~~~~~~~~~~~~~~~]';
-
-  @override
-  String get serverLabel => '[Šéŕvéŕ ~~~]';
-
-  @override
   String get usernameLabel => '[Ûšéŕñåmé ~~~~]';
 
   @override
@@ -89,4 +82,90 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   @override
   String get accountChangeFailed =>
       '[Ţĥåţ ðîð ñöţ ŵöŕk. Ţŕý åĝåîñ. ~~~~~~~~~~~~]';
+
+  @override
+  String get serverAddressLabel => '[Šéŕvéŕ åððŕéšš ~~~~~~]';
+
+  @override
+  String get passwordLabel => '[Þåššŵöŕð ~~~~]';
+
+  @override
+  String get showPassword => '[Šĥöŵ þåššŵöŕð ~~~~~~]';
+
+  @override
+  String get hidePassword => '[Hîðé þåššŵöŕð ~~~~~~]';
+
+  @override
+  String get loggingIn => '[Löĝĝîñĝ îñ ~~~~]';
+
+  @override
+  String get addAccount => '[Åðð åççöûñţ ~~~~~]';
+
+  @override
+  String get enterServerAddress =>
+      '[Éñţéŕ ţĥé åððŕéšš öf ýöûŕ šéŕvéŕ. ~~~~~~~~~~~~~~]';
+
+  @override
+  String get enterUsername => '[Éñţéŕ ýöûŕ ûšéŕñåmé. ~~~~~~~~]';
+
+  @override
+  String get enterPassword => '[Éñţéŕ ýöûŕ þåššŵöŕð. ~~~~~~~~]';
+
+  @override
+  String get plainHttpWarning =>
+      '[Ţĥîš åððŕéšš îš ñöţ éñçŕýþţéð. Öţĥéŕš îñ ţĥé ñéţŵöŕk çöûļð ŕéåð ýöûŕ þåššŵöŕð åñð ðöçûméñţš. Ûšé ĥţţþš îf ýöûŕ šéŕvéŕ öfféŕš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorNoConnection =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Çĥéçk ţĥé åððŕéšš åñð ýöûŕ ñéţŵöŕk. ~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorTimeout =>
+      '[Ţĥé šéŕvéŕ ţöök ţöö ļöñĝ ţö åñšŵéŕ. Çĥéçk ţĥé åððŕéšš åñð ýöûŕ ñéţŵöŕk, öŕ ţŕý åĝåîñ ļåţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorCertificate =>
+      '[Ţĥé çéŕţîfîçåţé öf ţĥé šéŕvéŕ îš ñöţ ţŕûšţéð, šö ñöţĥîñĝ ŵåš šéñţ. Çĥéçk ţĥé åððŕéšš, öŕ åšk ţĥé þéŕšöñ ŵĥö ŕûñš ţĥé šéŕvéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorNotPaperless =>
+      '[Ţĥéŕé îš ñö Þåþéŕļéšš-ñĝx šéŕvéŕ åţ ţĥîš åððŕéšš. Çĥéçk îţ, îñçļûðîñĝ ţĥé þåŕţ åfţéŕ ţĥé šéŕvéŕ ñåmé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorVersion =>
+      '[Ţĥîš véŕšîöñ öf Þåþéŕļéšš-ñĝx ðöéš ñöţ ŵöŕk ŵîţĥ ţĥé åþþ. Ţĥé šéŕvéŕ, öŕ ţĥé åþþ, ñééðš åñ ûþðåţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorWrong => '[Ûšéŕñåmé öŕ þåššŵöŕð îš ŵŕöñĝ. ~~~~~~~~~~~~]';
+
+  @override
+  String loginErrorLimit(int seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Ţöö måñý åţţémþţš. Wåîţ $secondsString šéçöñðš åñð ţŕý åĝåîñ.',
+      one: 'Ţöö måñý åţţémþţš. Wåîţ 1 šéçöñð åñð ţŕý åĝåîñ.',
+    );
+    return '[$_temp0 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+  }
+
+  @override
+  String get loginErrorLimitUnknown =>
+      '[Ţöö måñý åţţémþţš. Wåîţ å féŵ mîñûţéš åñð ţŕý åĝåîñ. ~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorServer =>
+      '[Ţĥé šéŕvéŕ ĥåš å þŕöbļém. Ţŕý åĝåîñ ļåţéŕ. ~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorUnexpected =>
+      '[Ţĥé šéŕvéŕ ĝåvé åñ åñšŵéŕ ţĥåţ ţĥé åþþ ðöéš ñöţ ûñðéŕšţåñð. Çĥéçk ţĥé åððŕéšš, öŕ åšk ţĥé þéŕšöñ ŵĥö ŕûñš ţĥé šéŕvéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loginErrorNotStored =>
+      '[Ţĥé åççöûñţ çöûļð ñöţ bé šţöŕéð öñ ţĥîš ðévîçé, åñð ñöţĥîñĝ ŵåš kéþţ. Ţŕý åĝåîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
 }

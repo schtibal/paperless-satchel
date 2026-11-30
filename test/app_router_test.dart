@@ -31,7 +31,7 @@ GoRoute _page(
 
 final _routes = [
   _page(AppPaths.loading, (_) => 'loading'),
-  _page(AppPaths.login, (_) => 'login'),
+  _page(AppPaths.login, (_) => 'login', [_page('add', (_) => 'add')]),
   _page(AppPaths.storageError, (_) => 'storage error'),
   _page(AppPaths.accountPattern, (s) => 'home ${s.pathParameters['account']}', [
     _page(
@@ -187,6 +187,37 @@ void main() {
         expectOnly('home a');
       });
     }
+  });
+
+  group('a page below the login page', () {
+    testWidgets('opens, and leads back', (tester) async {
+      await pumpRouter(tester, LoginNeeded(_a));
+      await go(tester, '/login/add');
+      expect(find.text('add'), findsOneWidget);
+      expect(await back(tester), isTrue);
+      expectOnly('login');
+    });
+
+    testWidgets('is left after a login', (tester) async {
+      await pumpRouter(tester, LoginNeeded(_a));
+      await go(tester, '/login/add');
+      await become(tester, LoggedIn(_b));
+      expectOnly('home b');
+    });
+
+    testWidgets('does not open after a login', (tester) async {
+      await pumpRouter(tester, LoggedIn(_a));
+      await go(tester, '/login/add');
+      expectOnly('home a');
+    });
+
+    testWidgets('that does not exist leads to the login page', (tester) async {
+      await pumpRouter(tester, LoginNeeded(_a));
+      await go(tester, '/login/no');
+      expectOnly('login');
+      await become(tester, LoggedIn(_a));
+      expectOnly('home a');
+    });
   });
 
   group('a dialog', () {

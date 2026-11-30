@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
+import 'package:paperless_satchel/features/login/presentation/login_form.dart';
 import 'package:paperless_satchel/features/login/presentation/login_page.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
@@ -28,8 +30,10 @@ void main() {
       const LoginPage(),
       overrides: overrides(LoginNeeded(fakeAccount('a'))),
     );
-    expect(find.text(_l10n.loginTitle), findsOneWidget);
+    expect(find.widgetWithText(AppBar, _l10n.loginTitle), findsOneWidget);
     expect(find.text(_l10n.loginAgain), findsOneWidget);
+    final form = tester.widget<LoginForm>(find.byType(LoginForm));
+    expect(form.account, fakeAccount('a'));
     expect(find.text('https://docs.example.com/a'), findsOneWidget);
     expect(find.text('user-a'), findsOneWidget);
     expect(find.byType(AccountMenuButton), findsOneWidget);
@@ -40,10 +44,30 @@ void main() {
       const LoginPage(),
       overrides: overrides(const LoginNeeded(null)),
     );
-    expect(find.text(_l10n.loginTitle), findsOneWidget);
-    expect(find.text(_l10n.loginPlaceholder), findsOneWidget);
+    expect(find.widgetWithText(AppBar, _l10n.loginTitle), findsOneWidget);
+    final form = tester.widget<LoginForm>(find.byType(LoginForm));
+    expect(form.account, isNull);
     expect(find.text(_l10n.loginAgain), findsNothing);
-    expect(find.text(_l10n.serverLabel), findsNothing);
+  });
+
+  testWidgets('has a new form for another account', (tester) async {
+    final start = FakeStart(LoginNeeded(fakeAccount('a')));
+    await tester.pumpApp(
+      const LoginPage(),
+      overrides: [
+        startNotifierProvider.overrideWith(() => start),
+        accountsNotifierProvider.overrideWith(() => FakeAccounts([])),
+      ],
+    );
+    await tester.enterText(find.byType(TextField).last, 'secret');
+    start.become(LoginNeeded(fakeAccount('b')));
+    await tester.pumpAndSettle();
+    expect(find.text('user-b'), findsOneWidget);
+    expect(find.text('user-a'), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).last).controller!.text,
+      isEmpty,
+    );
   });
 
   testLayouts(
