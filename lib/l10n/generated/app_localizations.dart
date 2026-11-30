@@ -454,11 +454,47 @@ abstract class AppLocalizations {
   /// **'Close document'**
   String get closeDocument;
 
-  /// Shown in place of the pages of a document.
+  /// Shown over a document: the page that is shown, and how many pages there are.
   ///
   /// In en, this message translates to:
-  /// **'The document itself cannot be shown yet.'**
-  String get documentPlaceholder;
+  /// **'{page} / {count}'**
+  String documentPage(int page, int count);
+
+  /// Read out in place of documentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String documentPageLabel(int page, int count);
+
+  /// Shown instead of a document that is not a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents of this type cannot be shown yet.'**
+  String get documentTypeNotShown;
+
+  /// Shown instead of a document that cannot be read, above a button to try again.
+  ///
+  /// In en, this message translates to:
+  /// **'The document is damaged. You can try to download it again.'**
+  String get documentDamaged;
+
+  /// Shown instead of a document that needs a password.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents that are protected by a password cannot be shown yet.'**
+  String get documentProtected;
+
+  /// Shown instead of a document that the server does not let the user see.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this document.'**
+  String get documentNoPermission;
+
+  /// Shown instead of a document when loading it failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The document could not be loaded.'**
+  String get documentErrorOther;
 
   /// Button that shows or hides the details of a document, and their title.
   ///

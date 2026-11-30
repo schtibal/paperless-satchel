@@ -22,6 +22,7 @@ import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
 import '../../../support/fake_documents.dart';
+import '../../../support/fake_pdf_view.dart';
 import '../../../support/fake_start.dart';
 import '../../../support/window_size.dart';
 
@@ -44,6 +45,7 @@ void main() {
               FakeAccounts([fakeStatus('a'), fakeStatus('b')], selectedId: 'a'),
         ),
         documentsOverride(),
+        ...pdfOverrides(),
       ],
     );
     addTearDown(container.dispose);

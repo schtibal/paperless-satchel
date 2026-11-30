@@ -22,6 +22,7 @@ dependencies:
   material_ui: ^1.1.0
   path: ^1.9.1
   path_provider: ^2.1.6
+  pdfrx: ^3.2.0
   sqlite3: ^3.9.2
 
 dev_dependencies:
@@ -44,3 +45,6 @@ hooks:
 flutter:
   generate: true
   uses-material-design: true
+  # Not in the license of the package that brings it.
+  licenses:
+    - licenses/pdfium.txt

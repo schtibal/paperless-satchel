@@ -11,6 +11,9 @@ Future<void> main() async {
     const Requirement('Code and tests', 'Packages', _packages),
     const Requirement('Code and tests', 'Generated code', _generated),
     const Requirement('Code and tests', 'Pre-push hook', _hook),
+    const Requirement('Code and tests', 'C compiler', _compiler),
+    if (Platform.isWindows)
+      const Requirement('Code and tests', 'Developer Mode', _developerMode),
     const Requirement('Test and dev servers', 'Docker with Compose', _docker),
     const Requirement('Android', 'Android SDK', _android),
     if (Platform.isMacOS) const Requirement('iOS', 'Xcode', _xcode),
@@ -101,6 +104,23 @@ String? atlProblem(String? output) {
   return 'Add "C++ ATL" in the Visual Studio Installer.';
 }
 
+/// [output] is what a C compiler says of itself, or where one is installed.
+String? compilerProblem(String? output) {
+  if (output != null && output.trim().isNotEmpty) return null;
+  return Platform.isWindows
+      ? 'Found no C compiler. Add "Desktop development with C++" in the Visual '
+            'Studio Installer.'
+      : 'Found no C compiler. Install clang or gcc, or on a Mac Xcode.';
+}
+
+/// [output] is what `reg query` printed, or null.
+String? developerModeProblem(String? output) {
+  if (output != null && RegExp(r'REG_DWORD\s+0x1\b').hasMatch(output)) {
+    return null;
+  }
+  return 'Turn on Developer Mode in the settings of Windows.';
+}
+
 Future<String?> _flutter() async {
   final pinned = File('.github/flutter-version.txt').readAsStringSync().trim();
   return flutterProblem(
@@ -173,21 +193,44 @@ Future<String?> _xcode() async {
   return found == null ? 'Install Xcode, then run "flutter doctor".' : null;
 }
 
-Future<String?> _atl() async {
-  final programs = Platform.environment['ProgramFiles(x86)'];
-  final output = await _output(
-    '$programs/Microsoft Visual Studio/Installer/vswhere.exe',
-    [
-      '-products',
-      '*',
-      '-requires',
-      'Microsoft.VisualStudio.Component.VC.ATL',
-      '-property',
-      'installationPath',
-    ],
-    shell: false,
+Future<String?> _atl() async => atlProblem(
+  await _visualStudioWith('Microsoft.VisualStudio.Component.VC.ATL'),
+);
+
+Future<String?> _compiler() async {
+  if (Platform.isWindows) {
+    return compilerProblem(
+      await _visualStudioWith(
+        'Microsoft.VisualStudio.Component.VC.Tools.x86.x64',
+      ),
+    );
+  }
+  return compilerProblem(
+    await _output('clang', ['--version']) ??
+        await _output('gcc', ['--version']),
   );
-  return atlProblem(output);
+}
+
+Future<String?> _developerMode() async => developerModeProblem(
+  await _output('reg', [
+    'query',
+    r'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock',
+    '/v',
+    'AllowDevelopmentWithoutDevLicense',
+  ], shell: false),
+);
+
+/// Where Visual Studio with a component is installed.
+Future<String?> _visualStudioWith(String component) {
+  final programs = Platform.environment['ProgramFiles(x86)'];
+  return _output('$programs/Microsoft Visual Studio/Installer/vswhere.exe', [
+    '-products',
+    '*',
+    '-requires',
+    component,
+    '-property',
+    'installationPath',
+  ], shell: false);
 }
 
 Future<String?> _output(

@@ -10,6 +10,7 @@ import 'package:paperless_satchel/features/documents/presentation/document_page.
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_documents.dart';
+import '../../../support/fake_pdf_view.dart';
 import '../../../support/layouts.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/window_size.dart';
@@ -29,7 +30,7 @@ void main() {
     tester.setWindow(size);
     return tester.pumpApp(
       page,
-      overrides: [documentsOverride(documents)],
+      overrides: [documentsOverride(documents), ...pdfOverrides()],
       settle: settle,
     );
   }
@@ -46,16 +47,6 @@ void main() {
     expect(find.byTooltip(_l10n.documentInfo), findsOneWidget);
     expect(tester.getSize(find.byType(AppBar)).height, 48);
   });
-
-  for (final size in [phone, uprightTablet, tablet]) {
-    testWidgets('has a page of the proper size at $size', (tester) async {
-      await pump(tester, size: size);
-      expect(find.text(_l10n.documentPlaceholder), findsOneWidget);
-      final paper = tester.getSize(find.byKey(const ValueKey('paper')));
-      expect(paper.height / paper.width, closeTo(1.414, 0.01));
-      expect(paper.width, greaterThan(size.width / 2));
-    });
-  }
 
   testWidgets('shows info in a sheet in a narrow window', (tester) async {
     await pump(tester);
@@ -89,7 +80,7 @@ void main() {
           Expanded(child: page),
         ],
       ),
-      overrides: [documentsOverride()],
+      overrides: [documentsOverride(), ...pdfOverrides()],
     );
     await tapInfo(tester);
     expect(find.byType(BottomSheet), findsOneWidget);
@@ -101,17 +92,12 @@ void main() {
     expect(find.byTooltip(_l10n.closeDocument), findsOneWidget);
   });
 
-  testWidgets('the end of the page clears the system bar', (tester) async {
+  testWidgets('the document clears the system bar', (tester) async {
     tester.view.padding = const FakeViewPadding(bottom: 48);
     await pump(tester, size: tablet);
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -5000),
-    );
-    await tester.pumpAndSettle();
     expect(
-      tester.getBottomLeft(find.byKey(const ValueKey('paper'))).dy,
-      lessThanOrEqualTo(tablet.height - 48),
+      tester.getBottomLeft(find.byType(FakePdfView)).dy,
+      tablet.height - 48,
     );
   });
 
@@ -147,19 +133,19 @@ void main() {
     fails = false;
     await tester.tap(find.text(_l10n.retry));
     await tester.pumpAndSettle();
-    expect(find.text(_l10n.documentPlaceholder), findsOneWidget);
+    expect(find.byType(FakePdfView), findsOneWidget);
   });
 
   testLayouts(
     () => page,
-    overrides: () => [documentsOverride()],
+    overrides: () => [documentsOverride(), ...pdfOverrides()],
     content: fakeDocumentText,
   );
 
   group('with info,', () {
     testLayouts(
       () => page,
-      overrides: () => [documentsOverride()],
+      overrides: () => [documentsOverride(), ...pdfOverrides()],
       content: fakeDocumentText,
       open: (tester) async {
         await tester.tap(find.byIcon(Icons.info_outline));

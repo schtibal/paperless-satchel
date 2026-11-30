@@ -98,6 +98,35 @@ void main() {
     });
   });
 
+  group('compilerProblem', () {
+    test('accepts an installation', () {
+      expect(compilerProblem('installation\n'), isNull);
+    });
+
+    test('explains a missing one', () {
+      expect(compilerProblem('\n'), contains('C compiler'));
+      expect(compilerProblem(null), contains('C compiler'));
+    });
+  });
+
+  group('developerModeProblem', () {
+    const name = '    AllowDevelopmentWithoutDevLicense    REG_DWORD    ';
+
+    test('accepts that it is on', () {
+      expect(developerModeProblem('HKEY\r\n${name}0x1\r\n'), isNull);
+    });
+
+    test('explains that it is off', () {
+      for (final output in ['${name}0x0\r\n', '', null]) {
+        expect(
+          developerModeProblem(output),
+          contains('Developer Mode'),
+          reason: '$output',
+        );
+      }
+    });
+  });
+
   group('composeProblem', () {
     test('accepts recent versions', () {
       for (final version in ['2.17.0', 'v2.40.1', '5.8.1\n']) {

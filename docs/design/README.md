@@ -40,4 +40,5 @@ have no plans.
 | A server for development builds | [spec](specs/2026-11-30-dev-settings.md) | [plan](plans/2026-11-30-dev-settings.md) | [findings](findings/2026-11-30-dev-settings.md) |
 | Main navigation and document layout | [spec](specs/2026-11-30-navigation.md) | [plan](plans/2026-11-30-navigation.md) | [findings](findings/2026-11-30-navigation.md) |
 | Thumbnails and their cache | [spec](specs/2026-12-01-thumbnails.md) | [plan](plans/2026-12-01-thumbnails.md) | [findings](findings/2026-12-01-thumbnails.md) |
+| Document viewer | [spec](specs/2026-12-01-document-viewer.md) | [plan](plans/2026-12-01-document-viewer.md) | [findings](findings/2026-12-01-document-viewer.md) |
 | Accounts and storage | [spec](specs/2026-11-29-accounts-storage.md) | [plan](plans/2026-11-29-accounts-storage.md) | [storage packages](findings/2026-11-29-storage-packages.md) |

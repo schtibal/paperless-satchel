@@ -35,9 +35,9 @@ Prepares a clone. Safe to run again.
 
 Lists what each level of work needs and how to fix what is missing. Changes nothing.
 
-- **Checks:** Flutter version, packages, generated code, pre-push hook, Docker with
-  Compose 2.17 or later, the Android SDK, on a Mac Xcode, and on Windows the C++ ATL
-  component of Visual Studio.
+- **Checks:** Flutter version, packages, generated code, pre-push hook, a C compiler, Docker
+  with Compose 2.17 or later, the Android SDK, on a Mac Xcode, and on Windows Developer Mode
+  and the C++ ATL component of Visual Studio.
 - **Exit code:** 0 when nothing is missing, otherwise 1. You may not need every level.
 - **Side effect:** looking for Docker inside WSL starts WSL.
 - **Tests:** `test/tools/doctor_test.dart`.
@@ -48,8 +48,9 @@ Lists what each level of work needs and how to fix what is missing. Changes noth
 The checks shared by the pre-push hook and CI: format, localization, analysis, tests.
 Runs all of them even after a failure, then names those that failed.
 
-- **Needs:** packages and generated code. Does not make them. The first test run
-  downloads SQLCipher, which the `sqlite3` package checks against a hash.
+- **Needs:** packages, generated code, and a C compiler. Does not make them. The first test
+  run downloads SQLCipher and PDFium from GitHub. The `sqlite3` and `pdfium_dart` packages
+  check them against a hash. `pdfium_dart` also compiles a small library.
 - **Changes:** regenerates `lib/l10n/generated`, and fails if that differs from what is
   committed. It does not change the format of files.
 - **Exit code:** 0 or 1.
@@ -87,6 +88,34 @@ retried.
 - **Exit code:** that of the test, or 1 after two timeouts.
 - **Tests:** `test/tools/smoke_test_test.dart`.
 - **Why:** [iOS smoke test](design/findings/2026-11-29-ios-smoke-test.md).
+
+### `tools/pdfium_licenses.dart`
+
+`dart tools/pdfium_licenses.dart <folder>`. Writes the licenses of PDFium, and of what it
+contains, to `licenses/pdfium.txt`. Flutter adds that file to the licenses in the app.
+
+- **When:** an update of pdfrx brings another release of PDFium.
+  `test/platform/licenses_test.dart` fails then.
+- **Needs:** packages, and the folder of an extracted release.
+- **Changes:** that file only.
+- **Exit code:** 0, 1 when the folder is not an extracted release, 64 for wrong usage.
+- **Tests:** `test/tools/pdfium_licenses_test.dart`, `test/platform/licenses_test.dart`.
+- **Design:** [document viewer](design/specs/2026-12-01-document-viewer.md).
+
+These steps are for PowerShell on Windows, in the root of the repository. 8125 is an example.
+
+1. Run `flutter test test/platform/licenses_test.dart`. The message contains a line like
+   `const pdfiumRelease = 'chromium%2F8125';`. The number at its end is the release.
+2. Put that number in the first line, and run all four lines in the same window:
+
+       $release = "8125"
+       New-Item -ItemType Directory "$env:TEMP\pdfium-$release"
+       Invoke-WebRequest "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F$release/pdfium-android-arm64.tgz" -OutFile "$env:TEMP\pdfium-$release.tgz"
+       tar -xzf "$env:TEMP\pdfium-$release.tgz" -C "$env:TEMP\pdfium-$release"
+
+3. Run `dart tools/pdfium_licenses.dart "$env:TEMP\pdfium-$release"`. It prints nothing.
+4. In `test/platform/licenses_test.dart`, change `_release` to the new one.
+5. Run the test of step 1 again. It passes.
 
 ## Development builds
 

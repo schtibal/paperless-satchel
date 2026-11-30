@@ -115,6 +115,44 @@ void main() {
       );
     });
 
+    group('have a file, and', () {
+      Future<int> idOf(String title) async => (await repository.page(
+        1,
+        pageSize: 100,
+      )).items.firstWhere((document) => document.title == title).id;
+
+      test('a PDF is downloaded with its progress', () async {
+        final progress = <(int, int?)>[];
+        final bytes = await client.getFile(
+          'documents/${await idOf('Electricity bill January')}/preview/',
+          type: 'application/pdf',
+          onProgress: (received, total) => progress.add((received, total)),
+        );
+        expect(latin1.decode(bytes.sublist(0, 5)), '%PDF-');
+        expect(progress.first.$1, 0);
+        expect(progress.last.$1, bytes.length);
+        expect(progress.last.$2, anyOf(isNull, bytes.length));
+      });
+
+      test('text is refused, and the next request works', () async {
+        await expectLater(
+          client.getFile(
+            'documents/${await idOf('Plain text note')}/preview/',
+            type: 'application/pdf',
+          ),
+          throwsA(isA<WrongFileTypeException>()),
+        );
+        await client.get('tags/');
+      });
+
+      test('what does not exist is not found', () async {
+        await expectLater(
+          client.getFile('documents/999999/preview/', type: 'application/pdf'),
+          throwsA(isA<NotFoundException>()),
+        );
+      });
+    });
+
     test('say when they were modified, which a change changes', () async {
       final id = await adminApi.upload(
         'modified-test.pdf',
