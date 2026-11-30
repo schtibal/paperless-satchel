@@ -78,8 +78,8 @@ class PaperlessServer {
     await tidyExport(Directory.fromUri(local.uri));
   }
 
-  Future<String> execute(List<String> command) =>
-      compose(['exec', '--no-TTY', 'webserver', ...command]);
+  Future<String> execute(List<String> command, {String? input}) =>
+      compose(['exec', '--no-TTY', 'webserver', ...command], input: input);
 
   /// Makes the server forget the logins that count towards the limit. The
   /// broker keeps them when the server restarts.

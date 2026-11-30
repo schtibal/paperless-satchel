@@ -115,6 +115,15 @@ void main() {
     });
   });
 
+  for (final source in [
+    'final c = HttpClient()..badCertificateCallback = (_, _, _) => true;',
+    'class Trusting extends HttpOverrides {}',
+  ]) {
+    test('turning off TLS verification is banned: $source', () {
+      expect(_rules(_data, source), ['no-tls-bypass']);
+    });
+  }
+
   test('a violation names the file and line', () {
     final violation = checkSource(
       _domain,

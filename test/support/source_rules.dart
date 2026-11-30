@@ -18,6 +18,9 @@ const _rawSockets = {
   'RawSecureServerSocket',
 };
 
+/// These can turn off the verification of certificates.
+const _tlsBypasses = {'badCertificateCallback', 'HttpOverrides'};
+
 final _impurePackage = RegExp(
   r'^(http|material_ui|cupertino_ui|(flutter|drift|sqlite3|sqlcipher)(_.*)?)$',
 );
@@ -60,6 +63,7 @@ List<Violation> checkSource(String path, String source) {
       },
       onName: (node, name) {
         if (_rawSockets.contains(name)) report(node, 'no-raw-sockets', name);
+        if (_tlsBypasses.contains(name)) report(node, 'no-tls-bypass', name);
       },
     ),
   );

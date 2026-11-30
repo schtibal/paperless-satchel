@@ -5,6 +5,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:paperless_satchel/core/network/api_errors.dart';
+import 'package:paperless_satchel/core/network/http_client.dart';
+import 'package:paperless_satchel/core/network/server_api.dart';
+
 import '../tools/src/paperless_api.dart';
 import 'support/server.dart';
 
@@ -22,6 +26,21 @@ void main() {
     ]);
     final wait = responses.last.headers.value(HttpHeaders.retryAfterHeader);
     expect(int.parse(wait!), inInclusiveRange(1, 60));
+  });
+
+  test('the app says that there were too many, and how long to wait', () async {
+    final api = ServerApi(serverUrl: serverUrl, httpClient: createHttpClient());
+
+    await expectLater(
+      api.logIn(username: 'nobody', password: 'wrong'),
+      throwsA(
+        isA<TooManyRequestsException>().having(
+          (error) => error.wait!.inSeconds,
+          'wait',
+          inInclusiveRange(1, 60),
+        ),
+      ),
+    );
   });
 
   test('the limit does not affect requests with a token', () async {

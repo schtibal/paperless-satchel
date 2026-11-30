@@ -33,4 +33,5 @@ have no plans.
 | App icon | [spec](specs/2026-11-29-app-icon.md) | | |
 | Documentation | [spec](specs/2026-11-29-documentation.md) | [plan](plans/2026-11-29-documentation.md) | |
 | Dev server | [spec](specs/2026-11-30-dev-server.md) | [plan](plans/2026-11-30-dev-server.md) | [findings](findings/2026-11-30-dev-server.md) |
+| Network layer | [spec](specs/2026-11-30-network-layer.md) | [plan](plans/2026-11-30-network-layer.md) | [API answers](findings/2026-11-30-api-answers.md) |
 | Accounts and storage | [spec](specs/2026-11-29-accounts-storage.md) | [plan](plans/2026-11-29-accounts-storage.md) | [storage packages](findings/2026-11-29-storage-packages.md) |

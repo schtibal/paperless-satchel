@@ -1,0 +1,237 @@
+{
+  "Document": {
+    "type": "object",
+    "description": "Adds update nested feature",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "readOnly": true
+      },
+      "correspondent": {
+        "type": "integer",
+        "nullable": true
+      },
+      "document_type": {
+        "type": "integer",
+        "nullable": true
+      },
+      "storage_path": {
+        "type": "integer",
+        "nullable": true
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "content": {
+        "type": "string",
+        "description": "The raw, text-only data of the document. This field is primarily used for searching."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "created": {
+        "type": "string",
+        "format": "date"
+      },
+      "created_date": {
+        "type": "string",
+        "format": "date",
+        "deprecated": true
+      },
+      "modified": {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true
+      },
+      "added": {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true
+      },
+      "deleted_at": {
+        "type": "string",
+        "format": "date-time",
+        "readOnly": true,
+        "nullable": true
+      },
+      "archive_serial_number": {
+        "type": "integer",
+        "maximum": 4294967295,
+        "minimum": 0,
+        "format": "int64",
+        "nullable": true,
+        "description": "The position of this document in your physical document archive."
+      },
+      "original_file_name": {
+        "type": "string",
+        "nullable": true,
+        "readOnly": true
+      },
+      "archived_file_name": {
+        "type": "string",
+        "nullable": true,
+        "readOnly": true
+      },
+      "duplicate_documents": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DuplicateDocumentSummary"
+        },
+        "readOnly": true
+      },
+      "owner": {
+        "type": "integer",
+        "nullable": true
+      },
+      "permissions": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "object",
+            "properties": {
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "change": {
+            "type": "object",
+            "properties": {
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "readOnly": true
+      },
+      "user_can_change": {
+        "type": "boolean",
+        "readOnly": true
+      },
+      "is_shared_by_requester": {
+        "type": "boolean",
+        "readOnly": true
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Notes"
+        },
+        "readOnly": true
+      },
+      "custom_fields": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CustomFieldInstance"
+        }
+      },
+      "page_count": {
+        "type": "integer",
+        "nullable": true,
+        "readOnly": true
+      },
+      "mime_type": {
+        "type": "string",
+        "readOnly": true
+      },
+      "root_document": {
+        "type": "integer",
+        "readOnly": true
+      },
+      "versions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentVersionInfo"
+        },
+        "readOnly": true
+      }
+    },
+    "required": [
+      "added",
+      "archived_file_name",
+      "correspondent",
+      "deleted_at",
+      "document_type",
+      "duplicate_documents",
+      "id",
+      "is_shared_by_requester",
+      "mime_type",
+      "modified",
+      "notes",
+      "original_file_name",
+      "page_count",
+      "permissions",
+      "root_document",
+      "storage_path",
+      "tags",
+      "user_can_change",
+      "versions"
+    ]
+  },
+  "PaginatedDocumentList": {
+    "type": "object",
+    "required": [
+      "count",
+      "results"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer",
+        "example": 123
+      },
+      "next": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=4"
+      },
+      "previous": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=2"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Document"
+        }
+      }
+    }
+  },
+  "PaperlessAuthToken": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "readOnly": true
+      }
+    },
+    "required": [
+      "token"
+    ]
+  }
+}
