@@ -18,6 +18,7 @@ import 'fake_documents.dart';
 import 'fake_lock.dart';
 import 'fake_pdf_view.dart';
 import 'fake_start.dart';
+import 'fake_views.dart';
 import 'window_size.dart';
 
 /// What a test changes in the whole app.
@@ -39,6 +40,8 @@ extension PumpHome on WidgetTester {
               FakeAccounts([fakeStatus('a'), fakeStatus('b')], selectedId: 'a'),
         ),
         documentsOverride(),
+        ...namesOverrides(),
+        viewsOverride(),
         ...pdfOverrides(),
         lockNotifierProvider.overrideWith(() => lock),
         deviceAuthProvider.overrideWithValue(FakeDeviceAuth()),

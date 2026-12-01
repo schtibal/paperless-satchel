@@ -3,7 +3,8 @@
 Issue: [#44](https://github.com/schtibal/paperless-satchel/issues/44), with mockups.
 Plan: [navigation](../plans/2026-11-30-navigation.md).
 Findings: [navigation](../findings/2026-11-30-navigation.md).
-Changed later: the menu in narrow windows, by [narrow menu](2026-12-01-narrow-menu.md).
+Changed later: the menu in narrow windows, by [narrow menu](2026-12-01-narrow-menu.md), and how the browser
+looks, by [document views](2026-12-01-document-views.md).
 
 ## Why
 

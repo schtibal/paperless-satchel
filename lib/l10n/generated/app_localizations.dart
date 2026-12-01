@@ -448,6 +448,42 @@ abstract class AppLocalizations {
   /// **'The documents could not be loaded.'**
   String get documentsErrorOther;
 
+  /// Button that lets the user choose how documents are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'View: {view}'**
+  String documentsViewButton(String view);
+
+  /// A way to show documents: text only, below each other.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get documentsViewList;
+
+  /// A way to show documents: below each other, with a small picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get documentsViewCompact;
+
+  /// A way to show documents: large pictures in a grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnails'**
+  String get documentsViewThumbnails;
+
+  /// Shown after the tags of a document: how many more it has, for which there is no room.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count}'**
+  String moreTags(int count);
+
+  /// Read out in place of moreTags.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more tag} other{{count} more tags}}'**
+  String moreTagsLabel(int count);
+
   /// Shown instead of a document that does not exist.
   ///
   /// In en, this message translates to:

@@ -7,6 +7,7 @@ import 'package:paperless_satchel/core/lock/device_auth.dart';
 import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/lock/lock_period.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
+import 'package:paperless_satchel/features/documents/domain/documents_view.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
@@ -91,6 +92,46 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(tester.getSize(find.byType(ModalBarrier).last), uprightTablet);
   });
+
+  for (final size in [phone, tablet]) {
+    testWidgets('a document opens from every view at $size', (tester) async {
+      await pump(tester, size);
+      for (final name in [
+        _l10n.documentsViewList,
+        _l10n.documentsViewCompact,
+        _l10n.documentsViewThumbnails,
+      ]) {
+        await tap(tester, find.byType(PopupMenuButton<DocumentsView>));
+        await tap(tester, find.text(name));
+        await openDocument(tester);
+        await tap(tester, find.byTooltip(_l10n.closeDocument));
+        expectBrowser();
+        expect(find.byTooltip(_l10n.documentsViewButton(name)), findsOneWidget);
+      }
+    });
+
+    testWidgets('back closes the choice of views only, at $size', (
+      tester,
+    ) async {
+      await pump(tester, size);
+      await tap(tester, find.byType(PopupMenuButton<DocumentsView>));
+      expect(find.text(_l10n.documentsViewList), findsOneWidget);
+      expect(await back(tester), isTrue);
+      expect(find.text(_l10n.documentsViewList), findsNothing);
+      expectBrowser();
+    });
+
+    testWidgets('another account closes the choice of views, at $size', (
+      tester,
+    ) async {
+      await pump(tester, size);
+      await tap(tester, find.byType(PopupMenuButton<DocumentsView>));
+      start.become(LoggedIn(fakeAccount('b')));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.documentsViewList), findsNothing);
+      expectBrowser();
+    });
+  }
 
   group('on a tablet,', () {
     testWidgets('the panel can be hidden and shown', (tester) async {

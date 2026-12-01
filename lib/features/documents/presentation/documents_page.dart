@@ -4,188 +4,112 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
-import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
+import 'package:paperless_satchel/features/documents/domain/documents_view.dart';
+import 'package:paperless_satchel/features/documents/presentation/document_names.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_browser.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
-import 'package:paperless_satchel/features/documents/presentation/thumbnail.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_view_button.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_view_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/names_provider.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/shared/window_layout.dart';
 
 /// The document browser.
-class DocumentsPage extends ConsumerWidget {
+class DocumentsPage extends ConsumerStatefulWidget {
   const DocumentsPage({required this.accountId, super.key});
 
   final String accountId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DocumentsPage> createState() => _DocumentsPageState();
+}
+
+class _DocumentsPageState extends ConsumerState<DocumentsPage> {
+  final _scrolling = DocumentsScrollController();
+
+  @override
+  void dispose() {
+    _scrolling.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: isMenuPanelHidden(context, ref)
-            ? const ShowMenuButton()
-            : null,
-        title: Text(l10n.menuDocuments),
-        actions: const [AccountMenuButton()],
+    final view = _view();
+    // In every view, so that changing it fetches nothing.
+    final names = DocumentNames(
+      correspondents: _known(
+        ref.watch(correspondentNamesProvider(widget.accountId)),
       ),
-      body: DocumentsState(
-        accountId: accountId,
-        builder: (context, documents) {
-          if (documents.isEmpty) {
-            return DocumentsMessage(text: l10n.noDocuments);
-          }
-          return isWide(context)
-              ? _grid(context, documents)
-              : _list(context, documents);
-        },
-      ),
+      tags: _known(ref.watch(documentTagsProvider(widget.accountId))),
     );
-  }
 
-  Widget _list(BuildContext context, List<DocumentSummary> documents) {
-    return ListView.builder(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      itemCount: documents.length,
-      itemBuilder: (context, index) => _ListItem(
-        accountId: accountId,
-        document: documents[index],
-        onTap: () => _open(context, documents[index]),
-      ),
-    );
-  }
-
-  Widget _grid(BuildContext context, List<DocumentSummary> documents) {
-    return GridView.builder(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        8,
-        24,
-        24 + MediaQuery.paddingOf(context).bottom,
-      ),
-      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 240,
-        mainAxisExtent: 220 + MediaQuery.textScalerOf(context).scale(48),
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-      ),
-      itemCount: documents.length,
-      itemBuilder: (context, index) => _GridItem(
-        accountId: accountId,
-        document: documents[index],
-        onTap: () => _open(context, documents[index]),
-      ),
-    );
-  }
-
-  void _open(BuildContext context, DocumentSummary document) =>
-      context.go(AppPaths.document(accountId, document.id));
-}
-
-class _ListItem extends StatelessWidget {
-  const _ListItem({
-    required this.accountId,
-    required this.document,
-    required this.onTap,
-  });
-
-  final String accountId;
-  final DocumentSummary document;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 60,
-              child: Thumbnail(accountId: accountId, document: document),
-            ),
-            const SizedBox(width: 16),
-            Expanded(child: _Summary(document)),
+    // Around the scaffold, which scrolls it when the status bar of iOS is tapped.
+    return PrimaryScrollController(
+      controller: _scrolling,
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leading: isMenuPanelHidden(context, ref)
+              ? const ShowMenuButton()
+              : null,
+          title: Text(l10n.menuDocuments),
+          actions: [
+            if (view != null)
+              DocumentsViewButton(view: view, onSelected: _choose),
+            const AccountMenuButton(),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _GridItem extends StatelessWidget {
-  const _GridItem({
-    required this.accountId,
-    required this.document,
-    required this.onTap,
-  });
-
-  final String accountId;
-  final DocumentSummary document;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ColoredBox(
-                color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Center(
-                    child: Thumbnail(accountId: accountId, document: document),
-                  ),
-                ),
+        body: view == null
+            ? Center(
+                child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+              )
+            : DocumentsState(
+                accountId: widget.accountId,
+                builder: (context, documents) => documents.isEmpty
+                    ? DocumentsMessage(text: l10n.noDocuments)
+                    : DocumentsBrowser(
+                        accountId: widget.accountId,
+                        documents: documents,
+                        names: names,
+                        view: view,
+                        controller: _scrolling,
+                        onOpen: (document) => context.go(
+                          AppPaths.document(widget.accountId, document.id),
+                        ),
+                      ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: _Summary(document),
-            ),
-          ],
-        ),
       ),
     );
   }
-}
 
-/// Title and date.
-class _Summary extends StatelessWidget {
-  const _Summary(this.document);
+  bool get _isLandscape =>
+      MediaQuery.orientationOf(context) == Orientation.landscape;
 
-  final DocumentSummary document;
+  /// Null until it is known what the user has chosen.
+  DocumentsView? _view() {
+    final chosen = ref.watch(documentsViewNotifierProvider);
+    if (chosen.isLoading) return null;
+    return chosen.value?.of(landscape: _isLandscape) ??
+        DocumentsView.standard(wide: isWide(context));
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  /// Null while [names] are on the way. Nothing is known after a failure.
+  static Map<int, T>? _known<T>(AsyncValue<Map<int, T>> names) =>
+      names.value ?? (names.isLoading ? null : const {});
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          document.title,
-          style: theme.textTheme.bodyLarge,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        Text(
-          MaterialLocalizations.of(context).formatShortDate(document.created),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    );
+  Future<void> _choose(DocumentsView view) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final text = AppLocalizations.of(context).settingNotSaved;
+    try {
+      await ref
+          .read(documentsViewNotifierProvider.notifier)
+          .choose(view, landscape: _isLandscape);
+    } on Exception {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(text)));
+    }
   }
 }

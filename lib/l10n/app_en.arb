@@ -255,6 +255,48 @@
   "@documentsErrorOther": {
     "description": "Shown instead of documents when loading them failed for another reason."
   },
+  "documentsViewButton": "View: {view}",
+  "@documentsViewButton": {
+    "description": "Button that lets the user choose how documents are shown.",
+    "placeholders": {
+      "view": {
+        "type": "String",
+        "example": "Compact"
+      }
+    }
+  },
+  "documentsViewList": "List",
+  "@documentsViewList": {
+    "description": "A way to show documents: text only, below each other."
+  },
+  "documentsViewCompact": "Compact",
+  "@documentsViewCompact": {
+    "description": "A way to show documents: below each other, with a small picture."
+  },
+  "documentsViewThumbnails": "Thumbnails",
+  "@documentsViewThumbnails": {
+    "description": "A way to show documents: large pictures in a grid."
+  },
+  "moreTags": "+{count}",
+  "@moreTags": {
+    "description": "Shown after the tags of a document: how many more it has, for which there is no room.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "3"
+      }
+    }
+  },
+  "moreTagsLabel": "{count, plural, =1{1 more tag} other{{count} more tags}}",
+  "@moreTagsLabel": {
+    "description": "Read out in place of moreTags.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "documentNotFound": "This document was not found.",
   "@documentNotFound": {
     "description": "Shown instead of a document that does not exist."

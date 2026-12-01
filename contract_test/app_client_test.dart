@@ -12,6 +12,7 @@ import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/http_client.dart';
 import 'package:paperless_satchel/core/network/server_api.dart';
 import 'package:paperless_satchel/features/documents/data/documents_repository.dart';
+import 'package:paperless_satchel/features/documents/data/names_repository.dart';
 
 import '../tools/src/paperless_api.dart';
 import '../tools/src/paperless_server.dart';
@@ -185,6 +186,68 @@ void main() {
 
     test('end with a page that is not found', () async {
       await expectLater(repository.page(99), throwsA(isA<NotFoundException>()));
+    });
+  });
+
+  group('names', () {
+    final names = NamesRepository(client);
+
+    test('of the correspondent and tags of documents can be read', () async {
+      final page = await DocumentsRepository(client).page(1, pageSize: 100);
+      final documents = {
+        for (final document in page.items) document.title: document,
+      };
+      final correspondents = await names.correspondents({
+        for (final document in page.items) ?document.correspondentId,
+      });
+      final tags = await names.tags({
+        for (final document in page.items) ...document.tagIds,
+      });
+
+      final bill = documents['Electricity bill January']!;
+      expect(correspondents[bill.correspondentId], 'Northwind Energy');
+      // Tax is below Finance on the server.
+      expect(
+        {for (final id in bill.tagIds) tags[id]!.name: tags[id]!.color},
+        {'Finance': 0xFF33A02C, 'Tax': 0xFFE31A1C},
+      );
+      expect(correspondents.values, hasLength(3));
+      expect(tags.values, hasLength(4));
+
+      final none = documents['No details']!;
+      expect(none.correspondentId, isNull);
+      expect(none.tagIds, isEmpty);
+    });
+
+    test('are only those asked for', () async {
+      final all = expectStatus(await readerApi.get('tags/'), 200).results;
+      final id = all.firstWhere((tag) => tag['name'] == 'Finance')['id']!;
+      expect((await names.tags({id as int, 999999})).keys, [id]);
+    });
+
+    test('of others are left out', () async {
+      for (final (kind, read) in [
+        ('tags', (NamesRepository names, int id) => names.tags({id})),
+        (
+          'correspondents',
+          (NamesRepository names, int id) => names.correspondents({id}),
+        ),
+      ]) {
+        final created = await adminApi.post('$kind/', {
+          'name': 'Hidden from the reader',
+          'matching_algorithm': 0,
+        });
+        final id = expectStatus(created, 201).object['id']! as int;
+        final admins = NamesRepository(clientWith(adminApi.token));
+        expect(await read(admins, id), hasLength(1));
+        expect(await read(names, id), isEmpty);
+        expect((await adminApi.delete('$kind/$id/')).status, 204);
+      }
+    });
+
+    test('can be asked for with many IDs', () async {
+      final tags = await names.tags({for (var id = 1; id <= 1000; id++) id});
+      expect(tags.values, hasLength(4));
     });
   });
 

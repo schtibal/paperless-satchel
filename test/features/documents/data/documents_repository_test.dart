@@ -29,7 +29,8 @@ void main() {
   test('reads a page, and asks only for what it needs', () async {
     answerWith(
       '{"id":7,"title":"Bill","created":"2026-01-15",'
-      '"modified":"2026-11-30T14:04:09.798525+01:00"}',
+      '"modified":"2026-11-30T14:04:09.798525+01:00",'
+      '"correspondent":3,"tags":[5,6]}',
     );
     final page = await repository.page(2, pageSize: 25);
 
@@ -39,6 +40,8 @@ void main() {
         title: 'Bill',
         created: DateTime(2026, 1, 15),
         modified: DateTime.utc(2026, 11, 30, 13, 4, 9, 798, 525),
+        correspondentId: 3,
+        tagIds: const [5, 6],
       ),
     ]);
     final url = fake.requests.single.url;
@@ -50,7 +53,19 @@ void main() {
       'title',
       'created',
       'modified',
+      'correspondent',
+      'tags',
     });
+  });
+
+  test('a document can be without correspondent and tags', () async {
+    answerWith(
+      '{"id":7,"title":"Bill","created":"2026-01-15",'
+      '"modified":"2026-11-30T13:04:09Z","correspondent":null,"tags":[]}',
+    );
+    final document = (await repository.page(1)).items.single;
+    expect(document.correspondentId, isNull);
+    expect(document.tagIds, isEmpty);
   });
 
   for (final document in [
@@ -60,6 +75,8 @@ void main() {
     '{"id":7,"title":null,"created":"2026-01-15","modified":"2026-11-30T13:04:09Z"}',
     '{"id":"7","title":"Bill","created":"2026-01-15","modified":"2026-11-30T13:04:09Z"}',
     '{"id":7,"title":"Bill","created":"soon","modified":"2026-11-30T13:04:09Z"}',
+    '{"id":7,"title":"Bill","created":"2026-01-15","modified":"2026-11-30T13:04:09Z","correspondent":"x","tags":[]}',
+    '{"id":7,"title":"Bill","created":"2026-01-15","modified":"2026-11-30T13:04:09Z","tags":["x"]}',
   ]) {
     test('$document is an unexpected answer', () async {
       answerWith(document);
