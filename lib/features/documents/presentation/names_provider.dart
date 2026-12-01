@@ -116,6 +116,24 @@ final correspondentNameProvider = FutureProvider.autoDispose
       ).correspondent(key.correspondentId, cancel: cancel.future);
     }, retry: noRetry);
 
+/// Which tag of which account.
+typedef TagKey = ({String accountId, int tagId});
+
+/// The name of a tag. Null if the user may not see it.
+final tagNameProvider = FutureProvider.autoDispose.family<String?, TagKey>((
+  ref,
+  key,
+) async {
+  final cancel = Completer<void>();
+  ref.onDispose(cancel.complete);
+  final client = ref.watch(apiClientProvider(key.accountId).future);
+  final database = _database(ref, key.accountId);
+  return NamesRepository(
+    await client,
+    database: await database,
+  ).tag(key.tagId, cancel: cancel.future);
+}, retry: noRetry);
+
 /// Null if it cannot be opened. The names are on the server too.
 Future<AccountDatabase?> _database(Ref ref, String accountId) => ref
     .watch(accountDatabaseProvider(accountId).future)

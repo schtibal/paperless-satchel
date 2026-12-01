@@ -528,4 +528,82 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
 
   @override
   String get sortDescending => '[Ðéšçéñðîñĝ ~~~~]';
+
+  @override
+  String get search => '[Šéåŕçĥ ~~~]';
+
+  @override
+  String get closeSearch => '[Çļöšé šéåŕçĥ ~~~~~]';
+
+  @override
+  String get clearSearch => '[Çļéåŕ šéåŕçĥ ~~~~~]';
+
+  @override
+  String searchSection(String section, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '[$section ($countString) ~~]';
+  }
+
+  @override
+  String searchShowDocuments(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Šĥöŵ åļļ $countString ðöçûméñţš',
+      one: 'Šĥöŵ 1 ðöçûméñţ',
+    );
+    return '[$_temp0 ~~~~~~~~~~~~~~]';
+  }
+
+  @override
+  String searchShowAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '[Šĥöŵ åļļ $countString ~~~~]';
+  }
+
+  @override
+  String get noDocumentsMatch => '[Ñö ðöçûméñţš måţçĥ. ~~~~~~~~]';
+
+  @override
+  String get noTagsMatch => '[Ñö ţåĝš måţçĥ. ~~~~~~]';
+
+  @override
+  String get noSearchCorrespondents => '[Ñö çöŕŕéšþöñðéñţš måţçĥ. ~~~~~~~~~~]';
+
+  @override
+  String get tagsIncomplete => '[Ñöţ åļļ ţåĝš çöûļð bé ļöåðéð. ~~~~~~~~~~~~]';
+
+  @override
+  String filteredByTag(String name) {
+    return '[Ţåĝ: $name ~~]';
+  }
+
+  @override
+  String filteredByCorrespondent(String name) {
+    return '[Çöŕŕéšþöñðéñţ: $name ~~~~~~]';
+  }
+
+  @override
+  String filteredByText(String text) {
+    return '[Šéåŕçĥ: $text ~~~~]';
+  }
+
+  @override
+  String get filteredByUnknownTag => '[Öñé ţåĝ ~~~]';
+
+  @override
+  String get filteredByUnknownCorrespondent => '[Öñé çöŕŕéšþöñðéñţ ~~~~~~~]';
+
+  @override
+  String get removeFilter => '[Rémövé fîļţéŕ ~~~~~~]';
 }

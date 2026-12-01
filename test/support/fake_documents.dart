@@ -82,4 +82,5 @@ List<Override> namesOverrides() => [
   correspondentNameProvider.overrideWith(
     (ref, key) async => fakeCorrespondents[key.correspondentId],
   ),
+  tagNameProvider.overrideWith((ref, key) async => fakeTags[key.tagId]?.name),
 ];

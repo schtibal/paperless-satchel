@@ -615,5 +615,112 @@
   "sortDescending": "Descending",
   "@sortDescending": {
     "description": "A direction to sort in."
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Button that opens the search, and the hint in the empty search box."
+  },
+  "closeSearch": "Close search",
+  "@closeSearch": {
+    "description": "Button that closes the search and its results."
+  },
+  "clearSearch": "Clear search",
+  "@clearSearch": {
+    "description": "Button that empties the search box."
+  },
+  "searchSection": "{section} ({count})",
+  "@searchSection": {
+    "description": "Title of a section of search results, with the number of all that match.",
+    "placeholders": {
+      "section": {
+        "type": "String",
+        "example": "Documents"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "42"
+      }
+    }
+  },
+  "searchShowDocuments": "{count, plural, =1{Show 1 document} other{Show all {count} documents}}",
+  "@searchShowDocuments": {
+    "description": "Button below the first documents that were found. Shows all of them on a page of their own.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "42"
+      }
+    }
+  },
+  "searchShowAll": "Show all {count}",
+  "@searchShowAll": {
+    "description": "Button below the first tags or correspondents that were found. Shows the others too.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "42"
+      }
+    }
+  },
+  "noDocumentsMatch": "No documents match.",
+  "@noDocumentsMatch": {
+    "description": "Shown when a search finds no documents."
+  },
+  "noTagsMatch": "No tags match.",
+  "@noTagsMatch": {
+    "description": "Shown when a search finds no tags."
+  },
+  "noSearchCorrespondents": "No correspondents match.",
+  "@noSearchCorrespondents": {
+    "description": "Shown when a search finds no correspondents."
+  },
+  "tagsIncomplete": "Not all tags could be loaded.",
+  "@tagsIncomplete": {
+    "description": "Shown below tags that were found when some are missing."
+  },
+  "filteredByTag": "Tag: {name}",
+  "@filteredByTag": {
+    "description": "Says that only documents with a tag are shown.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tax"
+      }
+    }
+  },
+  "filteredByCorrespondent": "Correspondent: {name}",
+  "@filteredByCorrespondent": {
+    "description": "Says that only documents of a correspondent are shown.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Northwind Energy"
+      }
+    }
+  },
+  "filteredByText": "Search: {text}",
+  "@filteredByText": {
+    "description": "Says that only documents that were found by a search are shown.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "bill"
+      }
+    }
+  },
+  "filteredByUnknownTag": "One tag",
+  "@filteredByUnknownTag": {
+    "description": "Says that only documents with a tag are shown whose name is not known."
+  },
+  "filteredByUnknownCorrespondent": "One correspondent",
+  "@filteredByUnknownCorrespondent": {
+    "description": "Says that only documents of a correspondent are shown whose name is not known."
+  },
+  "removeFilter": "Remove filter",
+  "@removeFilter": {
+    "description": "Button that shows all documents again."
   }
 }

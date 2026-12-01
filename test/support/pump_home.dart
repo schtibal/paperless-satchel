@@ -19,6 +19,7 @@ import 'fake_documents.dart';
 import 'fake_documents_server.dart';
 import 'fake_lock.dart';
 import 'fake_pdf_view.dart';
+import 'fake_search.dart';
 import 'fake_start.dart';
 import 'fake_views.dart';
 import 'window_size.dart';
@@ -48,6 +49,7 @@ extension PumpHome on WidgetTester {
         if (documents == null) documentsOverride() else documents.override,
         ...namesOverrides(),
         correspondentsOverride(correspondents),
+        ...searchOverrides(),
         viewsOverride(),
         ...pdfOverrides(),
         lockNotifierProvider.overrideWith(() => lock),
