@@ -232,6 +232,37 @@ void main() {
     });
   });
 
+  testWidgets('moving the cursor in the search keeps the place', (
+    tester,
+  ) async {
+    await pump(tester, tags: FakeAllTags(tagsState(items: manyTags(300))));
+    await search(tester, 'tag');
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(find.text('Tag 0001'), findsNothing);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    field.controller!.selection = const TextSelection.collapsed(offset: 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Tag 0001'), findsNothing);
+  });
+
+  testWidgets('the empty search box says what it searches', (tester) async {
+    await pump(tester);
+    expect(find.text(_l10n.searchTags), findsOneWidget);
+  });
+
+  testWidgets('does not say that some are missing while they are loading', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      tags: FakeAllTags(tagsState(loading: true, complete: false)),
+      settle: false,
+    );
+    expect(find.text('Tax'), findsOneWidget);
+    expect(find.text(_l10n.tagsIncomplete), findsNothing);
+  });
+
   group('sorting', () {
     testWidgets('by name, descending', (tester) async {
       await pump(tester);
@@ -369,6 +400,24 @@ void main() {
       await tester.tap(find.byTooltip(_l10n.showTagList));
       await tester.pumpAndSettle();
       expect(shown(tester), ['Health', long]);
+    });
+
+    testWidgets('tags are by name, whatever the order of the list', (
+      tester,
+    ) async {
+      const pair = [
+        DocumentTag(id: 1, name: 'aa', documentCount: 1),
+        DocumentTag(id: 2, name: 'bb', documentCount: 9),
+      ];
+      await pump(tester, tags: FakeAllTags(tagsState(items: pair)));
+      await sort(tester, _l10n.sortDescending);
+      expect(shown(tester, pair), ['bb', 'aa']);
+      await tester.tap(find.byTooltip(_l10n.showTagCloud));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(find.text('aa')).dx,
+        lessThan(tester.getCenter(find.text('bb')).dx),
+      );
     });
 
     testWidgets('a tag shows its documents', (tester) async {
