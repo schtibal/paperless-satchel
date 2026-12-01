@@ -410,4 +410,118 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
 
   @override
   String get lockNever => '[Ñévéŕ ~~]';
+
+  @override
+  String correspondentDocuments(String name) {
+    return '[Ðöçûméñţš öf $name ~~~~~~]';
+  }
+
+  @override
+  String documentCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ðöçûméñţš',
+      one: '1 ðöçûméñţ',
+    );
+    return '[$_temp0 ~~~~~~~~]';
+  }
+
+  @override
+  String lastDocumentLabel(String date) {
+    return '[Låšţ ðöçûméñţ: $date ~~~~~~]';
+  }
+
+  @override
+  String get noCorrespondents => '[Ţĥéŕé åŕé ñö çöŕŕéšþöñðéñţš. ~~~~~~~~~~~~]';
+
+  @override
+  String get noCorrespondentsMatch =>
+      '[Ñö çöŕŕéšþöñðéñţš måţçĥ ţĥé fîļţéŕ. ~~~~~~~~~~~~~~]';
+
+  @override
+  String get correspondentsErrorConnection =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Çĥéçk ýöûŕ ñéţŵöŕk, öŕ ţŕý åĝåîñ ļåţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get correspondentsErrorOther =>
+      '[Ţĥé çöŕŕéšþöñðéñţš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get correspondentsOffline =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Ţĥéšé çöŕŕéšþöñðéñţš ŵéŕé šåvéð öñ ţĥîš ðévîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get correspondentsOfflineIncomplete =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Ţĥéšé çöŕŕéšþöñðéñţš ŵéŕé šåvéð öñ ţĥîš ðévîçé. Ţĥéŕé måý bé möŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get correspondentsNotUpdated =>
+      '[Ţĥé ļîšţ çöûļð ñöţ bé ûþðåţéð. ~~~~~~~~~~~~]';
+
+  @override
+  String get correspondentsIncomplete =>
+      '[Ñöţ åļļ çöŕŕéšþöñðéñţš çöûļð bé ļöåðéð. ~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get loadingMore => '[Löåðîñĝ möŕé ~~~~~]';
+
+  @override
+  String get filter => '[Ƒîļţéŕ ~~~]';
+
+  @override
+  String get filterActive => '[Ƒîļţéŕ, åçţîvé ~~~~~~]';
+
+  @override
+  String get filterClear => '[Çļéåŕ ~~]';
+
+  @override
+  String get filterApply => '[Åþþļý ~~]';
+
+  @override
+  String get filterName => '[Ñåmé ~~]';
+
+  @override
+  String get filterMinDocuments => '[Ðöçûméñţš, åţ ļéåšţ ~~~~~~~~]';
+
+  @override
+  String get filterMaxDocuments => '[Ðöçûméñţš, åţ möšţ ~~~~~~~~]';
+
+  @override
+  String get filterLastFrom => '[Låšţ ðöçûméñţ fŕöm ~~~~~~~~]';
+
+  @override
+  String get filterLastTo => '[Låšţ ðöçûméñţ ûñţîļ ~~~~~~~~]';
+
+  @override
+  String chooseDate(String label) {
+    return '[Çĥööšé ðåţé: $label ~~~~~~]';
+  }
+
+  @override
+  String clearDate(String label) {
+    return '[Çļéåŕ ðåţé: $label ~~~~~]';
+  }
+
+  @override
+  String get sort => '[Šöŕţ ~~]';
+
+  @override
+  String get sortName => '[Ñåmé ~~]';
+
+  @override
+  String get sortDocumentCount => '[Ñûmbéŕ öf ðöçûméñţš ~~~~~~~~]';
+
+  @override
+  String get sortLastDocument => '[Låšţ ðöçûméñţ ~~~~~~]';
+
+  @override
+  String get sortAscending => '[Åšçéñðîñĝ ~~~~]';
+
+  @override
+  String get sortDescending => '[Ðéšçéñðîñĝ ~~~~]';
 }

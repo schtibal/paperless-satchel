@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
+import 'package:paperless_satchel/features/correspondents/presentation/correspondents_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
@@ -123,9 +124,11 @@ void main() {
       await openMenu(tester);
       await choose(tester, entry);
       expect(menu, findsNothing);
-      final page = find.byType(
-        entry == MenuEntry.settings ? SettingsPage : MenuEntryPage,
-      );
+      final page = find.byType(switch (entry) {
+        MenuEntry.settings => SettingsPage,
+        MenuEntry.correspondents => CorrespondentsPage,
+        _ => MenuEntryPage,
+      });
       expect(page, findsOneWidget);
       expect(tester.getSize(page), phone);
       expect(find.widgetWithText(AppBar, entry.label(_l10n)), findsOneWidget);

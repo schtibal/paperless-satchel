@@ -25,10 +25,27 @@ abstract final class AppPaths {
   /// A document, below an account.
   static const documentPattern = '$documents/:$documentId';
 
+  /// The part below an account that lists its correspondents.
+  static const correspondents = 'correspondents';
+
+  /// The name of the part that holds a correspondent's ID.
+  static const correspondentId = 'correspondent';
+
   static String home(String accountId) => '/accounts/$accountId';
 
   static String document(String accountId, int documentId) =>
       '${home(accountId)}/$documents/$documentId';
+
+  /// The documents of a correspondent.
+  static String correspondent(String accountId, int correspondentId) =>
+      '${home(accountId)}/$correspondents/$correspondentId';
+
+  /// A document that was opened from those of a correspondent.
+  static String correspondentDocument(
+    String accountId,
+    int correspondentId,
+    int documentId,
+  ) => '${correspondent(accountId, correspondentId)}/$documents/$documentId';
 
   /// The page of the main menu with [path]. The first page if that is empty.
   static String menuEntry(String accountId, String path) =>

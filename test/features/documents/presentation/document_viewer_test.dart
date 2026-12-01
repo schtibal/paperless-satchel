@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/features/documents/data/document_files_repository.dart';
+import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_file_provider.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
@@ -247,7 +248,7 @@ void main() {
     tester.pdf.onPage(2, 3);
     await tester.pump();
     ProviderScope.containerOf(tester.element(find.byType(DocumentPage)))
-        .invalidate(documentsProvider('a'));
+        .invalidate(documentsProvider(const DocumentsQuery('a')));
     await tester.pumpAndSettle();
     expect(hour, 10);
     expect(tester.pdf.initialPage, 2);

@@ -29,7 +29,11 @@ ShellRoute homeRoute(GoRoute accountRoute) => ShellRoute(
 /// The pages of the main menu that have not been built yet.
 final menuEntryRoutes = <RouteBase>[
   for (final entry in MenuEntry.values)
-    if (entry != MenuEntry.documents && entry != MenuEntry.settings)
+    if (!const {
+      MenuEntry.documents,
+      MenuEntry.correspondents,
+      MenuEntry.settings,
+    }.contains(entry))
       GoRoute(
         path: entry.path,
         pageBuilder: (_, state) => NoTransitionPage<void>(

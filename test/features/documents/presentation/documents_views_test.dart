@@ -55,7 +55,7 @@ void main() {
       lists++;
       return fakeDocuments;
     }),
-    correspondentNamesProvider.overrideWith((ref, id) async {
+    correspondentNamesOverride(() {
       names++;
       return fakeCorrespondents;
     }),

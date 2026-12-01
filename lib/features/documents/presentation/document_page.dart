@@ -2,13 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
+import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_viewer.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_paths.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
+import 'package:paperless_satchel/shared/page_message.dart';
 import 'package:paperless_satchel/shared/window_layout.dart';
 
 /// The document viewer.
@@ -16,11 +18,15 @@ class DocumentPage extends ConsumerStatefulWidget {
   const DocumentPage({
     required this.accountId,
     required this.documentId,
+    this.correspondentId,
     super.key,
   });
 
   final String accountId;
   final int documentId;
+
+  /// Whose documents it was opened from.
+  final int? correspondentId;
 
   @override
   ConsumerState<DocumentPage> createState() => _DocumentPageState();
@@ -36,10 +42,13 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
   /// The page that the user is on, also when the document is loaded again.
   int _page = 1;
 
+  DocumentsQuery get _query =>
+      DocumentsQuery(widget.accountId, correspondentId: widget.correspondentId);
+
   @override
   Widget build(BuildContext context) {
     final document = ref
-        .watch(documentsProvider(widget.accountId))
+        .watch(documentsProvider(_query))
         .value
         ?.items
         .where((document) => document.id == widget.documentId)
@@ -102,7 +111,7 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
             icon: const Icon(Icons.close),
             tooltip: l10n.closeDocument,
             // Not a pop, which would only close info.
-            onPressed: () => context.go(AppPaths.home(widget.accountId)),
+            onPressed: () => context.go(_query.path),
           ),
         ],
       ),
@@ -128,13 +137,13 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
 
   Widget _content() {
     return DocumentsState(
-      accountId: widget.accountId,
+      query: _query,
       builder: (context, documents) {
         final document = documents
             .where((document) => document.id == widget.documentId)
             .firstOrNull;
         if (document == null) {
-          return DocumentsMessage(
+          return PageMessage(
             text: AppLocalizations.of(context).documentNotFound,
           );
         }

@@ -669,6 +669,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Never'**
   String get lockNever;
+
+  /// Button that shows the documents of a correspondent.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents of {name}'**
+  String correspondentDocuments(String name);
+
+  /// How many documents a correspondent has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}}'**
+  String documentCount(int count);
+
+  /// Read out in place of the date of the last document of a correspondent, which is shown without words.
+  ///
+  /// In en, this message translates to:
+  /// **'Last document: {date}'**
+  String lastDocumentLabel(String date);
+
+  /// Shown instead of the list of correspondents when there are none on the server.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no correspondents.'**
+  String get noCorrespondents;
+
+  /// Shown instead of the list of correspondents when the filter hides all of them.
+  ///
+  /// In en, this message translates to:
+  /// **'No correspondents match the filter.'**
+  String get noCorrespondentsMatch;
+
+  /// Shown instead of correspondents when there is no connection, or no answer in time.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. Check your network, or try again later.'**
+  String get correspondentsErrorConnection;
+
+  /// Shown instead of correspondents when loading them failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The correspondents could not be loaded.'**
+  String get correspondentsErrorOther;
+
+  /// Shown below the list of correspondents when it comes from the device only.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. These correspondents were saved on this device.'**
+  String get correspondentsOffline;
+
+  /// Shown below the list of correspondents when it comes from the device only, and some have never been retrieved.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. These correspondents were saved on this device. There may be more.'**
+  String get correspondentsOfflineIncomplete;
+
+  /// Shown below the list of correspondents when retrieving it failed, but all of it had been retrieved before.
+  ///
+  /// In en, this message translates to:
+  /// **'The list could not be updated.'**
+  String get correspondentsNotUpdated;
+
+  /// Shown below the list of correspondents when retrieving the rest failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all correspondents could be loaded.'**
+  String get correspondentsIncomplete;
+
+  /// Read out by screen readers while more of a list loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more'**
+  String get loadingMore;
+
+  /// Button that lets the user choose which entries of a list are shown, and the title of that dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// Read out in place of filter when entries are hidden by one.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter, active'**
+  String get filterActive;
+
+  /// Button that removes all conditions of a filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get filterClear;
+
+  /// Button that applies a filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get filterApply;
+
+  /// Label of the field for a part of the name that entries must have.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get filterName;
+
+  /// Label of the field for the smallest number of documents that entries must have.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents, at least'**
+  String get filterMinDocuments;
+
+  /// Label of the field for the largest number of documents that entries may have.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents, at most'**
+  String get filterMaxDocuments;
+
+  /// Label of the field for the earliest date of the last document.
+  ///
+  /// In en, this message translates to:
+  /// **'Last document from'**
+  String get filterLastFrom;
+
+  /// Label of the field for the latest date of the last document.
+  ///
+  /// In en, this message translates to:
+  /// **'Last document until'**
+  String get filterLastTo;
+
+  /// Button that lets the user choose a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date: {label}'**
+  String chooseDate(String label);
+
+  /// Button that removes a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date: {label}'**
+  String clearDate(String label);
+
+  /// Button that lets the user choose the order of a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// A way to sort: by name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sortName;
+
+  /// A way to sort: by the number of documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of documents'**
+  String get sortDocumentCount;
+
+  /// A way to sort: by the date of the last document.
+  ///
+  /// In en, this message translates to:
+  /// **'Last document'**
+  String get sortLastDocument;
+
+  /// A direction to sort in.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascending'**
+  String get sortAscending;
+
+  /// A direction to sort in.
+  ///
+  /// In en, this message translates to:
+  /// **'Descending'**
+  String get sortDescending;
 }
 
 class _AppLocalizationsDelegate

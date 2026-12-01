@@ -9,7 +9,7 @@ enum MenuEntry {
   inbox('inbox', Icons.inbox_outlined),
   savedViews('saved-views', Icons.bookmark_outline),
   tags('tags', Icons.sell_outlined),
-  correspondents('correspondents', Icons.person_outline),
+  correspondents(AppPaths.correspondents, Icons.person_outline),
   types('types', Icons.view_agenda_outlined),
   storage('storage', Icons.folder_outlined),
   settings(AppPaths.settings, Icons.tune);

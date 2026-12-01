@@ -107,6 +107,19 @@ void main() {
     content: fakeDocumentText,
   );
 
+  group('of a correspondent,', () {
+    testLayouts(
+      () => const DocumentsPage(accountId: 'a', correspondentId: 3),
+      overrides: () => [
+        accounts,
+        documentsOverride(),
+        ...namesOverrides(),
+        viewsOverride(),
+      ],
+      content: fakeDocumentText,
+    );
+  });
+
   group('with an error,', () {
     testLayouts(
       () => page,

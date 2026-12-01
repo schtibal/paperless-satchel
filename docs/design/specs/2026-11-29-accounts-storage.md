@@ -6,6 +6,7 @@ Findings: [storage packages](../findings/2026-11-29-storage-packages.md).
 Changed by [thumbnails](2026-12-01-thumbnails.md): logging out also deletes cached files.
 Changed by [encrypted cached files](2026-12-01-encrypted-files.md): they can be kept, and secure storage also
 holds their keys.
+Changed by [correspondents](2026-12-01-correspondents.md): the database also keeps correspondents.
 
 ## Why
 

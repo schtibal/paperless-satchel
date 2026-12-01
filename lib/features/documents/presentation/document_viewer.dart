@@ -8,9 +8,9 @@ import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/features/documents/data/document_files_repository.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_file_provider.dart';
-import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
 import 'package:paperless_satchel/features/documents/presentation/pdf_view.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
+import 'package:paperless_satchel/shared/page_message.dart';
 
 /// The pages of a document, or why there are none yet.
 class DocumentViewer extends ConsumerStatefulWidget {
@@ -82,7 +82,7 @@ class _DocumentViewerState extends ConsumerState<DocumentViewer> {
       _ => (l10n.documentErrorOther, true),
     };
 
-    return DocumentsMessage(
+    return PageMessage(
       text: text,
       onRetry: canRetry
           ? () => ref.invalidate(documentFileProvider(_key))
@@ -110,13 +110,11 @@ class _DocumentViewerState extends ConsumerState<DocumentViewer> {
             widget.onPage(page);
           },
           problem: (_, problem) => switch (problem) {
-            PdfProblem.damaged => DocumentsMessage(
+            PdfProblem.damaged => PageMessage(
               text: l10n.documentDamaged,
               onRetry: () => unawaited(_downloadAgain()),
             ),
-            PdfProblem.password => DocumentsMessage(
-              text: l10n.documentProtected,
-            ),
+            PdfProblem.password => PageMessage(text: l10n.documentProtected),
           },
         ),
         if (shown != null && shown.name == name)

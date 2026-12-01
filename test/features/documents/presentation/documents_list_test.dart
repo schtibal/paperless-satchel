@@ -49,9 +49,7 @@ void main() {
         ),
         viewsOverride(FakeViews.both(DocumentsView.list)),
         documentsOverride(() => documents ?? [bill, other()]),
-        correspondentNamesProvider.overrideWith(
-          (ref, id) async => (correspondents ?? () => fakeCorrespondents)(),
-        ),
+        correspondentNamesOverride(correspondents),
         documentTagsProvider.overrideWith(
           (ref, id) async => (tags ?? () => fakeTags)(),
         ),

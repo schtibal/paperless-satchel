@@ -4,7 +4,7 @@ Issue: [#56](https://github.com/schtibal/paperless-satchel/issues/56).
 Plan: [document views](../plans/2026-12-01-document-views.md).
 Findings: [document views](../findings/2026-12-01-document-views.md).
 Changes a decision of [navigation](2026-11-30-navigation.md): the width alone no longer decides how
-the browser looks.
+the browser looks. Names also come from the device since [correspondents](2026-12-01-correspondents.md).
 
 ## Why
 

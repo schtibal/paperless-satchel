@@ -222,24 +222,39 @@ void main() {
   });
 
   group('an account database', () {
-    test('keeps its data when it migrates from version 1', () async {
-      file.parent.createSync(recursive: true);
-      final raw = sqlite3.open(file.path)
-        ..execute('PRAGMA key = "x\'$key\'"')
-        ..execute(File('drift_schemas/account_v1.sql').readAsStringSync())
-        ..execute("INSERT INTO owners VALUES ('a')")
-        ..execute("INSERT INTO settings VALUES ('sort', 'title')")
-        ..userVersion = 1;
-      raw.close();
+    for (final version in [1, 2]) {
+      test('keeps its data when it migrates from version $version', () async {
+        file.parent.createSync(recursive: true);
+        final raw = sqlite3.open(file.path)
+          ..execute('PRAGMA key = "x\'$key\'"')
+          ..execute(
+            File('drift_schemas/account_v$version.sql').readAsStringSync(),
+          )
+          ..execute("INSERT INTO owners VALUES ('a')")
+          ..execute("INSERT INTO settings VALUES ('sort', 'title')");
+        if (version >= 2) {
+          raw.execute(
+            "INSERT INTO cached_files VALUES ('thumb', 7, "
+            "'2026-01-15T00:00:00.000Z', '2026-01-16T00:00:00.000Z', 'x')",
+          );
+        }
+        raw
+          ..userVersion = version
+          ..close();
 
-      await use(AccountDatabase(await openAccount(), accountId: 'a'), (
-        database,
-      ) async {
-        expect(await database.setting('sort'), 'title');
-        expect(await database.select(database.cachedFiles).get(), isEmpty);
+        await use(AccountDatabase(await openAccount(), accountId: 'a'), (
+          database,
+        ) async {
+          expect(await database.setting('sort'), 'title');
+          expect(
+            await database.select(database.cachedFiles).get(),
+            hasLength(version >= 2 ? 1 : 0),
+          );
+          expect(await database.select(database.correspondents).get(), isEmpty);
+        });
+        expect(userVersion(), AccountDatabase.currentVersion);
       });
-      expect(userVersion(), AccountDatabase.currentVersion);
-    });
+    }
 
     test('belongs to its account', () async {
       await use(

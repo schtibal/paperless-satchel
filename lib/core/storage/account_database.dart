@@ -46,15 +46,31 @@ class CachedFiles extends Table {
   Set<Column<Object>> get primaryKey => {kind, documentId};
 }
 
+/// The correspondents that have been retrieved.
+@DataClassName('CorrespondentRow')
+class Correspondents extends Table {
+  IntColumn get id => integer()();
+
+  TextColumn get name => text()();
+
+  IntColumn get documentCount => integer()();
+
+  /// The date of the last document, such as 2026-01-15.
+  TextColumn get lastDocument => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// What belongs to one account.
 ///
 /// Holds data that exists nowhere else. When the schema changes, raise
 /// [schemaVersion], add a step, and save the schema in drift_schemas/.
-@DriftDatabase(tables: [Owners, Settings, CachedFiles])
+@DriftDatabase(tables: [Owners, Settings, CachedFiles, Correspondents])
 class AccountDatabase extends _$AccountDatabase {
   AccountDatabase(super.executor, {required this.accountId});
 
-  static const currentVersion = 2;
+  static const currentVersion = 3;
 
   final String accountId;
 
@@ -68,6 +84,11 @@ class AccountDatabase extends _$AccountDatabase {
       '"document_id" INTEGER NOT NULL, "modified" TEXT NOT NULL, '
       '"downloaded" TEXT NOT NULL, "file_name" TEXT NOT NULL, '
       'PRIMARY KEY ("kind", "document_id"))',
+    ),
+    3: (_) => customStatement(
+      'CREATE TABLE "correspondents" ("id" INTEGER NOT NULL, '
+      '"name" TEXT NOT NULL, "document_count" INTEGER NOT NULL, '
+      '"last_document" TEXT NULL, PRIMARY KEY ("id"))',
     ),
   };
 
