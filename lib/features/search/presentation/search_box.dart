@@ -14,32 +14,36 @@ class SearchBox extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
 
-    return ValueListenableBuilder(
-      valueListenable: controller,
-      builder: (context, value, _) => TextField(
-        controller: controller,
-        focusNode: focus,
-        autocorrect: false,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: l10n.search,
-          prefixIcon: const Icon(Icons.search),
-          suffixIcon: value.text.isEmpty
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.clear),
-                  tooltip: l10n.clearSearch,
-                  onPressed: () {
-                    controller.clear();
-                    focus.requestFocus();
-                  },
-                ),
-          filled: true,
-          fillColor: colors.surfaceContainerHigh,
-          isDense: true,
-          border: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(28)),
-            borderSide: BorderSide.none,
+    // Not a part of the title of the bar.
+    return Semantics(
+      container: true,
+      child: ValueListenableBuilder(
+        valueListenable: controller,
+        builder: (context, value, _) => TextField(
+          controller: controller,
+          focusNode: focus,
+          autocorrect: false,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: l10n.search,
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: value.text.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.clear),
+                    tooltip: l10n.clearSearch,
+                    onPressed: () {
+                      controller.clear();
+                      focus.requestFocus();
+                    },
+                  ),
+            filled: true,
+            fillColor: colors.surfaceContainerHigh,
+            isDense: true,
+            border: const OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(28)),
+              borderSide: BorderSide.none,
+            ),
           ),
         ),
       ),

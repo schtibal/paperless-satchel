@@ -171,7 +171,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     if (_searching && !room) {
       return AppBar(
         leading: IconButton(
-          icon: const BackButtonIcon(),
+          icon: const Icon(Icons.arrow_back),
           tooltip: l10n.closeSearch,
           onPressed: _closeSearch,
         ),
@@ -202,16 +202,14 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
       title: room
           ? Row(
               spacing: 16,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Flexible(child: title),
-                Expanded(
+                Flexible(child: Semantics(container: true, child: title)),
+                Flexible(
                   flex: 2,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
-                      child: box,
-                    ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: box,
                   ),
                 ),
               ],

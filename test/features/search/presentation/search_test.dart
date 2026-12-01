@@ -7,6 +7,7 @@ import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_view_button.dart';
 import 'package:paperless_satchel/features/documents/presentation/filter_line.dart';
 import 'package:paperless_satchel/features/search/presentation/search_box.dart';
 import 'package:paperless_satchel/features/search/presentation/search_results.dart';
@@ -108,6 +109,42 @@ void main() {
       expect(find.byType(SearchBox), findsOneWidget);
       expect(find.byTooltip(_l10n.search), findsNothing);
       expect(find.byTooltip(_l10n.accounts), findsOneWidget);
+    });
+
+    testWidgets('is at the end of a wide bar', (tester) async {
+      await pump(tester, tablet);
+      expect(
+        tester.getTopLeft(find.byType(DocumentsViewButton)).dx -
+            tester.getTopRight(find.byType(SearchBox)).dx,
+        inInclusiveRange(0, 24),
+      );
+    });
+
+    testWidgets('is read out apart from the title', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, tablet);
+      final box = tester.getSemantics(find.byType(EditableText));
+      expect(box, isSemantics(isTextField: true, isHeader: false));
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.bySemanticsLabel(_l10n.menuDocuments),
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('has a button whose label says that it closes', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, phone);
+      await openSearch(tester);
+      expect(find.bySemanticsLabel('Back'), findsNothing);
+      expect(
+        tester.getSemantics(find.byType(EditableText)),
+        isSemantics(isTextField: true, isHeader: false),
+      );
+      semantics.dispose();
     });
 
     testWidgets('keeps its text when the device is turned', (tester) async {
