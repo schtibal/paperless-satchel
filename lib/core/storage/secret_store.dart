@@ -36,26 +36,29 @@ class DeviceSecretStore implements SecretStore {
   );
 
   @override
-  Future<String?> read(String name) => _guard(() => _storage.read(key: name));
+  Future<String?> read(String name) =>
+      guardSecrets(() => _storage.read(key: name));
 
   @override
   Future<void> write(String name, String value) =>
-      _guard(() => _storage.write(key: name, value: value));
+      guardSecrets(() => _storage.write(key: name, value: value));
 
   @override
-  Future<void> delete(String name) => _guard(() => _storage.delete(key: name));
+  Future<void> delete(String name) =>
+      guardSecrets(() => _storage.delete(key: name));
 
   @override
   Future<Set<String>> names() =>
-      _guard(() async => (await _storage.readAll()).keys.toSet());
+      guardSecrets(() async => (await _storage.readAll()).keys.toSet());
+}
 
-  Future<T> _guard<T>(Future<T> Function() action) async {
-    try {
-      return await action();
-    } on PlatformException catch (error) {
-      throw SecretStoreException(error.code);
-    } on MissingPluginException {
-      throw const SecretStoreException('missing');
-    }
+/// Replaces what the plugin throws.
+Future<T> guardSecrets<T>(Future<T> Function() action) async {
+  try {
+    return await action();
+  } on PlatformException catch (error) {
+    throw SecretStoreException(error.code);
+  } on MissingPluginException {
+    throw const SecretStoreException('missing');
   }
 }

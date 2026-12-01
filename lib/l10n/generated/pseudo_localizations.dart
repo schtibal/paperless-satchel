@@ -66,6 +66,13 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
       '[Ðéļéţéš çåçĥéð fîļéš. Šéţţîñĝš šţåý öñ ţĥîš ðévîçé. ~~~~~~~~~~~~~~~~~~~~~]';
 
   @override
+  String get logOutKeepFiles => '[Löĝ öûţ åñð kééþ fîļéš ~~~~~~~~~]';
+
+  @override
+  String get logOutKeepFilesHint =>
+      '[Çåçĥéð fîļéš šţåý éñçŕýþţéð öñ ţĥîš ðévîçé. Åškš ýöû ţö ûñļöçk ñöŵ, åñð ŵĥéñ ýöû ļöĝ îñ åĝåîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
   String get removeAccount => '[Rémövé åççöûñţ ~~~~~~]';
 
   @override

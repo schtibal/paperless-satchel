@@ -21,6 +21,19 @@ const _rawSockets = {
 /// These can turn off the verification of certificates.
 const _tlsBypasses = {'badCertificateCallback', 'HttpOverrides'};
 
+/// These write files as they are. Content goes through encrypted_file.dart.
+const _plainWrites = {
+  'writeAsBytes',
+  'writeAsBytesSync',
+  'writeAsString',
+  'writeAsStringSync',
+  'openWrite',
+  'writeFrom',
+  'writeFromSync',
+  'writeString',
+  'writeStringSync',
+};
+
 final _impurePackage = RegExp(
   r'^(http|material_ui|cupertino_ui|(flutter|drift|sqlite3|sqlcipher)(_.*)?)$',
 );
@@ -72,6 +85,7 @@ List<Violation> checkSource(String path, String source) {
       onName: (node, name) {
         if (_rawSockets.contains(name)) report(node, 'no-raw-sockets', name);
         if (_tlsBypasses.contains(name)) report(node, 'no-tls-bypass', name);
+        if (_plainWrites.contains(name)) report(node, 'no-plain-files', name);
       },
     ),
   );

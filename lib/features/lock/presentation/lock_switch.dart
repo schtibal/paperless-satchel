@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperless_satchel/core/lock/device_auth.dart';
 import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/lock/lock_period.dart';
-import 'package:paperless_satchel/features/lock/presentation/lock_texts.dart';
+import 'package:paperless_satchel/core/lock/auth_texts.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 /// Turns the lock on and off. Not there on a device without a screen lock,

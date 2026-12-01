@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/storage/file_cache.dart';
@@ -20,9 +20,12 @@ class DocumentDownloading extends DocumentFileState {
 
 /// It is on the device.
 class DocumentReady extends DocumentFileState {
-  const DocumentReady(this.file);
+  const DocumentReady({required this.name, required this.bytes});
 
-  final File file;
+  /// Another one for each version.
+  final String name;
+
+  final Uint8List bytes;
 }
 
 /// The PDFs of the documents of an account.
@@ -66,7 +69,7 @@ class DocumentFilesRepository {
       final listening = files.listen(
         (file) {
           isShown = true;
-          states.add(DocumentReady(file));
+          states.add(DocumentReady(name: file.name, bytes: file.bytes));
         },
         onError: states.addError,
         onDone: states.close,

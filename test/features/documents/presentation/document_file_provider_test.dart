@@ -9,11 +9,11 @@ import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
-import 'package:paperless_satchel/core/storage/file_cache.dart';
 import 'package:paperless_satchel/features/documents/data/document_files_repository.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_file_provider.dart';
 
 import '../../../support/fake_app_directories.dart';
+import '../../../support/fake_file_cache.dart';
 import '../../../support/fake_http_client.dart';
 
 void main() {
@@ -48,10 +48,7 @@ void main() {
             accountId: id,
           );
           addTearDown(database.close);
-          return FileCache(
-            database: database,
-            folder: fakeAppDirectories().cache,
-          );
+          return fakeFileCache(database, fakeAppDirectories().cache);
         }),
       ],
     );
@@ -77,7 +74,7 @@ void main() {
       Future<void>.delayed(const Duration(milliseconds: 100));
 
   test('is the file, from the server of the account', () async {
-    expect((await ready()).file.readAsBytesSync(), [1, 2]);
+    expect((await ready()).bytes, [1, 2]);
     expect(fake.requests.single.url.path, '/a/api/documents/7/preview/');
   });
 

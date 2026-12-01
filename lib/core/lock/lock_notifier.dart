@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/account_store.dart';
 import 'package:paperless_satchel/core/lock/app_privacy.dart';
+import 'package:paperless_satchel/core/lock/auth_prompts.dart';
 import 'package:paperless_satchel/core/lock/device_auth.dart';
 import 'package:paperless_satchel/core/lock/lock_period.dart';
 
@@ -55,8 +56,7 @@ class LockNotifier extends Notifier<AppLockState> {
   /// When the app was hidden, while it is.
   DateTime? _hiddenAt;
 
-  /// A prompt shows, which can hide the app itself.
-  bool _prompting = false;
+  AuthPrompts get _prompts => ref.read(authPromptsProvider);
 
   @override
   AppLockState build() {
@@ -122,20 +122,17 @@ class LockNotifier extends Notifier<AppLockState> {
   }
 
   Future<AuthResult> _prompt(AuthTexts texts) async {
-    if (_prompting) return AuthResult.failed;
-    _prompting = true;
-    try {
-      return await ref.read(deviceAuthProvider).authenticate(texts);
-    } finally {
-      _prompting = false;
-    }
+    if (_prompts.isShown) return AuthResult.failed;
+    return _prompts.show(
+      () => ref.read(deviceAuthProvider).authenticate(texts),
+    );
   }
 
   /// The app cannot be seen any more.
   Future<void> hide() async {
     cover();
     // A locked app stays locked, and its time goes on.
-    if (!state.isOn || state.locked || _prompting) return;
+    if (!state.isOn || state.locked || _prompts.isShown) return;
     // Android hides the app again on the way back.
     if (_hiddenAt != null) return;
     final now = _hiddenAt = ref.read(clockProvider)();

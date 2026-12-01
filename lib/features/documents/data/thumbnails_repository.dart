@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/request_slots.dart';
@@ -16,7 +16,7 @@ class ThumbnailsRepository {
 
   /// The thumbnail in the cache, if there is one. Then, if the document was
   /// [modified] since, the one from the server. See [cachedThenNew].
-  Stream<File> thumbnail(
+  Stream<Uint8List> thumbnail(
     int documentId, {
     required DateTime modified,
     Future<void>? cancel,
@@ -34,5 +34,5 @@ class ThumbnailsRepository {
       ),
       cancel: cancel,
     ),
-  );
+  ).map((file) => file.bytes);
 }

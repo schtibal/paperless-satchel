@@ -3,6 +3,8 @@
 Issue: [#49](https://github.com/schtibal/paperless-satchel/issues/49).
 Plan: [document viewer](../plans/2026-12-01-document-viewer.md).
 Findings: [document viewer](../findings/2026-12-01-document-viewer.md).
+Changed by [encrypted cached files](2026-12-01-encrypted-files.md): files are encrypted, can be kept at logout,
+and pdfrx gets the content instead of a file.
 
 ## Why
 

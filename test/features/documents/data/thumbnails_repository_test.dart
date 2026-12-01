@@ -12,6 +12,7 @@ import 'package:paperless_satchel/core/storage/file_cache.dart';
 import 'package:paperless_satchel/features/documents/data/thumbnails_repository.dart';
 
 import '../../../support/fake_app_directories.dart';
+import '../../../support/fake_file_cache.dart';
 import '../../../support/fake_http_client.dart';
 
 final _modified = DateTime.utc(2026, 11, 30, 13, 4, 9, 798, 525);
@@ -20,6 +21,7 @@ final _later = _modified.add(const Duration(microseconds: 1));
 void main() {
   late FakeHttpClient fake;
   late FileCache cache;
+  late Directory folder;
   late ThumbnailsRepository repository;
 
   http.StreamedResponse image(List<int> bytes) => http.StreamedResponse(
@@ -41,18 +43,18 @@ void main() {
     fake = FakeHttpClient()..answer = (_) => image([1, 2, 3]);
     final database = AccountDatabase(NativeDatabase.memory(), accountId: 'a');
     addTearDown(database.close);
-    cache = FileCache(database: database, folder: fakeAppDirectories().cache);
+    folder = fakeAppDirectories().cache;
+    cache = fakeFileCache(database, folder);
     repository = create();
   });
 
-  /// The contents of the files that are offered, read when they are.
+  /// The contents that are offered.
   Future<List<List<int>>> contents({
     int id = 7,
     DateTime? modified,
     Future<void>? cancel,
   }) => repository
       .thumbnail(id, modified: modified ?? _modified, cancel: cancel)
-      .map((file) => file.readAsBytesSync() as List<int>)
       .toList();
 
   Future<CachedFile?> cached([int id = 7]) =>
@@ -104,7 +106,7 @@ void main() {
       [1, 2, 3],
     ]);
     expect((await cached())!.modified, _modified);
-    expect((await cached())!.file.existsSync(), isTrue);
+    expect((await cached())!.bytes, [1, 2, 3]);
   });
 
   test('without an old one, a failure is an error', () async {
@@ -121,7 +123,7 @@ void main() {
 
   test('is downloaded again when the system deleted it', () async {
     await contents();
-    (await cached())!.file.deleteSync();
+    folder.listSync().single.deleteSync();
     expect(await contents(), [
       [1, 2, 3],
     ]);
@@ -193,11 +195,5 @@ void main() {
     await cache.close();
     response.complete(image([1]));
     await result;
-  });
-
-  test('offers a file that exists', () async {
-    final files = await repository.thumbnail(7, modified: _modified).toList();
-    expect(files.single, isA<File>());
-    expect(files.single.existsSync(), isTrue);
   });
 }
