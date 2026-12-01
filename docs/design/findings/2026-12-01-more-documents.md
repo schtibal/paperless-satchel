@@ -44,8 +44,7 @@ when it can be seen, is caught by a check that was added.
 
 ## Checked by hand
 
-These checks were made while the order was `-created,-id`, before it was changed to `-added,-id`. On emulators, with 3013
-documents, three for each day:
+On emulators, with 3013 documents, three for each day. Most of this was done while the order was `-created,-id`:
 
 - Phone: scrolled by flings to the last document in Compact. The indicator was seen at the end during hard flings, and
   the list went on. 156 MB of memory (PSS) after two thirds. One of the last documents opened and closed, at the same
@@ -54,10 +53,12 @@ documents, three for each day:
   the text size in the dark theme.
 - Tablet: thumbnails to about document 250, and the message in flight mode.
 
+Again with `-added,-id`: the phone in Compact to the last document, which was the first added, and on both the indicator (with
+the server paused) and the message in flight mode.
+
 ## Not tested
 
 - A real phone, a real server, another database than SQLite, and iOS.
-- The order `-added,-id` on a device, and with thousands of documents.
 - Frame times on a device. Scrolling was looked at in pictures only, while other work ran on the computer.
 - Documents added or deleted on a real server while scrolling. Tests with a fake server cover it.
 - A screen reader. Labels are tested in the semantics tree.
