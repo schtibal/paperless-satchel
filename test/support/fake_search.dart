@@ -24,8 +24,15 @@ class FakeAllTags extends AllTagsNotifier {
   final WholeListState<DocumentTag> _initial;
   int retries = 0;
 
+  /// Whether somebody looks.
+  bool used = false;
+
   @override
-  WholeListState<DocumentTag> build() => _initial;
+  WholeListState<DocumentTag> build() {
+    used = true;
+    ref.onDispose(() => used = false);
+    return _initial;
+  }
 
   void become(WholeListState<DocumentTag> value) => state = value;
 

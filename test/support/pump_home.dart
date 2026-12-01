@@ -34,6 +34,7 @@ extension PumpHome on WidgetTester {
     Size size, {
     FakeCorrespondents? correspondents,
     FakeDocumentsServer? documents,
+    FakeAllTags? tags,
   }) async {
     setWindow(size);
     final start = FakeStart(LoggedIn(fakeAccount('a')));
@@ -49,7 +50,7 @@ extension PumpHome on WidgetTester {
         if (documents == null) documentsOverride() else documents.override,
         ...namesOverrides(),
         correspondentsOverride(correspondents),
-        ...searchOverrides(),
+        ...searchOverrides(tags: tags),
         viewsOverride(),
         ...pdfOverrides(),
         lockNotifierProvider.overrideWith(() => lock),

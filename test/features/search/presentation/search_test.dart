@@ -353,6 +353,70 @@ void main() {
     });
   }
 
+  for (final size in const [
+    Size(320, 568),
+    Size(600, 800),
+    Size(840, 600),
+    Size(888, 600),
+    tablet,
+  ]) {
+    testWidgets('there is room for large text at $size', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await search(tester, size, 'document');
+      expect(tester.takeException(), isNull);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text(_l10n.searchShowDocuments(120)),
+        100,
+        scrollable: find.descendant(
+          of: find.byType(SearchResults),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tap(tester, find.text(_l10n.searchShowDocuments(120)));
+      expect(tester.takeException(), isNull);
+      expect(find.text(_l10n.filteredByText('document')), findsOneWidget);
+    });
+  }
+
+  testWidgets('a keyboard that comes and goes does not move the documents', (
+    tester,
+  ) async {
+    await pump(tester, phone);
+    await tester.drag(browser(), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    final before = offset(tester);
+    await openSearch(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    await type(tester, 'doc');
+    await tap(tester, find.byTooltip(_l10n.closeSearch));
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(offset(tester), before);
+  });
+
+  testWidgets('tags and correspondents are retrieved when it is opened', (
+    tester,
+  ) async {
+    final tags = FakeAllTags();
+    home = await tester.pumpHome(phone, documents: server, tags: tags);
+    expect(tags.used, isFalse);
+    await openSearch(tester);
+    expect(tags.used, isTrue);
+    await type(tester, 'doc');
+    await type(tester, 'do');
+    expect(tags.used, isTrue);
+    await tap(tester, find.byTooltip(_l10n.closeSearch));
+    expect(tags.used, isFalse);
+  });
+
   testWidgets('no documents match a filter', (tester) async {
     await pump(tester, phone);
     home.router.go('/accounts/a/matching?text=zzz');
