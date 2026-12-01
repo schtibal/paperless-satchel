@@ -1,5 +1,5 @@
-import 'dart:async';
 import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -66,10 +66,10 @@ void main() {
           size: size,
           files: (key) {
             keys.add(key);
-            return Stream.value(DocumentReady(File('some.pdf')));
+            return Stream.value(fakeDocumentFile('some'));
           },
         );
-        expect(tester.pdf.file.path, 'some.pdf');
+        expect(tester.pdf.name, 'some');
         expect(tester.pdf.initialPage, 1);
         expect(tester.getSize(find.byType(FakePdfView)).width, size.width);
         final document = fakeDocuments.first;
@@ -141,7 +141,7 @@ void main() {
             size: size,
             files: (_) => fails
                 ? error(exception)
-                : Stream.value(DocumentReady(File('some.pdf'))),
+                : Stream.value(fakeDocumentFile('some')),
           );
           expect(find.text(text), findsOneWidget);
           expect(find.textContaining('private'), findsNothing);
@@ -163,7 +163,7 @@ void main() {
         await pump(
           tester,
           size: size,
-          files: (_) => Stream.value(DocumentReady(File('${downloads++}.pdf'))),
+          files: (_) => Stream.value(fakeDocumentFile('${downloads++}')),
           overrides: [
             documentFilesRepositoryProvider.overrideWith(
               (ref, id) async => repository,
@@ -178,7 +178,7 @@ void main() {
         await tester.tap(find.text(_l10n.retry));
         await tester.pumpAndSettle();
         expect(repository.discarded, [7]);
-        expect(tester.pdf.file.path, '1.pdf');
+        expect(tester.pdf.name, '1');
         expect(find.text(_l10n.documentDamaged), findsNothing);
       });
 
@@ -217,13 +217,13 @@ void main() {
   ) async {
     final files = StreamController<DocumentFileState>();
     addTearDown(() => unawaited(files.close()));
-    files.add(DocumentReady(File('old.pdf')));
+    files.add(fakeDocumentFile('old'));
     await pump(tester, files: (_) => files.stream);
     tester.pdf.onPage(2, 3);
     final before = tester.pdfState;
-    files.add(DocumentReady(File('new.pdf')));
+    files.add(fakeDocumentFile('new'));
     await tester.pumpAndSettle();
-    expect(tester.pdf.file.path, 'new.pdf');
+    expect(tester.pdf.name, 'new');
     expect(tester.pdf.initialPage, 2);
     expect(tester.pdfState, isNot(same(before)));
   });

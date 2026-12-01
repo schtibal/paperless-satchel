@@ -10,10 +10,10 @@ import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
-import 'package:paperless_satchel/core/storage/file_cache.dart';
 import 'package:paperless_satchel/features/documents/presentation/thumbnail_provider.dart';
 
 import '../../../support/fake_app_directories.dart';
+import '../../../support/fake_file_cache.dart';
 import '../../../support/fake_http_client.dart';
 
 void main() {
@@ -48,10 +48,7 @@ void main() {
             accountId: id,
           );
           addTearDown(database.close);
-          return FileCache(
-            database: database,
-            folder: fakeAppDirectories().cache,
-          );
+          return fakeFileCache(database, fakeAppDirectories().cache);
         }),
       ],
     );
@@ -64,7 +61,7 @@ void main() {
   test('is the thumbnail, from the server of the account', () async {
     container.listen(thumbnailProvider(key), (_, _) {});
     final file = await container.read(thumbnailProvider(key).future);
-    expect(file.readAsBytesSync(), [1, 2]);
+    expect(file, [1, 2]);
     expect(fake.requests.single.url.path, '/a/api/documents/7/thumb/');
   });
 

@@ -65,7 +65,7 @@ fingerprint or the screen lock first.
 
 ## Later
 
-Securing cached files with the same authentication (#48), and a lock for each account.
+Securing cached files with the same authentication (#48, now [encrypted cached files](2026-12-01-encrypted-files.md)), and a lock for each account.
 
 ## Done when
 

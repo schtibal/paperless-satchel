@@ -14,6 +14,8 @@ const _notADatabase = 26;
 
 final _keyFormat = RegExp(r'^[0-9a-f]{64}$');
 
+bool isDatabaseKey(String text) => _keyFormat.hasMatch(text);
+
 /// A new random 256-bit key, in hexadecimal.
 String newDatabaseKey() => randomHex(32);
 
@@ -35,13 +37,13 @@ Future<QueryExecutor> openEncrypted(
   required String key,
   required int schemaVersion,
 }) async {
-  if (!_keyFormat.hasMatch(key)) throw const DatabaseUnreadableException();
+  if (!isDatabaseKey(key)) throw const DatabaseUnreadableException();
   await file.parent.create(recursive: true);
   final path = file.path;
   await Isolate.run(() => _examine(path, key, schemaVersion));
   return NativeDatabase.createInBackground(
     file,
-    setup: (database) => _applyKey(database, key),
+    setup: (database) => applyDatabaseKey(database, key),
   );
 }
 
@@ -76,7 +78,7 @@ void _examine(String path, String key, int schemaVersion) {
 
   final database = sqlite3.open(path);
   try {
-    _applyKey(database, key);
+    applyDatabaseKey(database, key);
     final int version;
     try {
       database.select('SELECT count(*) FROM sqlite_master');
@@ -95,7 +97,8 @@ void _examine(String path, String key, int schemaVersion) {
 
 /// Checked again on each connection, because an unencrypted library would
 /// accept the key and ignore it.
-void _applyKey(Database database, String key) {
+void applyDatabaseKey(Database database, String key) {
+  if (!isDatabaseKey(key)) throw const DatabaseUnreadableException();
   _requireEncryption(database);
   try {
     database.execute('PRAGMA key = "x\'$key\'"');

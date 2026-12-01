@@ -14,7 +14,7 @@ class Thumbnail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final file = ref
+    final bytes = ref
         .watch(
           thumbnailProvider((
             accountId: accountId,
@@ -23,12 +23,12 @@ class Thumbnail extends ConsumerWidget {
           )),
         )
         .value;
-    if (file == null) return const Paper();
+    if (bytes == null) return const Paper();
 
     return Paper(
       child: LayoutBuilder(
-        builder: (context, constraints) => Image.file(
-          file,
+        builder: (context, constraints) => Image.memory(
+          bytes,
           fit: BoxFit.contain,
           // As large as it is shown, to save memory.
           cacheWidth:

@@ -3,14 +3,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:paperless_satchel/core/accounts/account.dart';
 import 'package:paperless_satchel/core/accounts/account_store.dart';
+import 'package:paperless_satchel/core/lock/auth_prompts.dart';
+import 'package:paperless_satchel/core/lock/auth_texts.dart';
+import 'package:paperless_satchel/core/lock/device_auth.dart';
 import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/core/storage/app_directories.dart';
 import 'package:paperless_satchel/core/storage/database_errors.dart';
 import 'package:paperless_satchel/core/storage/file_cache.dart';
+import 'package:paperless_satchel/core/storage/protected_key_store.dart';
 import 'package:paperless_satchel/core/storage/secret_store.dart';
 
 final secretStoreProvider = Provider<SecretStore>((ref) => DeviceSecretStore());
+
+final protectedKeyStoreProvider = Provider<ProtectedKeyStore>(
+  (ref) => DeviceProtectedKeyStore(
+    auth: ref.watch(deviceAuthProvider),
+    prompts: ref.watch(authPromptsProvider),
+    texts: deviceAuthTexts,
+  ),
+);
+
+/// Whether cached files can be kept at logout.
+final keepFilesAvailableProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(protectedKeyStoreProvider).isAvailable(),
+  retry: noRetry,
+);
 
 final appDirectoriesProvider = FutureProvider<AppDirectories>(
   (ref) => AppDirectories.ofDevice(),
@@ -20,6 +38,7 @@ final appDirectoriesProvider = FutureProvider<AppDirectories>(
 final accountStoreProvider = FutureProvider<AccountStore>((ref) async {
   final store = await AccountStore.open(
     secrets: ref.watch(secretStoreProvider),
+    protectedKeys: ref.watch(protectedKeyStoreProvider),
     directories: await ref.watch(appDirectoriesProvider.future),
   );
   ref.onDispose(store.close);
@@ -72,7 +91,9 @@ class AccountsNotifier extends AsyncNotifier<AccountsState> {
 
   Future<void> select(String id) => _change((store) => store.select(id));
 
-  Future<void> logOut(String id) => _change((store) => store.logOut(id));
+  /// Keeping files prompts. The account stays logged in when that fails.
+  Future<void> logOut(String id, {bool keepFiles = false}) =>
+      _change((store) => store.logOut(id, keepFiles: keepFiles));
 
   Future<void> remove(String id) => _change((store) => store.remove(id));
 

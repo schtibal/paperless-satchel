@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:paperless_satchel/core/storage/file_cache.dart';
 import 'package:paperless_satchel/features/documents/data/document_files_repository.dart';
 
 import '../../../support/fake_app_directories.dart';
+import '../../../support/fake_file_cache.dart';
 import '../../../support/fake_http_client.dart';
 
 final _modified = DateTime.utc(2026, 11, 30, 13, 4, 9, 798, 525);
@@ -19,6 +22,7 @@ final _later = _modified.add(const Duration(microseconds: 1));
 void main() {
   late FakeHttpClient fake;
   late FileCache cache;
+  late Directory folder;
   late DocumentFilesRepository repository;
 
   http.StreamedResponse pdf(
@@ -31,13 +35,13 @@ void main() {
     headers: {'content-type': type},
   );
 
-  FileCache newCache(String account) {
+  FileCache newCache(String account, Directory folder) {
     final database = AccountDatabase(
       NativeDatabase.memory(),
       accountId: account,
     );
     addTearDown(database.close);
-    return FileCache(database: database, folder: fakeAppDirectories().cache);
+    return fakeFileCache(database, folder);
   }
 
   DocumentFilesRepository create({FileCache? of}) => DocumentFilesRepository(
@@ -51,11 +55,12 @@ void main() {
 
   setUp(() {
     fake = FakeHttpClient()..answer = (_) => pdf([1, 2, 3]);
-    cache = newCache('a');
+    folder = fakeAppDirectories().cache;
+    cache = newCache('a', folder);
     repository = create();
   });
 
-  /// The contents of the files that are offered, read when they are.
+  /// The contents that are offered.
   Future<List<List<int>>> contents({
     DateTime? modified,
     Future<void>? cancel,
@@ -66,7 +71,7 @@ void main() {
       modified: modified ?? _modified,
       cancel: cancel,
     ))
-      if (state is DocumentReady) state.file.readAsBytesSync(),
+      if (state is DocumentReady) state.bytes,
   ];
 
   Future<CachedFile?> cached() => cache.find(CachedKind.document, 7);
@@ -111,7 +116,7 @@ void main() {
     expect(states, everyElement(isA<DocumentReady>()));
     expect(states, hasLength(2));
     expect((await cached())!.modified, _later);
-    expect((await cached())!.file.readAsBytesSync(), [9]);
+    expect((await cached())!.bytes, [9]);
   });
 
   for (final status in [403, 404, 500]) {
@@ -139,7 +144,7 @@ void main() {
 
   test('is downloaded again when the system deleted it', () async {
     await contents();
-    (await cached())!.file.deleteSync();
+    folder.listSync().single.deleteSync();
     expect(await contents(), [
       [1, 2, 3],
     ]);
@@ -200,14 +205,22 @@ void main() {
   test('two accounts have files of their own', () async {
     await contents();
     fake.answer = (_) => pdf([9]);
-    expect(await contents(of: create(of: newCache('b'))), [
-      [9],
-    ]);
-    expect((await cached())!.file.readAsBytesSync(), [1, 2, 3]);
+    expect(
+      await contents(of: create(of: newCache('b', fakeAppDirectories().cache))),
+      [
+        [9],
+      ],
+    );
+    expect((await cached())!.bytes, [1, 2, 3]);
   });
 
   test('a thumbnail is not taken for the document', () async {
-    await cache.save(CachedKind.thumbnail, 7, modified: _modified, bytes: [5]);
+    await cache.save(
+      CachedKind.thumbnail,
+      7,
+      modified: _modified,
+      bytes: Uint8List.fromList([5]),
+    );
     expect(await contents(), [
       [1, 2, 3],
     ]);

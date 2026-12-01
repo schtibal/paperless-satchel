@@ -1,16 +1,14 @@
-// Draws made-up PDFs with the real PDF package. Changes nothing but a temporary
-// folder. Run by hand, on an emulator or on Windows:
+// Draws made-up PDFs with the real PDF package. Changes nothing. Run by hand, on an emulator or on Windows:
 // flutter test integration_test/pdf_test.dart -d <device>
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import 'package:paperless_satchel/features/documents/presentation/pdf_view.dart';
 
@@ -30,27 +28,18 @@ class _NoRequests extends HttpOverrides {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  late Directory folder;
   final boundary = GlobalKey();
   final pages = <(int, int)>[];
   PdfProblem? problem;
+  var count = 0;
 
-  setUp(() async {
-    final parent = await getTemporaryDirectory();
-    folder = await parent.createTemp('pdf_test');
+  setUp(() {
     pages.clear();
     problem = null;
   });
-  tearDown(() async {
-    try {
-      await folder.delete(recursive: true);
-    } on FileSystemException {
-      // Windows does not delete what is still open.
-    }
-  });
 
-  File write(List<int> bytes) =>
-      File(p.join(folder.path, 'made-up.pdf'))..writeAsBytesSync(bytes);
+  ({String name, Uint8List bytes}) write(List<int> bytes) =>
+      (name: 'made-up-${++count}', bytes: Uint8List.fromList(bytes));
 
   List<int> pdf({int count = 3}) => buildPdf(
     title: 'Made up',
@@ -62,7 +51,7 @@ void main() {
 
   Future<void> show(
     WidgetTester tester,
-    File file, {
+    ({String name, Uint8List bytes}) file, {
     int initialPage = 1,
     double? height,
     double? width,
@@ -77,7 +66,8 @@ void main() {
             child: RepaintBoundary(
               key: boundary,
               child: PdfView(
-                file: file,
+                name: file.name,
+                bytes: file.bytes,
                 initialPage: initialPage,
                 onPage: (page, count) => pages.add((page, count)),
                 problem: (_, found) {
@@ -206,12 +196,6 @@ void main() {
     await waitUntil(tester, () => problem != null);
     expect(problem, PdfProblem.damaged);
     expect(pages, isEmpty);
-  });
-
-  testWidgets('a file that is gone is a problem', (tester) async {
-    await show(tester, File(p.join(folder.path, 'gone.pdf')));
-    await waitUntil(tester, () => problem != null);
-    expect(problem, PdfProblem.damaged);
   });
 
   testWidgets('a PDF with a password is a problem', (tester) async {

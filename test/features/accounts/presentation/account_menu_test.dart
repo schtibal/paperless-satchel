@@ -31,6 +31,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, [
     List<AccountStatus>? statuses,
+    bool canKeepFiles = true,
   ]) async {
     accounts = FakeAccounts(
       statuses ?? [fakeStatus('a'), fakeStatus('b', loggedIn: false)],
@@ -40,6 +41,7 @@ void main() {
       _page(),
       overrides: [
         accountsNotifierProvider.overrideWith(() => accounts),
+        keepFilesAvailableProvider.overrideWith((ref) => canKeepFiles),
         startNotifierProvider.overrideWith(
           () => FakeStart(LoggedIn(fakeAccount('a'))),
         ),
@@ -138,6 +140,8 @@ void main() {
     for (final text in [
       _l10n.logOut,
       _l10n.logOutHint,
+      _l10n.logOutKeepFiles,
+      _l10n.logOutKeepFilesHint,
       _l10n.removeAccount,
       _l10n.removeAccountHint,
     ]) {
@@ -153,6 +157,24 @@ void main() {
     expect(accounts.calls, ['logOut a']);
   });
 
+  testWidgets('logs out and keeps files', (tester) async {
+    await pump(tester);
+    await _open(tester);
+    await openActions(tester, 'user-a');
+    await tap(tester, find.text(_l10n.logOutKeepFiles));
+    expect(accounts.calls, ['logOut a, keep files']);
+  });
+
+  testWidgets('does not offer to keep files where that cannot be', (
+    tester,
+  ) async {
+    await pump(tester, null, false);
+    await _open(tester);
+    await openActions(tester, 'user-a');
+    expect(find.text(_l10n.logOut), findsOneWidget);
+    expect(find.text(_l10n.logOutKeepFiles), findsNothing);
+  });
+
   testWidgets('cannot log out of an account that is logged out', (
     tester,
   ) async {
@@ -160,6 +182,7 @@ void main() {
     await _open(tester);
     await openActions(tester, 'user-b');
     expect(find.text(_l10n.logOut), findsNothing);
+    expect(find.text(_l10n.logOutKeepFiles), findsNothing);
     expect(find.text(_l10n.removeAccount), findsOneWidget);
   });
 
@@ -239,6 +262,10 @@ void main() {
         await openActions(tester, 'user-a');
         await tap(tester, find.text(_l10n.logOut));
       },
+      'logging out and keeping files': (tester) async {
+        await openActions(tester, 'user-a');
+        await tap(tester, find.text(_l10n.logOutKeepFiles));
+      },
       'removing': (tester) async {
         await openRemoval(tester, 'user-a');
         await tap(tester, find.widgetWithText(TextButton, _l10n.removeAccount));
@@ -296,6 +323,7 @@ void main() {
         await tap(tester, find.byIcon(Icons.more_vert).first);
       },
       overrides: () => [
+        keepFilesAvailableProvider.overrideWith((ref) => true),
         startNotifierProvider.overrideWith(
           () => FakeStart(LoggedIn(fakeAccount('a'))),
         ),

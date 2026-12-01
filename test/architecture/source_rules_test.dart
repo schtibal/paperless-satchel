@@ -146,6 +146,22 @@ void main() {
     });
   }
 
+  for (final call in [
+    'File(path).writeAsBytes(bytes)',
+    'File(path).writeAsBytesSync(bytes)',
+    'File(path).writeAsString(text)',
+    'File(path).writeAsStringSync(text)',
+    'File(path).openWrite()',
+    'raw.writeFrom(bytes)',
+    'raw.writeFromSync(bytes)',
+    'raw.writeString(text)',
+    'raw.writeStringSync(text)',
+  ]) {
+    test('writing a file that is not encrypted is banned: $call', () {
+      expect(_rules(_data, 'final x = $call;'), ['no-plain-files']);
+    });
+  }
+
   group('the PDF package', () {
     for (final uri in [
       'package:pdfrx/pdfrx.dart',

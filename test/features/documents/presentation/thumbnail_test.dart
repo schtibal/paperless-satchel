@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
@@ -13,7 +12,6 @@ import 'package:paperless_satchel/features/documents/presentation/paper.dart';
 import 'package:paperless_satchel/features/documents/presentation/thumbnail_provider.dart';
 
 import '../../../support/fake_accounts.dart';
-import '../../../support/fake_app_directories.dart';
 import '../../../support/fake_documents.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/window_size.dart';
@@ -25,15 +23,10 @@ final _png = base64Decode(
 );
 
 void main() {
-  late File picture;
+  final picture = _png;
 
-  setUp(() {
-    final folder = fakeAppDirectories().cache..createSync(recursive: true);
-    picture = File(p.join(folder.path, 'picture'))..writeAsBytesSync(_png);
-  });
-
-  /// Files are read outside the fake time of the test, in several steps.
-  Future<void> readFiles(WidgetTester tester) async {
+  /// Pictures are decoded outside the fake time of the test, in several steps.
+  Future<void> decode(WidgetTester tester) async {
     for (var i = 0; i < 20; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
@@ -46,7 +39,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     Size size,
-    Stream<File> Function(ThumbnailKey key) thumbnails,
+    Stream<Uint8List> Function(ThumbnailKey key) thumbnails,
   ) async {
     tester.setWindow(size);
     final overrides = <Override>[
@@ -60,7 +53,7 @@ void main() {
       const DocumentsPage(accountId: 'a'),
       overrides: overrides,
     );
-    await readFiles(tester);
+    await decode(tester);
   }
 
   /// How many pictures are painted.
@@ -97,7 +90,7 @@ void main() {
         await pump(
           tester,
           size,
-          (_) => Stream.fromFuture(Completer<File>().future),
+          (_) => Stream.fromFuture(Completer<Uint8List>().future),
         );
         expect(shown(tester), 0);
         expect(find.byType(Paper), findsNWidgets(fakeDocuments.length));
@@ -116,16 +109,13 @@ void main() {
         expect(find.textContaining('private'), findsNothing);
       });
 
-      testWidgets('a file that is gone or damaged is a placeholder', (
-        tester,
-      ) async {
-        final damaged = File('${picture.path}x')..writeAsStringSync('damaged');
-        final gone = File('${picture.path}y');
+      testWidgets('a damaged or empty one is a placeholder', (tester) async {
+        final damaged = utf8.encode('damaged');
         await pump(
           tester,
           size,
           (key) => Stream.value(
-            key.documentId == fakeDocuments.first.id ? damaged : gone,
+            key.documentId == fakeDocuments.first.id ? damaged : Uint8List(0),
           ),
         );
         expect(tester.takeException(), isNull);
@@ -171,13 +161,13 @@ void main() {
   });
 
   testWidgets('a new one replaces the old one', (tester) async {
-    final other = File('${picture.path}2')..writeAsBytesSync(_png);
-    final thumbnails = StreamController<File>.broadcast();
+    final other = Uint8List.fromList(_png);
+    final thumbnails = StreamController<Uint8List>.broadcast();
     addTearDown(thumbnails.close);
     await pump(tester, phone, (_) => thumbnails.stream);
     for (final file in [picture, other]) {
       thumbnails.add(file);
-      await readFiles(tester);
+      await decode(tester);
       expect(shown(tester), fakeDocuments.length);
     }
   });

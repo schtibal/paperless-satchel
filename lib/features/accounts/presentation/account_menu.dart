@@ -51,6 +51,7 @@ class _AccountListState extends ConsumerState<AccountList> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(accountsNotifierProvider).value;
+    final canKeepFiles = ref.watch(keepFilesAvailableProvider).value ?? false;
     final addPath = switch (ref.watch(startNotifierProvider)) {
       LoggedIn(:final account) =>
         '${AppPaths.home(account.id)}/${AppPaths.addAccount}',
@@ -86,6 +87,11 @@ class _AccountListState extends ConsumerState<AccountList> {
             enabled: !_busy,
             onSelect: () => _select(status.account.id),
             onLogOut: () => _change(() => _accounts.logOut(status.account.id)),
+            onLogOutKeepFiles: canKeepFiles
+                ? () => _change(
+                    () => _accounts.logOut(status.account.id, keepFiles: true),
+                  )
+                : null,
             onRemove: () => _remove(status),
           ),
         if (addPath != null)
@@ -144,7 +150,7 @@ class _AccountListState extends ConsumerState<AccountList> {
   }
 }
 
-enum _Action { logOut, remove }
+enum _Action { logOut, logOutKeepFiles, remove }
 
 class _AccountTile extends StatelessWidget {
   const _AccountTile({
@@ -153,6 +159,7 @@ class _AccountTile extends StatelessWidget {
     required this.enabled,
     required this.onSelect,
     required this.onLogOut,
+    required this.onLogOutKeepFiles,
     required this.onRemove,
   });
 
@@ -161,6 +168,10 @@ class _AccountTile extends StatelessWidget {
   final bool enabled;
   final VoidCallback onSelect;
   final VoidCallback onLogOut;
+
+  /// Null where files cannot be kept.
+  final VoidCallback? onLogOutKeepFiles;
+
   final VoidCallback onRemove;
 
   @override
@@ -189,10 +200,11 @@ class _AccountTile extends StatelessWidget {
         icon: const Icon(Icons.more_vert),
         onSelected: (action) => switch (action) {
           _Action.logOut => onLogOut(),
+          _Action.logOutKeepFiles => onLogOutKeepFiles?.call(),
           _Action.remove => onRemove(),
         },
         itemBuilder: (_) => [
-          if (status.loggedIn)
+          if (status.loggedIn) ...[
             PopupMenuItem(
               value: _Action.logOut,
               child: ListTile(
@@ -201,6 +213,16 @@ class _AccountTile extends StatelessWidget {
                 subtitle: Text(l10n.logOutHint),
               ),
             ),
+            if (onLogOutKeepFiles != null)
+              PopupMenuItem(
+                value: _Action.logOutKeepFiles,
+                child: ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(l10n.logOutKeepFiles),
+                  subtitle: Text(l10n.logOutKeepFilesHint),
+                ),
+              ),
+          ],
           PopupMenuItem(
             value: _Action.remove,
             child: ListTile(

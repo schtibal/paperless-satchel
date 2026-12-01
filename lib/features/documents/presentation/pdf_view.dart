@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +19,8 @@ typedef PdfProblemBuilder = Widget Function(
 
 typedef PdfViewBuilder = Widget Function({
   Key? key,
-  required File file,
+  required String name,
+  required Uint8List bytes,
   required int initialPage,
   required PdfPageListener onPage,
   required PdfProblemBuilder problem,
@@ -31,18 +32,22 @@ final pdfViewProvider = Provider<PdfViewBuilder>((ref) => PdfView.new);
 /// The pages of a PDF, or what [problem] gives when it cannot be shown.
 ///
 /// The only widget that uses the PDF package, so that it can be replaced. It
-/// gets a file, and neither an address nor a font manager, with which it would
+/// gets the content, and neither an address nor a font manager, with which it would
 /// make requests of its own.
 class PdfView extends StatefulWidget {
   const PdfView({
-    required this.file,
+    required this.name,
+    required this.bytes,
     required this.initialPage,
     required this.onPage,
     required this.problem,
     super.key,
   });
 
-  final File file;
+  /// Another one for each PDF.
+  final String name;
+
+  final Uint8List bytes;
   final int initialPage;
   final PdfPageListener onPage;
   final PdfProblemBuilder problem;
@@ -62,8 +67,9 @@ class _PdfViewState extends State<PdfView> {
 
   @override
   Widget build(BuildContext context) {
-    return PdfViewer.file(
-      widget.file.path,
+    return PdfViewer.data(
+      widget.bytes,
+      sourceName: widget.name,
       controller: _controller,
       initialPageNumber: widget.initialPage,
       params: PdfViewerParams(

@@ -33,7 +33,8 @@ class FakeAccounts extends AccountsNotifier {
   Future<void> select(String id) => _call('select $id');
 
   @override
-  Future<void> logOut(String id) => _call('logOut $id');
+  Future<void> logOut(String id, {bool keepFiles = false}) =>
+      _call(keepFiles ? 'logOut $id, keep files' : 'logOut $id');
 
   @override
   Future<void> remove(String id) => _call('remove $id');

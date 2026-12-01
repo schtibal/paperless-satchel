@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,20 +22,18 @@ final thumbnailsRepositoryProvider =
 
 /// The thumbnail of a document, as soon as there is one. Its download is
 /// cancelled when nobody looks any more.
-final thumbnailProvider = StreamProvider.autoDispose.family<File, ThumbnailKey>(
-  (ref, key) {
-    final cancel = Completer<void>();
-    ref.onDispose(cancel.complete);
-    final repository = ref.watch(
-      thumbnailsRepositoryProvider(key.accountId).future,
-    );
-    return Stream.fromFuture(repository).asyncExpand(
-      (repository) => repository.thumbnail(
-        key.documentId,
-        modified: key.modified,
-        cancel: cancel.future,
-      ),
-    );
-  },
-  retry: noRetry,
-);
+final thumbnailProvider = StreamProvider.autoDispose
+    .family<Uint8List, ThumbnailKey>((ref, key) {
+      final cancel = Completer<void>();
+      ref.onDispose(cancel.complete);
+      final repository = ref.watch(
+        thumbnailsRepositoryProvider(key.accountId).future,
+      );
+      return Stream.fromFuture(repository).asyncExpand(
+        (repository) => repository.thumbnail(
+          key.documentId,
+          modified: key.modified,
+          cancel: cancel.future,
+        ),
+      );
+    }, retry: noRetry);

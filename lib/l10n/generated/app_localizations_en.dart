@@ -66,6 +66,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Deletes cached files. Settings stay on this device.';
 
   @override
+  String get logOutKeepFiles => 'Log out and keep files';
+
+  @override
+  String get logOutKeepFilesHint =>
+      'Cached files stay encrypted on this device. Asks you to unlock now, and when you log in again.';
+
+  @override
   String get removeAccount => 'Remove account';
 
   @override

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/lock/app_privacy.dart';
+import 'package:paperless_satchel/core/lock/auth_prompts.dart';
 import 'package:paperless_satchel/core/lock/device_auth.dart';
 import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/lock/lock_period.dart';
@@ -244,6 +245,16 @@ void main() {
     test('is not covered while the lock is off', () async {
       await lock().hide();
       lock().cover();
+      expect(state().covered, isFalse);
+    });
+
+    test('a prompt for a key that hides the app does not lock it', () async {
+      await turnOn(LockPeriod.onActivate);
+      await container.read(authPromptsProvider).show(() async {
+        await lock().hide();
+        lock().show();
+      });
+      expect(state().locked, isFalse);
       expect(state().covered, isFalse);
     });
 

@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,7 @@ import 'package:paperless_satchel/core/storage/file_cache.dart';
 import 'package:paperless_satchel/core/storage/secret_store.dart';
 
 import '../../support/fake_app_directories.dart';
+import '../../support/fake_protected_key_store.dart';
 import '../../support/fake_secret_store.dart';
 
 const _kind = CachedKind.thumbnail;
@@ -22,15 +25,20 @@ final _modified = DateTime.utc(2026, 11, 30);
 /// The cached files of accounts.
 void main() {
   late FakeSecretStore secrets;
+  late FakeProtectedKeyStore protected;
   late AppDirectories directories;
   late AccountStore store;
 
-  Future<AccountStore> open() =>
-      AccountStore.open(secrets: secrets, directories: directories);
+  Future<AccountStore> open() => AccountStore.open(
+    secrets: secrets,
+    protectedKeys: protected,
+    directories: directories,
+  );
 
   setUp(() async {
     directories = fakeAppDirectories();
     secrets = FakeSecretStore();
+    protected = FakeProtectedKeyStore();
     store = await open();
     addTearDown(() => store.close());
   });
@@ -46,9 +54,17 @@ void main() {
     token: 'token',
   );
 
-  Future<File> save(Account account, [int id = 7]) async =>
-      (await store.cache(account.id))
-          .save(_kind, id, modified: _modified, bytes: [1]);
+  /// The file on the disk.
+  Future<File> save(Account account, [int id = 7]) async {
+    final cache = await store.cache(account.id);
+    final file = await cache.save(
+      _kind,
+      id,
+      modified: _modified,
+      bytes: Uint8List.fromList([1]),
+    );
+    return File(p.join(directories.cache.path, account.id, file.name));
+  }
 
   Future<CachedFile?> find(Account account, [int id = 7]) async =>
       (await store.cache(account.id)).find(_kind, id);
@@ -107,6 +123,129 @@ void main() {
     await expectLater(store.cache('x'), throwsArgumentError);
   });
 
+  group('the key', () {
+    String? keyOf(Account account) => secrets.values['files.${account.id}'];
+
+    test('is made with the cache, and stays', () async {
+      final account = await add();
+      expect(keyOf(account), isNull);
+      await store.cache(account.id);
+      final key = keyOf(account);
+      expect(key, matches(RegExp(r'^[0-9a-f]{64}$')));
+      expect(key, isNot(secrets.values['key.${account.id}']));
+      await restart();
+      await store.cache(account.id);
+      expect(keyOf(account), key);
+    });
+
+    test('is another one for each account', () async {
+      final a = await add('a');
+      final b = await add('b');
+      await store.cache(a.id);
+      await store.cache(b.id);
+      expect(keyOf(a), isNot(keyOf(b)));
+    });
+
+    test('is deleted by logging out, and the next is another', () async {
+      final account = await add();
+      await save(account);
+      final key = keyOf(account);
+      await store.logOut(account.id);
+      expect(keyOf(account), isNull);
+      await add();
+      await save(account);
+      expect(keyOf(account), isNot(key));
+    });
+
+    test('is deleted by removing the account', () async {
+      final account = await add();
+      await save(account);
+      await store.remove(account.id);
+      expect(secrets.values.keys, ['key.app']);
+    });
+
+    test('is deleted when its account is not there', () async {
+      secrets.values['files.unknown'] = 'a' * 64;
+      await add();
+      await restart();
+      expect(secrets.values, isNot(contains('files.unknown')));
+    });
+
+    test('is in no file', () async {
+      final account = await add();
+      await save(account);
+      await store.close();
+      for (final folder in [directories.cache, directories.databases]) {
+        for (final file in folder.listSync(recursive: true).whereType<File>()) {
+          final content = latin1.decode(file.readAsBytesSync());
+          expect(content, isNot(contains(keyOf(account))));
+        }
+      }
+    });
+
+    test('when lost, the files are deleted, and there is a new one', () async {
+      final account = await add();
+      await save(account);
+      secrets.values.remove('files.${account.id}');
+      await restart();
+      expect(cached(), isEmpty);
+      expect(await find(account), isNull);
+      await save(account);
+      expect(await find(account), isNotNull);
+    });
+
+    test('when it cannot be read, nothing is deleted', () async {
+      final account = await add();
+      await save(account);
+      await restart();
+      secrets.failWhen = (operation) => operation.startsWith('read files.');
+      await expectLater(
+        store.cache(account.id),
+        throwsA(isA<SecretStoreException>()),
+      );
+      secrets.failWhen = null;
+      expect(await find(account), isNotNull);
+    });
+
+    test('when it cannot be kept, there is no cache', () async {
+      final account = await add();
+      secrets.failWhen = (operation) => operation.startsWith('write files.');
+      await expectLater(
+        store.cache(account.id),
+        throwsA(isA<SecretStoreException>()),
+      );
+      expect(cached(), isEmpty);
+    });
+  });
+
+  group('readable files of an earlier version', () {
+    test('are deleted at the first start, of all accounts', () async {
+      for (final username in ['a', 'b']) {
+        final account = await add(username);
+        (await save(account)).writeAsStringSync('readable');
+        secrets.values.remove('files.${account.id}');
+      }
+      await restart();
+      expect(cached(), isEmpty);
+    });
+
+    test('that cannot be deleted are not used', () async {
+      final account = await add();
+      final file = await save(account)
+        ..writeAsStringSync('readable');
+      secrets.values.remove('files.${account.id}');
+      final lock = await _Lock.on(file.parent, name: p.basename(file.path));
+      addTearDown(lock.release);
+      await restart();
+      expect(file.existsSync(), isTrue);
+      expect(await find(account), isNull);
+      await lock.release();
+      await restart();
+      await store.cache(account.id);
+      expect(file.existsSync(), isFalse);
+    });
+  });
+
   group('logging out', () {
     test('deletes files and entries of this account only', () async {
       final a = await add('a');
@@ -139,7 +278,7 @@ void main() {
       final cache = await store.cache(account.id);
       await store.logOut(account.id);
       await expectLater(
-        cache.save(_kind, 7, modified: _modified, bytes: [1]),
+        cache.save(_kind, 7, modified: _modified, bytes: Uint8List(1)),
         throwsA(isA<CacheClosedException>()),
       );
       expect(cached(), isEmpty);
@@ -260,10 +399,10 @@ void main() {
 class _Lock {
   _Lock._(this._file, this._folder);
 
-  static Future<_Lock> on(Directory folder) async {
+  static Future<_Lock> on(Directory folder, {String name = 'open'}) async {
     folder.createSync(recursive: true);
-    final file = await File(p.join(folder.path, 'open'))
-        .open(mode: FileMode.write);
+    final file = await File(p.join(folder.path, name))
+        .open(mode: FileMode.append);
     if (!Platform.isWindows) {
       Process.runSync('chmod', ['500', folder.path]);
     }

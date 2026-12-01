@@ -38,7 +38,7 @@ class _DocumentViewerState extends ConsumerState<DocumentViewer> {
   late int _page = widget.initialPage;
 
   /// The page that is shown, how many there are, and of which file.
-  ({int page, int count, String path})? _shown;
+  ({int page, int count, String name})? _shown;
 
   DocumentKey get _key => (
     accountId: widget.accountId,
@@ -91,7 +91,7 @@ class _DocumentViewerState extends ConsumerState<DocumentViewer> {
   }
 
   Widget _pages(AppLocalizations l10n, DocumentReady state) {
-    final path = state.file.path;
+    final name = state.name;
     final shown = _shown;
 
     return Stack(
@@ -99,12 +99,13 @@ class _DocumentViewerState extends ConsumerState<DocumentViewer> {
       children: [
         ref.watch(pdfViewProvider)(
           // Another file starts anew, on the same page.
-          key: ValueKey(path),
-          file: state.file,
+          key: ValueKey(name),
+          name: name,
+          bytes: state.bytes,
           initialPage: _page,
           onPage: (page, count) {
             if (!mounted) return;
-            setState(() => _shown = (page: page, count: count, path: path));
+            setState(() => _shown = (page: page, count: count, name: name));
             _page = page;
             widget.onPage(page);
           },
@@ -118,7 +119,7 @@ class _DocumentViewerState extends ConsumerState<DocumentViewer> {
             ),
           },
         ),
-        if (shown != null && shown.path == path)
+        if (shown != null && shown.name == name)
           Align(
             alignment: Alignment.bottomCenter,
             child: _PageNumber(page: shown.page, count: shown.count),

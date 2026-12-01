@@ -3,6 +3,7 @@
 Issue: [#46](https://github.com/schtibal/paperless-satchel/issues/46).
 Plan: [thumbnails](../plans/2026-12-01-thumbnails.md).
 Findings: [thumbnails](../findings/2026-12-01-thumbnails.md).
+Changed by [encrypted cached files](2026-12-01-encrypted-files.md): files are encrypted, and can be kept at logout.
 
 ## Why
 

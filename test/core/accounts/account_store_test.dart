@@ -11,21 +11,27 @@ import 'package:paperless_satchel/core/storage/database_errors.dart';
 import 'package:paperless_satchel/core/storage/secret_store.dart';
 
 import '../../support/fake_app_directories.dart';
+import '../../support/fake_protected_key_store.dart';
 import '../../support/fake_secret_store.dart';
 
 final _server = Uri.parse('https://docs.example.com');
 
 void main() {
   late FakeSecretStore secrets;
+  late FakeProtectedKeyStore protected;
   late AppDirectories directories;
   late AccountStore store;
 
-  Future<AccountStore> open() =>
-      AccountStore.open(secrets: secrets, directories: directories);
+  Future<AccountStore> open() => AccountStore.open(
+    secrets: secrets,
+    protectedKeys: protected,
+    directories: directories,
+  );
 
   setUp(() async {
     directories = fakeAppDirectories();
     secrets = FakeSecretStore();
+    protected = FakeProtectedKeyStore();
     store = await open();
     addTearDown(() => store.close());
   });

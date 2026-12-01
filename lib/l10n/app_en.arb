@@ -74,6 +74,14 @@
   "@logOutHint": {
     "description": "Says what logging out does. Shown below \"Log out\"."
   },
+  "logOutKeepFiles": "Log out and keep files",
+  "@logOutKeepFiles": {
+    "description": "Logs out of an account, and keeps the files that are cached on the device."
+  },
+  "logOutKeepFilesHint": "Cached files stay encrypted on this device. Asks you to unlock now, and when you log in again.",
+  "@logOutKeepFilesHint": {
+    "description": "Says what logging out and keeping files does. Shown below \"Log out and keep files\"."
+  },
   "removeAccount": "Remove account",
   "@removeAccount": {
     "description": "Removes an account from the app."

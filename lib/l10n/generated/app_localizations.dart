@@ -196,6 +196,18 @@ abstract class AppLocalizations {
   /// **'Deletes cached files. Settings stay on this device.'**
   String get logOutHint;
 
+  /// Logs out of an account, and keeps the files that are cached on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out and keep files'**
+  String get logOutKeepFiles;
+
+  /// Says what logging out and keeping files does. Shown below "Log out and keep files".
+  ///
+  /// In en, this message translates to:
+  /// **'Cached files stay encrypted on this device. Asks you to unlock now, and when you log in again.'**
+  String get logOutKeepFilesHint;
+
   /// Removes an account from the app.
   ///
   /// In en, this message translates to:
