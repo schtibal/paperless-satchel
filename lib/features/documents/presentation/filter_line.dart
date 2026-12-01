@@ -22,36 +22,43 @@ class FilterLine extends ConsumerWidget {
       if (query.text case final text?) l10n.filteredByText(text),
     ];
 
-    return Material(
-      color: colors.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
-        child: Row(
-          children: [
-            Icon(Icons.filter_alt_outlined, color: colors.onSecondaryContainer),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final text in texts)
-                    Text(
-                      text,
-                      style: TextStyle(color: colors.onSecondaryContainer),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Material(
+        color: colors.secondaryContainer,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+          child: Row(
+            children: [
+              Icon(
+                Icons.filter_alt_outlined,
+                color: colors.onSecondaryContainer,
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.close),
-              color: colors.onSecondaryContainer,
-              tooltip: l10n.removeFilter,
-              onPressed: onRemove,
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final text in texts)
+                      Text(
+                        text,
+                        style: TextStyle(color: colors.onSecondaryContainer),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close),
+                color: colors.onSecondaryContainer,
+                tooltip: l10n.removeFilter,
+                onPressed: onRemove,
+              ),
+            ],
+          ),
         ),
       ),
     );

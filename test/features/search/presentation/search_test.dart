@@ -477,6 +477,18 @@ void main() {
     expect(find.text(_l10n.filteredByUnknownCorrespondent), findsOneWidget);
   });
 
+  testWidgets('the filter is read out as a line, and not as the page', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, phone);
+    home.router.go('/accounts/a/matching?tag=5');
+    await tester.pumpAndSettle();
+    final node = tester.getSemantics(find.text(_l10n.filteredByTag('Tax')));
+    expect(node.rect.height, lessThan(100));
+    semantics.dispose();
+  });
+
   testWidgets('a filter that is none leads to all documents', (tester) async {
     await pump(tester, phone);
     home.router.go('/accounts/a/matching?tag=x');
