@@ -25,6 +25,8 @@ class DocumentsRepository {
       // Otherwise the list has the text of every document.
       query: {
         'fields': DocumentSummaryDto.fields.join(','),
+        // That of the server, which has no fixed order for those of one day.
+        'ordering': '-created,-id',
         if (correspondentId != null) 'correspondent__id': '$correspondentId',
       },
       cancel: cancel,

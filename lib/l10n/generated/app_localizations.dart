@@ -448,6 +448,12 @@ abstract class AppLocalizations {
   /// **'The documents could not be loaded.'**
   String get documentsErrorOther;
 
+  /// Shown after the documents that have been loaded, above a button to try again.
+  ///
+  /// In en, this message translates to:
+  /// **'More documents could not be loaded.'**
+  String get moreDocumentsError;
+
   /// Button that lets the user choose how documents are shown.
   ///
   /// In en, this message translates to:

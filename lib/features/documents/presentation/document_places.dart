@@ -52,12 +52,17 @@ class RowPlaces extends DocumentPlaces {
   double heightOf(int index) => heights[index];
 
   @override
-  int indexAt(double offset) {
+  int indexAt(double offset) => _first((end) => end > offset + _tolerance);
+
+  /// The first that ends at [offset] or after it.
+  int rowAt(double offset) => _first((end) => end >= offset);
+
+  int _first(bool Function(double end) test) {
     var low = 0;
     var high = count - 1;
     while (low < high) {
       final middle = (low + high) ~/ 2;
-      if (_ends[middle] > offset + _tolerance) {
+      if (test(_ends[middle])) {
         high = middle;
       } else {
         low = middle + 1;

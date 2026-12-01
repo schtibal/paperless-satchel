@@ -218,6 +218,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentsErrorOther => 'The documents could not be loaded.';
 
   @override
+  String get moreDocumentsError => 'More documents could not be loaded.';
+
+  @override
   String documentsViewButton(String view) {
     return 'View: $view';
   }

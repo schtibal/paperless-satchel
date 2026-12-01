@@ -13,12 +13,18 @@ import 'package:paperless_satchel/core/network/http_client.dart';
 import 'package:paperless_satchel/core/network/server_api.dart';
 import 'package:paperless_satchel/features/documents/data/documents_repository.dart';
 import 'package:paperless_satchel/features/documents/data/names_repository.dart';
+import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 
 import '../tools/src/paperless_api.dart';
 import '../tools/src/paperless_server.dart';
 import '../tools/src/seed_data.dart';
 import '../tools/src/synthetic_pdf.dart';
 import 'support/server.dart';
+
+int _newestFirst(DocumentSummary a, DocumentSummary b) {
+  final order = b.created.compareTo(a.created);
+  return order == 0 ? b.id.compareTo(a.id) : order;
+}
 
 void main() {
   final httpClient = createHttpClient();
@@ -90,6 +96,62 @@ void main() {
       }
       expect(titles, hasLength(readerDocumentCount));
       expect(titles, contains('領収書 2026年3月'));
+    });
+
+    test('are there once, and the newest first', () async {
+      final documents = <DocumentSummary>[];
+      for (var number = 1; number <= 3; number++) {
+        documents.addAll((await repository.page(number, pageSize: 5)).items);
+      }
+      final ids = {for (final document in documents) document.id};
+      expect(ids, hasLength(readerDocumentCount));
+      expect(documents, [...documents]..sort(_newestFirst));
+    });
+
+    test('of one day have a fixed order, also between pages', () async {
+      final made = <int>{};
+      addTearDown(() async {
+        for (final id in made) {
+          await adminApi.delete('documents/$id/');
+        }
+      });
+      for (var number = 1; number <= 4; number++) {
+        made.add(
+          await adminApi.upload(
+            'one-day-$number.pdf',
+            buildPdf(
+              title: 'One day $number',
+              pages: [
+                ['Uploaded by a contract test.', '$number'],
+              ],
+            ),
+            fields: {
+              'title': ['One day $number'],
+              'created': ['2027-01-01'],
+            },
+          ),
+        );
+      }
+      final documents = DocumentsRepository(clientWith(adminApi.token));
+      for (final size in [1, 2, 3, 100]) {
+        final found = <int>[];
+        for (var number = 1; found.length < made.length; number++) {
+          final page = await documents.page(number, pageSize: size);
+          found.addAll([
+            for (final document in page.items)
+              if (document.created == DateTime(2027)) document.id,
+          ]);
+          if (!page.hasNext) break;
+        }
+        expect(found, made.toList().reversed, reason: 'pages of $size');
+      }
+    });
+
+    test('have no page after the last', () async {
+      await expectLater(
+        repository.page(4, pageSize: 5),
+        throwsA(isA<NotFoundException>()),
+      );
     });
 
     test('have their details', () async {

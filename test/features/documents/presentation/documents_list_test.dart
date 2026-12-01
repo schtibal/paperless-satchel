@@ -34,8 +34,8 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     List<DocumentSummary>? documents,
-    FutureOr<Map<int, String>> Function()? correspondents,
-    FutureOr<Map<int, DocumentTag>> Function()? tags,
+    FutureOr<Map<int, String?>> Function()? correspondents,
+    FutureOr<Map<int, DocumentTag?>> Function()? tags,
     TextDirection textDirection = TextDirection.ltr,
     Size size = phone,
   }) {
@@ -50,9 +50,9 @@ void main() {
         viewsOverride(FakeViews.both(DocumentsView.list)),
         documentsOverride(() => documents ?? [bill, other()]),
         correspondentNamesOverride(correspondents),
-        documentTagsProvider.overrideWith(
-          (ref, id) async => (tags ?? () => fakeTags)(),
-        ),
+        documentTagsProvider.overrideWith((ref, id) async* {
+          yield await (tags ?? () => fakeTags)();
+        }),
       ],
     );
   }
@@ -140,14 +140,14 @@ void main() {
   });
 
   testWidgets('tags that fail do not hide the correspondent', (tester) async {
-    await pump(tester, tags: () => throw Exception('private'));
+    await pump(tester, tags: () => {5: null, 6: null});
     expect(find.text('Electricity bill'), findsOneWidget);
     expect(find.text('Northwind Energy'), findsOneWidget);
     expect(find.byType(TagLine), findsNothing);
   });
 
   testWidgets('correspondents that fail do not hide the tags', (tester) async {
-    await pump(tester, correspondents: () => throw Exception('private'));
+    await pump(tester, correspondents: () => {3: null});
     expect(find.text('Electricity bill'), findsOneWidget);
     expect(find.text('Northwind Energy'), findsNothing);
     expect(find.text('Tax'), findsOneWidget);
@@ -161,6 +161,8 @@ void main() {
       documents: [
         other(correspondent: 44, tags: [55]),
       ],
+      correspondents: () => {44: null},
+      tags: () => {55: null},
     );
     expect(height(tester, 'Other'), none);
     expect(find.textContaining('44'), findsNothing);

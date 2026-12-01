@@ -11,7 +11,7 @@ import 'package:paperless_satchel/features/documents/data/document_files_reposit
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_file_provider.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
-import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/features/documents/presentation/pdf_view.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
@@ -248,7 +248,7 @@ void main() {
     tester.pdf.onPage(2, 3);
     await tester.pump();
     ProviderScope.containerOf(tester.element(find.byType(DocumentPage)))
-        .invalidate(documentsProvider(const DocumentsQuery('a')));
+        .invalidate(documentsNotifierProvider(const DocumentsQuery('a')));
     await tester.pumpAndSettle();
     expect(hour, 10);
     expect(tester.pdf.initialPage, 2);

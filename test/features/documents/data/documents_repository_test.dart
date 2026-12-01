@@ -48,6 +48,8 @@ void main() {
     expect(url.path, '/api/documents/');
     expect(url.queryParameters['page'], '2');
     expect(url.queryParameters['page_size'], '25');
+    // Documents of one day have no fixed order without the ID.
+    expect(url.queryParameters['ordering'], '-created,-id');
     expect(url.queryParameters['fields']!.split(','), {
       'id',
       'title',

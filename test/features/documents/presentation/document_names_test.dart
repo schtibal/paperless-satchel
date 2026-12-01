@@ -9,8 +9,8 @@ void main() {
   const tax = DocumentTag(id: 5, name: 'Tax');
   const bank = DocumentTag(id: 6, name: 'bank');
   const names = DocumentNames(
-    correspondents: {3: 'Northwind'},
-    tags: {5: tax, 6: bank},
+    correspondents: {3: 'Northwind', 4: null},
+    tags: {5: tax, 6: bank, 7: null},
   );
   const loading = DocumentNames();
   final none = fakeDocuments.last;
@@ -25,6 +25,13 @@ void main() {
   test('are empty while they are on the way', () {
     expect(loading.correspondentOf(document), '');
     expect(loading.tagsOf(document), isEmpty);
+  });
+
+  test('can be on the way for some documents only', () {
+    final other = none.copyWith(correspondentId: 8, tagIds: [8, 5]);
+    expect(names.correspondentOf(other), '');
+    expect(names.tagsOf(other), [tax]);
+    expect(names.tagsOf(other.copyWith(tagIds: [8, 7])), isEmpty);
   });
 
   test('are missing when the user may not see them', () {

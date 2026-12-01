@@ -7,40 +7,98 @@ import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/documents/data/names_repository.dart';
+import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/domain/document_tag.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
-import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 
-/// The correspondents of the documents that a query asks for, by ID. Those on the
-/// device first, if all are there.
+/// The correspondents of the documents that a query asks for, by ID. One that is
+/// on the way is not there. Null for one that the user may not see, or that could
+/// not be loaded. Those on the device come first, if all of a page are there.
 final correspondentNamesProvider = StreamProvider.autoDispose
-    .family<Map<int, String>, DocumentsQuery>((ref, query) {
-      final cancel = Completer<void>();
-      ref.onDispose(cancel.complete);
+    .family<Map<int, String?>, DocumentsQuery>((ref, query) {
       final client = ref.watch(apiClientProvider(query.accountId).future);
       final database = _database(ref, query.accountId);
-      final page = ref.watch(documentsProvider(query).future);
-      return Stream.fromFuture(page).asyncExpand((page) async* {
-        final ids = {
-          for (final document in page.items) ?document.correspondentId,
-        };
-        yield* NamesRepository(
-          await client,
-          database: await database,
-        ).savedThenNew(ids, cancel: cancel.future);
-      });
+      return _names(
+        ref,
+        query,
+        idsOf: (document) => [?document.correspondentId],
+        fetch: (ids, cancel) async* {
+          yield* NamesRepository(
+            await client,
+            database: await database,
+          ).savedThenNew(ids, cancel: cancel);
+        },
+      );
     }, retry: noRetry);
 
-/// The tags of the documents that a query asks for, by ID.
-final documentTagsProvider = FutureProvider.autoDispose
-    .family<Map<int, DocumentTag>, DocumentsQuery>((ref, query) async {
-      final cancel = Completer<void>();
-      ref.onDispose(cancel.complete);
+/// The tags of the documents that a query asks for, as the correspondents.
+final documentTagsProvider = StreamProvider.autoDispose
+    .family<Map<int, DocumentTag?>, DocumentsQuery>((ref, query) {
       final client = ref.watch(apiClientProvider(query.accountId).future);
-      final page = await ref.watch(documentsProvider(query).future);
-      final ids = {for (final document in page.items) ...document.tagIds};
-      return NamesRepository(await client).tags(ids, cancel: cancel.future);
+      return _names(
+        ref,
+        query,
+        idsOf: (document) => document.tagIds,
+        fetch: (ids, cancel) async* {
+          yield await NamesRepository(await client).tags(ids, cancel: cancel);
+        },
+      );
     }, retry: noRetry);
+
+/// Fetches what the documents of [query] have, as they arrive. Asks for nothing
+/// twice, and for one page after another.
+Stream<Map<int, T?>> _names<T extends Object>(
+  Ref ref,
+  DocumentsQuery query, {
+  required Iterable<int> Function(DocumentSummary document) idsOf,
+  required Stream<Map<int, T>> Function(Set<int> ids, Future<void> cancel)
+  fetch,
+}) {
+  final cancel = Completer<void>();
+  final asked = <int>{};
+  final arrived = StreamController<Set<int>>();
+  List<DocumentSummary>? last;
+  ref
+    ..onDispose(cancel.complete)
+    ..onDispose(arrived.close)
+    ..listen(documentsNotifierProvider(query), fireImmediately: true, (
+      _,
+      state,
+    ) {
+      if (state.isLoading || state.hasError) return;
+      final documents = state.requireValue.documents;
+      if (identical(documents, last)) return;
+      last = documents;
+      arrived.add({
+        for (final document in documents)
+          for (final id in idsOf(document))
+            if (asked.add(id)) id,
+      });
+    });
+  return _arriving(arrived.stream, (ids) => fetch(ids, cancel.future));
+}
+
+Stream<Map<int, T?>> _arriving<T extends Object>(
+  Stream<Set<int>> arrived,
+  Stream<Map<int, T>> Function(Set<int> ids) fetch,
+) async* {
+  var known = <int, T?>{};
+  await for (final ids in arrived) {
+    if (ids.isEmpty) {
+      yield known;
+      continue;
+    }
+    try {
+      await for (final names in fetch(ids)) {
+        yield known = {...known, for (final id in ids) id: names[id]};
+      }
+    } on Object {
+      // Documents are shown without.
+      yield known = {for (final id in ids) id: null, ...known};
+    }
+  }
+}
 
 /// Which correspondent of which account.
 typedef CorrespondentKey = ({String accountId, int correspondentId});

@@ -8,6 +8,7 @@ import 'package:paperless_satchel/features/documents/domain/documents_query.dart
 import 'package:paperless_satchel/features/documents/domain/documents_view.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_names.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_browser.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_paths.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_view_button.dart';
@@ -54,8 +55,9 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     final menuHidden = isMenuPanelHidden(context, ref);
     // In every view, so that changing it fetches nothing.
     final names = DocumentNames(
-      correspondents: _known(ref.watch(correspondentNamesProvider(_query))),
-      tags: _known(ref.watch(documentTagsProvider(_query))),
+      correspondents:
+          ref.watch(correspondentNamesProvider(_query)).value ?? const {},
+      tags: ref.watch(documentTagsProvider(_query)).value ?? const {},
     );
 
     // Around the scaffold, which scrolls it when the status bar of iOS is tapped.
@@ -98,16 +100,22 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
               )
             : DocumentsState(
                 query: _query,
-                builder: (context, documents) => documents.isEmpty
+                builder: (context, list) => list.documents.isEmpty
                     ? PageMessage(text: l10n.noDocuments)
                     : DocumentsBrowser(
                         accountId: widget.accountId,
-                        documents: documents,
+                        list: list,
                         names: names,
                         view: view,
                         controller: _scrolling,
                         onOpen: (document) =>
                             context.go(_query.document(document.id)),
+                        onMore: () => ref
+                            .read(documentsNotifierProvider(_query).notifier)
+                            .fetchMore(),
+                        onRetry: () => ref
+                            .read(documentsNotifierProvider(_query).notifier)
+                            .retryMore(),
                       ),
               ),
       ),
@@ -127,10 +135,6 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     return chosen.value?.of(landscape: _isLandscape) ??
         DocumentsView.standard(wide: isWide(context));
   }
-
-  /// Null while [names] are on the way. Nothing is known after a failure.
-  static Map<int, T>? _known<T>(AsyncValue<Map<int, T>> names) =>
-      names.value ?? (names.isLoading ? null : const {});
 
   Future<void> _choose(DocumentsView view) async {
     final messenger = ScaffoldMessenger.of(context);

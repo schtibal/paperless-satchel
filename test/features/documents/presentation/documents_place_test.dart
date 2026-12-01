@@ -38,7 +38,7 @@ void main() {
     WidgetTester tester,
     DocumentsView view, {
     Size size = phone,
-    FutureOr<Map<int, String>> Function()? correspondents,
+    FutureOr<Map<int, String?>> Function()? correspondents,
   }) {
     views = FakeViews.both(view);
     tester.setWindow(size);
@@ -51,7 +51,7 @@ void main() {
         viewsOverride(views),
         documentsOverride(() => documents),
         correspondentNamesOverride(correspondents),
-        documentTagsProvider.overrideWith((ref, id) async => fakeTags),
+        documentTagsProvider.overrideWith((ref, id) => Stream.value(fakeTags)),
       ],
     );
   }
@@ -65,10 +65,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder scrollable(WidgetTester tester) =>
-      find.byType(GridView).evaluate().isEmpty
-      ? find.byType(ListView)
-      : find.byType(GridView);
+  Finder scrollable(WidgetTester tester) => find.byType(CustomScrollView);
 
   /// The documents that can be seen, at least in part.
   List<int> visible(WidgetTester tester) {
@@ -172,19 +169,19 @@ void main() {
     final top = visible(tester).first;
     tester.setWindow(tablet);
     await tester.pumpAndSettle();
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(SliverGrid), findsOneWidget);
     expect(visible(tester).take(8), contains(top));
   });
 
   testWidgets('names that turn out to be hidden do not move the list', (
     tester,
   ) async {
-    final names = Completer<Map<int, String>>();
+    final names = Completer<Map<int, String?>>();
     await pump(tester, DocumentsView.list, correspondents: () => names.future);
     await scroll(tester, 1000);
     final top = visible(tester).first;
     final before = tester.getTopLeft(find.text('Document $top')).dy;
-    names.complete(const {});
+    names.complete({3: null});
     await tester.pumpAndSettle();
     // Its own row can become lower by a line.
     expect(

@@ -15,7 +15,7 @@ import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/domain/document_tag.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
-import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/features/documents/presentation/names_provider.dart';
 
 import '../../../support/fake_documents.dart';
@@ -48,7 +48,7 @@ void main() {
           '{"count":1,"next":null,"results":[{"id":3,"name":"Northwind"}]}',
         );
 
-  Future<Map<int, String>> correspondents() {
+  Future<Map<int, String?>> correspondents() {
     container.listen(
       correspondentNamesProvider(const DocumentsQuery('a')),
       (_, _) {},
@@ -58,7 +58,7 @@ void main() {
     );
   }
 
-  Future<Map<int, DocumentTag>> tags() {
+  Future<Map<int, DocumentTag?>> tags() {
     container.listen(
       documentTagsProvider(const DocumentsQuery('a')),
       (_, _) {},
@@ -108,9 +108,10 @@ void main() {
   });
 
   test('are those of the documents, each asked for once', () async {
-    expect(await correspondents(), {3: 'Northwind'});
+    expect(await correspondents(), {3: 'Northwind', 4: null});
     expect(await tags(), {
       5: const DocumentTag(id: 5, name: 'Tax', color: 0xFFE31A1C),
+      6: null,
     });
     expect(ids('correspondents'), {'3', '4'});
     expect(ids('tags'), {'5', '6'});
@@ -126,33 +127,136 @@ void main() {
     expect(fake.requests, isEmpty);
   });
 
-  test('are asked for again with the documents', () async {
-    await (correspondents(), tags()).wait;
-    documents = [
-      document(1, correspondent: 7, tags: [8]),
-    ];
-    fake.requests.clear();
-    container.invalidate(documentsProvider(const DocumentsQuery('a')));
-    await (correspondents(), tags()).wait;
-    expect(ids('correspondents'), {'7'});
-    expect(ids('tags'), {'8'});
-  });
+  group('with more documents,', () {
+    void show(List<DocumentSummary> more) {
+      final notifier = container.read(
+        documentsNotifierProvider(const DocumentsQuery('a')).notifier,
+      ) as FakeDocuments;
+      notifier.show(documents = [...documents, ...more]);
+    }
 
+    Map<int, String?> correspondentsNow() => container
+        .read(correspondentNamesProvider(const DocumentsQuery('a')))
+        .requireValue;
+
+    Map<int, DocumentTag?> tagsNow() => container
+        .read(documentTagsProvider(const DocumentsQuery('a')))
+        .requireValue;
+
+    /// As the server does: those that are asked for, if it has them.
+    http.StreamedResponse named(http.BaseRequest request) {
+      final ids = request.url.queryParameters['id__in']!.split(',');
+      return answer(
+        200,
+        '{"count":1,"next":null,"results":['
+        '${ids.map((id) => '{"id":$id,"name":"Name $id","color":"#000000"}').join(',')}'
+        ']}',
+      );
+    }
+
+    setUp(() => fake.answer = named);
+
+    test('only those that are new are asked for', () async {
+      await (correspondents(), tags()).wait;
+      fake.requests.clear();
+      show([
+        document(5, correspondent: 4, tags: [5]),
+        document(6, correspondent: 7, tags: [6, 8]),
+      ]);
+      await pumpEventQueue();
+      expect(ids('correspondents'), {'7'});
+      expect(ids('tags'), {'8'});
+      expect(correspondentsNow(), {3: 'Name 3', 4: 'Name 4', 7: 'Name 7'});
+      expect(tagsNow().keys, {5, 6, 8});
+    });
+
+    test('nothing is asked for when none is new', () async {
+      await (correspondents(), tags()).wait;
+      fake.requests.clear();
+      show([
+        document(5, correspondent: 4, tags: [5]),
+      ]);
+      await pumpEventQueue();
+      expect(fake.requests, isEmpty);
+    });
+
+    test('hidden ones are not asked for again', () async {
+      fake.answer = answerNames;
+      await (correspondents(), tags()).wait;
+      fake.requests.clear();
+      show([
+        document(5, correspondent: 4, tags: [6]),
+      ]);
+      await pumpEventQueue();
+      expect(fake.requests, isEmpty);
+    });
+
+    test('those on the way are not asked for again', () async {
+      await correspondents();
+      fake.requests.clear();
+      final answered = Completer<void>();
+      fake.answer = (request) async {
+        await answered.future;
+        return named(request);
+      };
+      show([document(5, correspondent: 7)]);
+      await pumpEventQueue();
+      show([document(6, correspondent: 7), document(7, correspondent: 8)]);
+      await pumpEventQueue();
+      expect(ids('correspondents'), {'7'});
+      expect(correspondentsNow().keys, {3, 4});
+      answered.complete();
+      await pumpEventQueue();
+      expect(fake.requests, hasLength(2));
+      expect(ids('correspondents'), {'7', '8'});
+      expect(correspondentsNow().keys, {3, 4, 7, 8});
+    });
+
+    test('a failure leaves out its own, and is not tried again', () async {
+      await correspondents();
+      fake.answer = (_) => answer(500, '');
+      show([document(5, correspondent: 7)]);
+      await pumpEventQueue();
+      expect(correspondentsNow(), {3: 'Name 3', 4: 'Name 4', 7: null});
+      fake
+        ..answer = named
+        ..requests.clear();
+      show([document(6, correspondent: 8), document(7, correspondent: 7)]);
+      await pumpEventQueue();
+      expect(ids('correspondents'), {'8'});
+      expect(correspondentsNow()[8], 'Name 8');
+    });
+
+    test('those of earlier ones stay when the list is loaded again', () async {
+      await correspondents();
+      fake.requests.clear();
+      error = const NoConnectionException();
+      container.invalidate(
+        documentsNotifierProvider(const DocumentsQuery('a')),
+      );
+      await pumpEventQueue();
+      expect(correspondentsNow().keys, {3, 4});
+      error = null;
+      documents = [
+        document(1, correspondent: 3),
+        document(9, correspondent: 9),
+      ];
+      container.invalidate(
+        documentsNotifierProvider(const DocumentsQuery('a')),
+      );
+      await pumpEventQueue();
+      expect(ids('correspondents'), {'9'});
+      expect(correspondentsNow().keys, {3, 4, 9});
+    });
+  });
   test('one kind can fail alone, and is not tried again', () async {
     fake.answer = (request) => request.url.path.endsWith('/tags/')
         ? answer(403, '{}')
         : answerNames(request);
-    expect(await correspondents(), {3: 'Northwind'});
-    await expectLater(tags(), throwsA(isA<NoPermissionException>()));
+    expect(await correspondents(), {3: 'Northwind', 4: null});
+    expect(await tags(), {5: null, 6: null});
     await Future<void>.delayed(const Duration(milliseconds: 500));
     expect(fake.requests, hasLength(2));
-  });
-
-  test('fail with the documents', () async {
-    await correspondents();
-    error = const NoConnectionException();
-    container.invalidate(documentsProvider(const DocumentsQuery('a')));
-    await expectLater(correspondents(), throwsA(isA<NoConnectionException>()));
   });
 
   test('are cancelled when nobody looks any more', () async {
@@ -184,8 +288,8 @@ void main() {
     }
 
     /// Each that the provider has, in order.
-    List<Map<int, String>> follow() {
-      final values = <Map<int, String>>[];
+    List<Map<int, String?>> follow() {
+      final values = <Map<int, String?>>[];
       container.listen(correspondentNamesProvider(const DocumentsQuery('a')), (
         _,
         state,
@@ -214,7 +318,7 @@ void main() {
       ]);
       answered.complete();
       await settle();
-      expect(values.last, {3: 'Northwind'});
+      expect(values.last, {3: 'Northwind', 4: null});
       expect(ids('correspondents'), {'3', '4'});
     });
 
@@ -223,7 +327,7 @@ void main() {
       final values = follow();
       await settle();
       expect(values, [
-        {3: 'Northwind'},
+        {3: 'Northwind', 4: null},
       ]);
     });
 
@@ -233,7 +337,7 @@ void main() {
       final values = follow();
       await settle();
       expect(values, [
-        {3: 'Old'},
+        {3: 'Old', 4: null},
       ]);
     });
 
@@ -255,7 +359,7 @@ void main() {
 
     test('are not needed', () async {
       await database.close();
-      expect(await correspondents(), {3: 'Northwind'});
+      expect(await correspondents(), {3: 'Northwind', 4: null});
     });
 
     test('have the name of one, without a request', () async {
