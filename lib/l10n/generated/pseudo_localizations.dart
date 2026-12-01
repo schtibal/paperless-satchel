@@ -223,6 +223,40 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
       '[Ţĥé ðöçûméñţš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~]';
 
   @override
+  String documentsViewButton(String view) {
+    return '[Vîéŵ: $view ~~~]';
+  }
+
+  @override
+  String get documentsViewList => '[Lîšţ ~~]';
+
+  @override
+  String get documentsViewCompact => '[Çömþåçţ ~~~]';
+
+  @override
+  String get documentsViewThumbnails => '[Ţĥûmbñåîļš ~~~~]';
+
+  @override
+  String moreTags(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '[+$countString ~]';
+  }
+
+  @override
+  String moreTagsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count möŕé ţåĝš',
+      one: '1 möŕé ţåĝ',
+    );
+    return '[$_temp0 ~~~~~~~~]';
+  }
+
+  @override
   String get documentNotFound => '[Ţĥîš ðöçûméñţ ŵåš ñöţ föûñð. ~~~~~~~~~~~~]';
 
   @override

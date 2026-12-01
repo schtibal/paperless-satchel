@@ -218,6 +218,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentsErrorOther => 'The documents could not be loaded.';
 
   @override
+  String documentsViewButton(String view) {
+    return 'View: $view';
+  }
+
+  @override
+  String get documentsViewList => 'List';
+
+  @override
+  String get documentsViewCompact => 'Compact';
+
+  @override
+  String get documentsViewThumbnails => 'Thumbnails';
+
+  @override
+  String moreTags(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '+$countString';
+  }
+
+  @override
+  String moreTagsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more tags',
+      one: '1 more tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get documentNotFound => 'This document was not found.';
 
   @override

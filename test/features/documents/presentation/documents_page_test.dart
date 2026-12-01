@@ -13,6 +13,7 @@ import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
 import '../../../support/fake_documents.dart';
+import '../../../support/fake_views.dart';
 import '../../../support/layouts.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/window_size.dart';
@@ -34,7 +35,12 @@ void main() {
     tester.setWindow(size);
     return tester.pumpApp(
       page,
-      overrides: [accounts, documentsOverride(documents)],
+      overrides: [
+        accounts,
+        documentsOverride(documents),
+        ...namesOverrides(),
+        viewsOverride(),
+      ],
       settle: settle,
     );
   }
@@ -92,7 +98,12 @@ void main() {
 
   testLayouts(
     () => page,
-    overrides: () => [accounts, documentsOverride()],
+    overrides: () => [
+      accounts,
+      documentsOverride(),
+      ...namesOverrides(),
+      viewsOverride(),
+    ],
     content: fakeDocumentText,
   );
 
@@ -102,6 +113,8 @@ void main() {
       overrides: () => [
         accounts,
         documentsOverride(() => throw const NoConnectionException()),
+        ...namesOverrides(),
+        viewsOverride(),
       ],
     );
   });

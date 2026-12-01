@@ -13,6 +13,7 @@ import 'package:paperless_satchel/features/documents/presentation/thumbnail_prov
 
 import '../../../support/fake_accounts.dart';
 import '../../../support/fake_documents.dart';
+import '../../../support/fake_views.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/window_size.dart';
 
@@ -47,6 +48,8 @@ void main() {
         () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
       ),
       documentsOverride(),
+      ...namesOverrides(),
+      viewsOverride(),
       thumbnailProvider.overrideWith((ref, key) => thumbnails(key)),
     ];
     await tester.pumpApp(
@@ -187,6 +190,8 @@ void main() {
               fakeDocuments.first.copyWith(id: id),
           ],
         ),
+        ...namesOverrides(),
+        viewsOverride(),
         thumbnailProvider.overrideWith((ref, key) {
           asked.add(key.documentId);
           return const Stream.empty();

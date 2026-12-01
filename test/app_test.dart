@@ -19,6 +19,7 @@ import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/app_directories.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_view_button.dart';
 import 'package:paperless_satchel/features/home/presentation/home_page.dart';
 import 'package:paperless_satchel/features/lock/presentation/lock_page.dart';
 import 'package:paperless_satchel/features/login/presentation/add_account_page.dart';
@@ -36,7 +37,9 @@ import 'support/fake_http_client.dart';
 import 'support/fake_lock.dart';
 import 'support/fake_secret_store.dart';
 import 'support/fake_start.dart';
+import 'support/fake_views.dart';
 import 'support/pump_app.dart';
+import 'support/window_size.dart';
 
 final AppLocalizations _l10n = AppLocalizationsEn();
 
@@ -73,6 +76,8 @@ void main() {
           () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
         ),
         documentsOverride(),
+        ...namesOverrides(),
+        viewsOverride(),
         lockNotifierProvider.overrideWith(() => lock),
       ], pseudo: pseudo);
       await tester.pumpAndSettle();
@@ -237,6 +242,9 @@ void main() {
     }
 
     Future<void> openMenu(WidgetTester tester) async {
+      // The stored view comes from real files.
+      final loading = find.byType(CircularProgressIndicator);
+      await goOn(tester, () => loading.evaluate().isEmpty);
       await tester.tap(find.byTooltip(_l10n.accounts));
       await tester.pumpAndSettle();
     }
@@ -266,6 +274,28 @@ void main() {
       await tester.tap(find.text(_l10n.logOut));
       await waitFor(tester, find.byType(LoginPage));
       expectLoginTo('anna');
+    });
+
+    testWidgets('the view of the browser is kept after a restart', (
+      tester,
+    ) async {
+      await startApp(tester);
+      tester.setWindow(phone);
+      await logIn(tester, 'anna');
+      await waitFor(
+        tester,
+        find.byTooltip(_l10n.documentsViewButton(_l10n.documentsViewCompact)),
+      );
+      await tester.tap(find.byType(DocumentsViewButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.documentsViewList));
+      await tester.pumpAndSettle();
+      final list = find.byTooltip(
+        _l10n.documentsViewButton(_l10n.documentsViewList),
+      );
+      expect(list, findsOneWidget);
+      await restartApp(tester);
+      await waitFor(tester, list);
     });
 
     testWidgets('a refused token keeps address and username', (tester) async {

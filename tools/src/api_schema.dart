@@ -7,7 +7,15 @@ import 'paperless_api.dart';
 const savedSchema = 'api_schema/paperless.json';
 
 /// The schemas that DTOs are made from. Add one with the DTO that needs it.
-const usedSchemas = ['Document', 'PaginatedDocumentList', 'PaperlessAuthToken'];
+const usedSchemas = [
+  'Correspondent',
+  'Document',
+  'PaginatedCorrespondentList',
+  'PaginatedDocumentList',
+  'PaginatedTagList',
+  'PaperlessAuthToken',
+  'Tag',
+];
 
 /// The OpenAPI description of the server at [url].
 Future<Map<String, Object?>> serverSchema(Uri url) async {
