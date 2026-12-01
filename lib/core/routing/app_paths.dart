@@ -25,6 +25,9 @@ abstract final class AppPaths {
   /// A document, below an account.
   static const documentPattern = '$documents/:$documentId';
 
+  /// The part below an account that shows its documents with a filter.
+  static const matching = 'matching';
+
   /// The part below an account that lists its correspondents.
   static const correspondents = 'correspondents';
 
@@ -39,13 +42,6 @@ abstract final class AppPaths {
   /// The documents of a correspondent.
   static String correspondent(String accountId, int correspondentId) =>
       '${home(accountId)}/$correspondents/$correspondentId';
-
-  /// A document that was opened from those of a correspondent.
-  static String correspondentDocument(
-    String accountId,
-    int correspondentId,
-    int documentId,
-  ) => '${correspondent(accountId, correspondentId)}/$documents/$documentId';
 
   /// The page of the main menu with [path]. The first page if that is empty.
   static String menuEntry(String accountId, String path) =>

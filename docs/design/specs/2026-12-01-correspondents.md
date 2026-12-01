@@ -5,7 +5,8 @@ Plan: [correspondents](../plans/2026-12-01-correspondents.md).
 Findings: [correspondents](../findings/2026-12-01-correspondents.md).
 Changes a decision of [accounts and storage](2026-11-29-accounts-storage.md): the account database is
 now version 3. Continues [document views](2026-12-01-document-views.md): names now also come from the
-device.
+device. The name in the bar of the documents of a correspondent was replaced by
+[search](2026-12-02-search.md).
 
 ## Why
 

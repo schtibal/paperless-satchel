@@ -1,7 +1,10 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
+import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/documents/data/names_repository.dart';
 import 'package:paperless_satchel/features/documents/domain/document_tag.dart';
 
@@ -50,6 +53,48 @@ void main() {
       5: const DocumentTag(id: 5, name: 'Tax', color: 0xFFE31A1C),
     });
     expect(fake.requests.single.url.path, '/api/tags/');
+  });
+
+  group('the name of a tag', () {
+    late AccountDatabase database;
+
+    setUp(() {
+      database = AccountDatabase(NativeDatabase.memory(), accountId: 'a');
+      addTearDown(database.close);
+      repository = NamesRepository(
+        ApiClient(
+          serverUrl: Uri.parse('https://docs.example.com'),
+          httpClient: fake,
+          token: 'token',
+        ),
+        database: database,
+      );
+    });
+
+    test('is on the device', () async {
+      await database
+          .into(database.knownTags)
+          .insert(KnownTagsCompanion.insert(id: const Value(5), name: 'Saved'));
+      expect(await repository.tag(5), 'Saved');
+      expect(fake.requests, isEmpty);
+    });
+
+    test('is on the server', () async {
+      answerWith('{"id":5,"name":"Tax","color":"#e31a1c"}');
+      expect(await repository.tag(5), 'Tax');
+      expect(fake.requests.single.url.path, '/api/tags/');
+    });
+
+    test('is hidden', () async {
+      answerWith('');
+      expect(await repository.tag(5), isNull);
+    });
+
+    test('is on the server if the device cannot say', () async {
+      await database.close();
+      answerWith('{"id":5,"name":"Tax","color":"#e31a1c"}');
+      expect(await repository.tag(5), 'Tax');
+    });
   });
 
   for (final color in ['""', '"blue"', '"#12"', '"#e31a1cff"', 'null']) {

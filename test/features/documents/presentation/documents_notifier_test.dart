@@ -55,6 +55,48 @@ void main() {
     expect(url.queryParameters, isNot(contains('correspondent__id')));
   });
 
+  for (final (query, name, value) in [
+    (const DocumentsQuery('a', tagId: 5), 'tags__id__all', '5'),
+    (const DocumentsQuery('a', text: 'café & co'), 'text', 'café & co'),
+  ]) {
+    test('can be filtered by $name, on each page', () async {
+      fake.answer = (_) => answer(
+        200,
+        '{"count":70,"next":"x","results":'
+        '[{"id":7,"title":"Bill","created":"2026-01-15",'
+        '"modified":"2026-11-30T13:04:09.798525Z",'
+        '"correspondent":null,"tags":[]}]}',
+      );
+      final provider = documentsNotifierProvider(query);
+      container.listen(provider, (_, _) {});
+      final list = await container.read(provider.future);
+      container.read(provider.notifier).fetchMore();
+      await pumpEventQueue();
+
+      expect(fake.requests, hasLength(2));
+      for (final request in fake.requests) {
+        final asked = request.url.queryParameters;
+        expect(asked[name], value);
+        expect(asked['ordering'], '-added,-id');
+        expect(asked['fields'], isNot(contains('content')));
+        expect(asked.keys, hasLength(5));
+      }
+      expect(list.total, 70);
+    });
+  }
+
+  test('a later page can change how many there are', () async {
+    var count = 70;
+    fake.answer = (_) =>
+        answer(200, '{"count":${count--},"next":"x","results":[]}');
+    final provider = documentsNotifierProvider(const DocumentsQuery('a'));
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    container.read(provider.notifier).fetchMore();
+    await pumpEventQueue();
+    expect(container.read(provider).requireValue.total, 69);
+  });
+
   test('can be those of a correspondent', () async {
     fake.answer = (_) => answer(200, '{"count":0,"next":null,"results":[]}');
     const query = DocumentsQuery('a', correspondentId: 3);

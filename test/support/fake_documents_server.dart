@@ -46,6 +46,18 @@ class FakeDocumentsServer {
   static int _page(BaseRequest request) =>
       int.parse(request.url.queryParameters['page']!);
 
+  /// Only titles are searched here.
+  List<DocumentSummary> _matching(Map<String, String> query) => [
+    for (final document in documents)
+      if ((query['text'] == null ||
+              document.title.toLowerCase().contains(query['text']!)) &&
+          (query['tags__id__all'] == null ||
+              document.tagIds.contains(int.parse(query['tags__id__all']!))) &&
+          (query['correspondent__id'] == null ||
+              '${document.correspondentId}' == query['correspondent__id']))
+        document,
+  ];
+
   Future<StreamedResponse> _answer(BaseRequest request) async {
     final page = _page(request);
     var answered = false;
@@ -60,6 +72,7 @@ class FakeDocumentsServer {
     answered = true;
     if (instead?.call(page) case final response?) return response;
 
+    final documents = _matching(request.url.queryParameters);
     final size = int.parse(request.url.queryParameters['page_size']!);
     final start = (page - 1) * size;
     if (start > 0 && start >= documents.length) {

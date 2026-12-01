@@ -849,6 +849,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Descending'**
   String get sortDescending;
+
+  /// Button that opens the search, and the hint in the empty search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// Button that closes the search and its results.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get closeSearch;
+
+  /// Button that empties the search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// Title of a section of search results, with the number of all that match.
+  ///
+  /// In en, this message translates to:
+  /// **'{section} ({count})'**
+  String searchSection(String section, int count);
+
+  /// Button below the first documents that were found. Shows all of them on a page of their own.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 document} other{Show all {count} documents}}'**
+  String searchShowDocuments(int count);
+
+  /// Button below the first tags or correspondents that were found. Shows the others too.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String searchShowAll(int count);
+
+  /// Shown when a search finds no documents.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents match.'**
+  String get noDocumentsMatch;
+
+  /// Shown when a search finds no tags.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags match.'**
+  String get noTagsMatch;
+
+  /// Shown when a search finds no correspondents.
+  ///
+  /// In en, this message translates to:
+  /// **'No correspondents match.'**
+  String get noSearchCorrespondents;
+
+  /// Shown below tags that were found when some are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all tags could be loaded.'**
+  String get tagsIncomplete;
+
+  /// Says that only documents with a tag are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag: {name}'**
+  String filteredByTag(String name);
+
+  /// Says that only documents of a correspondent are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondent: {name}'**
+  String filteredByCorrespondent(String name);
+
+  /// Says that only documents that were found by a search are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Search: {text}'**
+  String filteredByText(String text);
+
+  /// Says that only documents with a tag are shown whose name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'One tag'**
+  String get filteredByUnknownTag;
+
+  /// Says that only documents of a correspondent are shown whose name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'One correspondent'**
+  String get filteredByUnknownCorrespondent;
+
+  /// Button that shows all documents again.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter'**
+  String get removeFilter;
 }
 
 class _AppLocalizationsDelegate

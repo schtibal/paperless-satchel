@@ -390,4 +390,10 @@ void main() {
     container.listen(correspondentNameProvider(key), (_, _) {});
     expect(await container.read(correspondentNameProvider(key).future), isNull);
   });
+
+  test('the name of a tag is requested', () async {
+    const key = (accountId: 'a', tagId: 5);
+    container.listen(tagNameProvider(key), (_, _) {});
+    expect(await container.read(tagNameProvider(key).future), 'Tax');
+  });
 }

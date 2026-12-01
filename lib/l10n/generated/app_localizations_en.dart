@@ -517,4 +517,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortDescending => 'Descending';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String searchSection(String section, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$section ($countString)';
+  }
+
+  @override
+  String searchShowDocuments(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show all $countString documents',
+      one: 'Show 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchShowAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Show all $countString';
+  }
+
+  @override
+  String get noDocumentsMatch => 'No documents match.';
+
+  @override
+  String get noTagsMatch => 'No tags match.';
+
+  @override
+  String get noSearchCorrespondents => 'No correspondents match.';
+
+  @override
+  String get tagsIncomplete => 'Not all tags could be loaded.';
+
+  @override
+  String filteredByTag(String name) {
+    return 'Tag: $name';
+  }
+
+  @override
+  String filteredByCorrespondent(String name) {
+    return 'Correspondent: $name';
+  }
+
+  @override
+  String filteredByText(String text) {
+    return 'Search: $text';
+  }
+
+  @override
+  String get filteredByUnknownTag => 'One tag';
+
+  @override
+  String get filteredByUnknownCorrespondent => 'One correspondent';
+
+  @override
+  String get removeFilter => 'Remove filter';
 }

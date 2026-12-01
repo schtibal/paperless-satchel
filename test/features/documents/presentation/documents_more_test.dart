@@ -24,6 +24,12 @@ import '../../../support/window_size.dart';
 final _l10n = AppLocalizationsEn();
 
 /// More documents while scrolling.
+/// Not the search box, which scrolls its text.
+final _browser = find.descendant(
+  of: find.byType(CustomScrollView),
+  matching: find.byType(Scrollable),
+);
+
 void main() {
   late FakeDocumentsServer server;
   late FakeViews views;
@@ -56,7 +62,7 @@ void main() {
   }
 
   ScrollPosition position(WidgetTester tester) =>
-      tester.state<ScrollableState>(find.byType(Scrollable)).position;
+      tester.state<ScrollableState>(_browser).position;
 
   Future<void> scroll(
     WidgetTester tester,
@@ -249,7 +255,7 @@ void main() {
         await tester.scrollUntilVisible(
           find.text('Document $id'),
           100,
-          scrollable: find.byType(Scrollable),
+          scrollable: _browser,
         );
         expect(find.text('Document $id'), findsOneWidget);
       }

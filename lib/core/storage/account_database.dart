@@ -62,15 +62,35 @@ class Correspondents extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// The tags that have been retrieved.
+@DataClassName('TagRow')
+class KnownTags extends Table {
+  // Not the name of the class, which is also one of the tests.
+  @override
+  String get tableName => 'tags';
+
+  IntColumn get id => integer()();
+
+  TextColumn get name => text()();
+
+  /// Opaque, as ARGB. Null if the server's is not understood.
+  IntColumn get color => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// What belongs to one account.
 ///
 /// Holds data that exists nowhere else. When the schema changes, raise
 /// [schemaVersion], add a step, and save the schema in drift_schemas/.
-@DriftDatabase(tables: [Owners, Settings, CachedFiles, Correspondents])
+@DriftDatabase(
+  tables: [Owners, Settings, CachedFiles, Correspondents, KnownTags],
+)
 class AccountDatabase extends _$AccountDatabase {
   AccountDatabase(super.executor, {required this.accountId});
 
-  static const currentVersion = 3;
+  static const currentVersion = 4;
 
   final String accountId;
 
@@ -89,6 +109,10 @@ class AccountDatabase extends _$AccountDatabase {
       'CREATE TABLE "correspondents" ("id" INTEGER NOT NULL, '
       '"name" TEXT NOT NULL, "document_count" INTEGER NOT NULL, '
       '"last_document" TEXT NULL, PRIMARY KEY ("id"))',
+    ),
+    4: (_) => customStatement(
+      'CREATE TABLE "tags" ("id" INTEGER NOT NULL, "name" TEXT NOT NULL, '
+      '"color" INTEGER NULL, PRIMARY KEY ("id"))',
     ),
   };
 

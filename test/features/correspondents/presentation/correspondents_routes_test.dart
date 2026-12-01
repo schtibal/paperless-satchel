@@ -7,6 +7,7 @@ import 'package:paperless_satchel/features/correspondents/domain/correspondent.d
 import 'package:paperless_satchel/features/correspondents/presentation/correspondents_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
+import 'package:paperless_satchel/features/documents/presentation/filter_line.dart';
 import 'package:paperless_satchel/features/home/presentation/home_page.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
@@ -68,8 +69,10 @@ void main() {
       expect(page.correspondentId, 3);
       expect(
         find.descendant(
-          of: find.byType(AppBar),
-          matching: find.text('Northwind Energy'),
+          of: find.byType(FilterLine),
+          matching: find.text(
+            _l10n.filteredByCorrespondent('Northwind Energy'),
+          ),
         ),
         findsOneWidget,
       );
@@ -150,6 +153,20 @@ void main() {
       expect(tester.getTopLeft(find.text(name)), before);
     });
 
+    testWidgets('removing the filter leads to all documents at $size', (
+      tester,
+    ) async {
+      final home = await tester.pumpHome(size);
+      await openPage(tester, size);
+      await showDocuments(tester, 'Northwind Energy');
+      await tap(tester, find.byTooltip(_l10n.removeFilter));
+      expect(
+        home.router.routerDelegate.currentConfiguration.uri.path,
+        '/accounts/a',
+      );
+      expect(find.byType(FilterLine), findsNothing);
+    });
+
     testWidgets('a document closes to the documents at $size', (tester) async {
       final home = await tester.pumpHome(size);
       await openPage(tester, size);
@@ -162,6 +179,8 @@ void main() {
         expect(
           tester
               .widget<DocumentPage>(find.byType(DocumentPage))
+              .address!
+              .query
               .correspondentId,
           3,
         );

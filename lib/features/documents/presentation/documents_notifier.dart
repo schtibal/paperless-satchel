@@ -15,12 +15,16 @@ import 'package:paperless_satchel/features/documents/domain/documents_query.dart
 class DocumentsList extends Equatable {
   const DocumentsList({
     required this.documents,
+    this.total,
     this.hasMore = false,
     this.loadingMore = false,
     this.error,
   });
 
   final List<DocumentSummary> documents;
+
+  /// How many the server has. Null if that is not known.
+  final int? total;
 
   /// Whether the server has more.
   final bool hasMore;
@@ -33,18 +37,20 @@ class DocumentsList extends Equatable {
 
   DocumentsList copyWith({
     List<DocumentSummary>? documents,
+    int? total,
     bool? hasMore,
     bool? loadingMore,
     Object? Function()? error,
   }) => DocumentsList(
     documents: documents ?? this.documents,
+    total: total ?? this.total,
     hasMore: hasMore ?? this.hasMore,
     loadingMore: loadingMore ?? this.loadingMore,
     error: error == null ? this.error : error(),
   );
 
   @override
-  List<Object?> get props => [documents, hasMore, loadingMore, error];
+  List<Object?> get props => [documents, total, hasMore, loadingMore, error];
 
   // Titles stay out of logs.
   @override
@@ -81,13 +87,19 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
     final page = await repository.page(
       1,
       correspondentId: query.correspondentId,
+      tagId: query.tagId,
+      text: query.text,
       cancel: cancel.future,
     );
     if (!cancel.isCompleted) {
       _repository = repository;
       _pages = 1;
     }
-    return DocumentsList(documents: page.items, hasMore: page.hasNext);
+    return DocumentsList(
+      documents: page.items,
+      total: page.count,
+      hasMore: page.hasNext,
+    );
   }
 
   /// Fetches the next page, if there is one. Does nothing while one is on the way,
@@ -119,6 +131,8 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
       final page = await _repository.page(
         _pages + 1,
         correspondentId: query.correspondentId,
+        tagId: query.tagId,
+        text: query.text,
         cancel: cancel.future,
       );
       result = _withPage(loading, page);
@@ -147,6 +161,7 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
         for (final document in page.items)
           if (ids.add(document.id)) document,
       ],
+      total: page.count,
       hasMore: page.hasNext,
     );
   }

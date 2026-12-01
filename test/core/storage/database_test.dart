@@ -222,7 +222,7 @@ void main() {
   });
 
   group('an account database', () {
-    for (final version in [1, 2]) {
+    for (final version in [1, 2, 3]) {
       test('keeps its data when it migrates from version $version', () async {
         file.parent.createSync(recursive: true);
         final raw = sqlite3.open(file.path)
@@ -238,6 +238,9 @@ void main() {
             "'2026-01-15T00:00:00.000Z', '2026-01-16T00:00:00.000Z', 'x')",
           );
         }
+        if (version >= 3) {
+          raw.execute("INSERT INTO correspondents VALUES (3, 'x', 1, NULL)");
+        }
         raw
           ..userVersion = version
           ..close();
@@ -250,7 +253,11 @@ void main() {
             await database.select(database.cachedFiles).get(),
             hasLength(version >= 2 ? 1 : 0),
           );
-          expect(await database.select(database.correspondents).get(), isEmpty);
+          expect(
+            await database.select(database.correspondents).get(),
+            hasLength(version >= 3 ? 1 : 0),
+          );
+          expect(await database.select(database.knownTags).get(), isEmpty);
         });
         expect(userVersion(), AccountDatabase.currentVersion);
       });
