@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/features/documents/domain/document_tag.dart';
-import 'package:paperless_satchel/features/documents/presentation/text_size.dart';
+import 'package:paperless_satchel/shared/text_size.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 const _gap = 6.0;

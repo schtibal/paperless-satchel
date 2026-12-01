@@ -52,8 +52,20 @@ Override documentsOverride([
   return ResultPage(items: items, count: items.length, hasNext: false);
 });
 
+/// The correspondents in the documents of every account.
+Override correspondentNamesOverride([
+  FutureOr<Map<int, String>> Function()? names,
+]) => correspondentNamesProvider.overrideWith(
+  (ref, _) => Stream.fromFuture(() async {
+    return (names ?? () => fakeCorrespondents)();
+  }()),
+);
+
 /// The names in the documents of every account.
 List<Override> namesOverrides() => [
-  correspondentNamesProvider.overrideWith((ref, _) async => fakeCorrespondents),
+  correspondentNamesOverride(),
   documentTagsProvider.overrideWith((ref, _) async => fakeTags),
+  correspondentNameProvider.overrideWith(
+    (ref, key) async => fakeCorrespondents[key.correspondentId],
+  ),
 ];

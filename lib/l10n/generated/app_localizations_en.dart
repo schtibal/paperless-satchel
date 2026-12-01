@@ -402,4 +402,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockNever => 'Never';
+
+  @override
+  String correspondentDocuments(String name) {
+    return 'Documents of $name';
+  }
+
+  @override
+  String documentCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents',
+      one: '1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastDocumentLabel(String date) {
+    return 'Last document: $date';
+  }
+
+  @override
+  String get noCorrespondents => 'There are no correspondents.';
+
+  @override
+  String get noCorrespondentsMatch => 'No correspondents match the filter.';
+
+  @override
+  String get correspondentsErrorConnection =>
+      'The server cannot be reached. Check your network, or try again later.';
+
+  @override
+  String get correspondentsErrorOther =>
+      'The correspondents could not be loaded.';
+
+  @override
+  String get correspondentsOffline =>
+      'The server cannot be reached. These correspondents were saved on this device.';
+
+  @override
+  String get correspondentsOfflineIncomplete =>
+      'The server cannot be reached. These correspondents were saved on this device. There may be more.';
+
+  @override
+  String get correspondentsNotUpdated => 'The list could not be updated.';
+
+  @override
+  String get correspondentsIncomplete =>
+      'Not all correspondents could be loaded.';
+
+  @override
+  String get loadingMore => 'Loading more';
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get filterActive => 'Filter, active';
+
+  @override
+  String get filterClear => 'Clear';
+
+  @override
+  String get filterApply => 'Apply';
+
+  @override
+  String get filterName => 'Name';
+
+  @override
+  String get filterMinDocuments => 'Documents, at least';
+
+  @override
+  String get filterMaxDocuments => 'Documents, at most';
+
+  @override
+  String get filterLastFrom => 'Last document from';
+
+  @override
+  String get filterLastTo => 'Last document until';
+
+  @override
+  String chooseDate(String label) {
+    return 'Choose date: $label';
+  }
+
+  @override
+  String clearDate(String label) {
+    return 'Clear date: $label';
+  }
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortDocumentCount => 'Number of documents';
+
+  @override
+  String get sortLastDocument => 'Last document';
+
+  @override
+  String get sortAscending => 'Ascending';
+
+  @override
+  String get sortDescending => 'Descending';
 }

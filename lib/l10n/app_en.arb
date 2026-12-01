@@ -464,5 +464,152 @@
   "lockNever": "Never",
   "@lockNever": {
     "description": "When to require unlocking: not at all."
+  },
+  "correspondentDocuments": "Documents of {name}",
+  "@correspondentDocuments": {
+    "description": "Button that shows the documents of a correspondent.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Northwind Energy"
+      }
+    }
+  },
+  "documentCount": "{count, plural, =1{1 document} other{{count} documents}}",
+  "@documentCount": {
+    "description": "How many documents a correspondent has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "12"
+      }
+    }
+  },
+  "lastDocumentLabel": "Last document: {date}",
+  "@lastDocumentLabel": {
+    "description": "Read out in place of the date of the last document of a correspondent, which is shown without words.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Nov 24, 2026"
+      }
+    }
+  },
+  "noCorrespondents": "There are no correspondents.",
+  "@noCorrespondents": {
+    "description": "Shown instead of the list of correspondents when there are none on the server."
+  },
+  "noCorrespondentsMatch": "No correspondents match the filter.",
+  "@noCorrespondentsMatch": {
+    "description": "Shown instead of the list of correspondents when the filter hides all of them."
+  },
+  "correspondentsErrorConnection": "The server cannot be reached. Check your network, or try again later.",
+  "@correspondentsErrorConnection": {
+    "description": "Shown instead of correspondents when there is no connection, or no answer in time."
+  },
+  "correspondentsErrorOther": "The correspondents could not be loaded.",
+  "@correspondentsErrorOther": {
+    "description": "Shown instead of correspondents when loading them failed for another reason."
+  },
+  "correspondentsOffline": "The server cannot be reached. These correspondents were saved on this device.",
+  "@correspondentsOffline": {
+    "description": "Shown below the list of correspondents when it comes from the device only."
+  },
+  "correspondentsOfflineIncomplete": "The server cannot be reached. These correspondents were saved on this device. There may be more.",
+  "@correspondentsOfflineIncomplete": {
+    "description": "Shown below the list of correspondents when it comes from the device only, and some have never been retrieved."
+  },
+  "correspondentsNotUpdated": "The list could not be updated.",
+  "@correspondentsNotUpdated": {
+    "description": "Shown below the list of correspondents when retrieving it failed, but all of it had been retrieved before."
+  },
+  "correspondentsIncomplete": "Not all correspondents could be loaded.",
+  "@correspondentsIncomplete": {
+    "description": "Shown below the list of correspondents when retrieving the rest failed."
+  },
+  "loadingMore": "Loading more",
+  "@loadingMore": {
+    "description": "Read out by screen readers while more of a list loads."
+  },
+  "filter": "Filter",
+  "@filter": {
+    "description": "Button that lets the user choose which entries of a list are shown, and the title of that dialog."
+  },
+  "filterActive": "Filter, active",
+  "@filterActive": {
+    "description": "Read out in place of filter when entries are hidden by one."
+  },
+  "filterClear": "Clear",
+  "@filterClear": {
+    "description": "Button that removes all conditions of a filter."
+  },
+  "filterApply": "Apply",
+  "@filterApply": {
+    "description": "Button that applies a filter."
+  },
+  "filterName": "Name",
+  "@filterName": {
+    "description": "Label of the field for a part of the name that entries must have."
+  },
+  "filterMinDocuments": "Documents, at least",
+  "@filterMinDocuments": {
+    "description": "Label of the field for the smallest number of documents that entries must have."
+  },
+  "filterMaxDocuments": "Documents, at most",
+  "@filterMaxDocuments": {
+    "description": "Label of the field for the largest number of documents that entries may have."
+  },
+  "filterLastFrom": "Last document from",
+  "@filterLastFrom": {
+    "description": "Label of the field for the earliest date of the last document."
+  },
+  "filterLastTo": "Last document until",
+  "@filterLastTo": {
+    "description": "Label of the field for the latest date of the last document."
+  },
+  "chooseDate": "Choose date: {label}",
+  "@chooseDate": {
+    "description": "Button that lets the user choose a date.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Last document from"
+      }
+    }
+  },
+  "clearDate": "Clear date: {label}",
+  "@clearDate": {
+    "description": "Button that removes a date.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Last document from"
+      }
+    }
+  },
+  "sort": "Sort",
+  "@sort": {
+    "description": "Button that lets the user choose the order of a list."
+  },
+  "sortName": "Name",
+  "@sortName": {
+    "description": "A way to sort: by name."
+  },
+  "sortDocumentCount": "Number of documents",
+  "@sortDocumentCount": {
+    "description": "A way to sort: by the number of documents."
+  },
+  "sortLastDocument": "Last document",
+  "@sortLastDocument": {
+    "description": "A way to sort: by the date of the last document."
+  },
+  "sortAscending": "Ascending",
+  "@sortAscending": {
+    "description": "A direction to sort in."
+  },
+  "sortDescending": "Descending",
+  "@sortDescending": {
+    "description": "A direction to sort in."
   }
 }

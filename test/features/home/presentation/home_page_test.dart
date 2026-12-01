@@ -9,6 +9,7 @@ import 'package:paperless_satchel/core/lock/lock_period.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_view.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
+import 'package:paperless_satchel/features/correspondents/presentation/correspondents_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
@@ -223,12 +224,11 @@ void main() {
           await tester.ensureVisible(label);
           await tester.pumpAndSettle();
           await tap(tester, label);
-          expect(
-            entry == MenuEntry.settings
-                ? find.byType(SettingsPage)
-                : find.widgetWithText(MenuEntryPage, _l10n.notAvailableYet),
-            findsOneWidget,
-          );
+          expect(switch (entry) {
+            MenuEntry.settings => find.byType(SettingsPage),
+            MenuEntry.correspondents => find.byType(CorrespondentsPage),
+            _ => find.widgetWithText(MenuEntryPage, _l10n.notAvailableYet),
+          }, findsOneWidget);
           expect(
             find.widgetWithText(AppBar, entry.label(_l10n)),
             findsOneWidget,

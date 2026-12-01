@@ -13,6 +13,7 @@ import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/retry.dart';
 
 import 'fake_accounts.dart';
+import 'fake_correspondents.dart';
 import 'fake_device_auth.dart';
 import 'fake_documents.dart';
 import 'fake_lock.dart';
@@ -27,7 +28,7 @@ typedef Home = ({FakeStart start, FakeLock lock, GoRouter router});
 extension PumpHome on WidgetTester {
   /// Shows the whole app in a window of [size], logged in to account a.
   /// There is an account b too.
-  Future<Home> pumpHome(Size size) async {
+  Future<Home> pumpHome(Size size, {FakeCorrespondents? correspondents}) async {
     setWindow(size);
     final start = FakeStart(LoggedIn(fakeAccount('a')));
     final lock = FakeLock();
@@ -41,6 +42,7 @@ extension PumpHome on WidgetTester {
         ),
         documentsOverride(),
         ...namesOverrides(),
+        correspondentsOverride(correspondents),
         viewsOverride(),
         ...pdfOverrides(),
         lockNotifierProvider.overrideWith(() => lock),

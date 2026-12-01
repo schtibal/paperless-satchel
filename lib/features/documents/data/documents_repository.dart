@@ -9,10 +9,12 @@ class DocumentsRepository {
 
   final ApiClient _client;
 
-  /// A page of the list, counted from 1.
+  /// A page of the list, counted from 1. With [correspondentId], only documents
+  /// of that correspondent.
   Future<ResultPage<DocumentSummary>> page(
     int number, {
     int pageSize = 50,
+    int? correspondentId,
     Future<void>? cancel,
   }) async {
     final page = await _client.getPage(
@@ -21,7 +23,10 @@ class DocumentsRepository {
       pageSize: pageSize,
       item: DocumentSummaryDto.fromJson,
       // Otherwise the list has the text of every document.
-      query: {'fields': DocumentSummaryDto.fields.join(',')},
+      query: {
+        'fields': DocumentSummaryDto.fields.join(','),
+        if (correspondentId != null) 'correspondent__id': '$correspondentId',
+      },
       cancel: cancel,
     );
     return page.map((dto) => dto.toEntity());

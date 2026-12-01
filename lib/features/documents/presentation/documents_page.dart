@@ -4,21 +4,31 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
+import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_view.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_names.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_browser.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_paths.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_view_button.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_view_provider.dart';
 import 'package:paperless_satchel/features/documents/presentation/names_provider.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
+import 'package:paperless_satchel/shared/page_message.dart';
 import 'package:paperless_satchel/shared/window_layout.dart';
 
 /// The document browser.
 class DocumentsPage extends ConsumerStatefulWidget {
-  const DocumentsPage({required this.accountId, super.key});
+  const DocumentsPage({
+    required this.accountId,
+    this.correspondentId,
+    super.key,
+  });
 
   final String accountId;
+
+  /// Only documents of this correspondent.
+  final int? correspondentId;
 
   @override
   ConsumerState<DocumentsPage> createState() => _DocumentsPageState();
@@ -26,6 +36,9 @@ class DocumentsPage extends ConsumerStatefulWidget {
 
 class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   final _scrolling = DocumentsScrollController();
+
+  DocumentsQuery get _query =>
+      DocumentsQuery(widget.accountId, correspondentId: widget.correspondentId);
 
   @override
   void dispose() {
@@ -37,12 +50,12 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final view = _view();
+    final correspondentId = widget.correspondentId;
+    final menuHidden = isMenuPanelHidden(context, ref);
     // In every view, so that changing it fetches nothing.
     final names = DocumentNames(
-      correspondents: _known(
-        ref.watch(correspondentNamesProvider(widget.accountId)),
-      ),
-      tags: _known(ref.watch(documentTagsProvider(widget.accountId))),
+      correspondents: _known(ref.watch(correspondentNamesProvider(_query))),
+      tags: _known(ref.watch(documentTagsProvider(_query))),
     );
 
     // Around the scaffold, which scrolls it when the status bar of iOS is tapped.
@@ -51,10 +64,28 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          leading: isMenuPanelHidden(context, ref)
-              ? const ShowMenuButton()
-              : null,
-          title: Text(l10n.menuDocuments),
+          leadingWidth: menuHidden && correspondentId != null ? 96 : null,
+          leading: correspondentId == null
+              ? (menuHidden ? const ShowMenuButton() : null)
+              : Row(
+                  children: [
+                    if (menuHidden) const ShowMenuButton(),
+                    BackButton(onPressed: _close),
+                  ],
+                ),
+          title: Text(
+            correspondentId == null
+                ? l10n.menuDocuments
+                : ref
+                          .watch(
+                            correspondentNameProvider((
+                              accountId: widget.accountId,
+                              correspondentId: correspondentId,
+                            )),
+                          )
+                          .value ??
+                      l10n.menuDocuments,
+          ),
           actions: [
             if (view != null)
               DocumentsViewButton(view: view, onSelected: _choose),
@@ -66,23 +97,25 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                 child: CircularProgressIndicator(semanticsLabel: l10n.loading),
               )
             : DocumentsState(
-                accountId: widget.accountId,
+                query: _query,
                 builder: (context, documents) => documents.isEmpty
-                    ? DocumentsMessage(text: l10n.noDocuments)
+                    ? PageMessage(text: l10n.noDocuments)
                     : DocumentsBrowser(
                         accountId: widget.accountId,
                         documents: documents,
                         names: names,
                         view: view,
                         controller: _scrolling,
-                        onOpen: (document) => context.go(
-                          AppPaths.document(widget.accountId, document.id),
-                        ),
+                        onOpen: (document) =>
+                            context.go(_query.document(document.id)),
                       ),
               ),
       ),
     );
   }
+
+  void _close() =>
+      context.go(AppPaths.menuEntry(widget.accountId, AppPaths.correspondents));
 
   bool get _isLandscape =>
       MediaQuery.orientationOf(context) == Orientation.landscape;

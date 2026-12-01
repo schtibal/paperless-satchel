@@ -6,7 +6,7 @@ import 'package:paperless_satchel/features/documents/domain/document_summary.dar
 import 'package:paperless_satchel/features/documents/domain/document_tag.dart';
 import 'package:paperless_satchel/features/documents/presentation/paper.dart';
 import 'package:paperless_satchel/features/documents/presentation/tag_line.dart';
-import 'package:paperless_satchel/features/documents/presentation/text_size.dart';
+import 'package:paperless_satchel/shared/text_size.dart';
 import 'package:paperless_satchel/features/documents/presentation/thumbnail.dart';
 
 const _rowPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 10);

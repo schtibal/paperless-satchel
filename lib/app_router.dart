@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
+import 'package:paperless_satchel/features/correspondents/presentation/correspondents_routes.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_routes.dart';
 import 'package:paperless_satchel/features/home/presentation/home_routes.dart';
 import 'package:paperless_satchel/features/login/presentation/login_routes.dart';
@@ -25,6 +26,7 @@ final appRoutesProvider = Provider<List<RouteBase>>((ref) {
     homeRoute(
       documentsRoute([
         ...menuEntryRoutes,
+        correspondentsRoute([correspondentDocumentsRoute]),
         settingsRoute,
         addAccountRoute(root),
       ]),
