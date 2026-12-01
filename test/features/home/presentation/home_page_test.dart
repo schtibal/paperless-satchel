@@ -17,6 +17,7 @@ import 'package:paperless_satchel/features/home/presentation/menu_entry_page.dar
 import 'package:paperless_satchel/features/home/presentation/side_panel.dart';
 import 'package:paperless_satchel/features/login/presentation/add_account_page.dart';
 import 'package:paperless_satchel/features/settings/presentation/settings_page.dart';
+import 'package:paperless_satchel/features/tags/presentation/tags_page.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
@@ -227,6 +228,7 @@ void main() {
           expect(switch (entry) {
             MenuEntry.settings => find.byType(SettingsPage),
             MenuEntry.correspondents => find.byType(CorrespondentsPage),
+            MenuEntry.tags => find.byType(TagsPage),
             _ => find.widgetWithText(MenuEntryPage, _l10n.notAvailableYet),
           }, findsOneWidget);
           expect(

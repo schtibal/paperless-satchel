@@ -15,6 +15,7 @@ import 'package:paperless_satchel/features/home/presentation/menu_entry_page.dar
 import 'package:paperless_satchel/features/home/presentation/menu_overlay.dart';
 import 'package:paperless_satchel/features/home/presentation/side_panel.dart';
 import 'package:paperless_satchel/features/settings/presentation/settings_page.dart';
+import 'package:paperless_satchel/features/tags/presentation/tags_page.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
@@ -127,6 +128,7 @@ void main() {
       final page = find.byType(switch (entry) {
         MenuEntry.settings => SettingsPage,
         MenuEntry.correspondents => CorrespondentsPage,
+        MenuEntry.tags => TagsPage,
         _ => MenuEntryPage,
       });
       expect(page, findsOneWidget);
@@ -197,9 +199,9 @@ void main() {
     await openMenu(tester);
     expect(await back(tester, home), isTrue);
     expect(menu, findsNothing);
-    expect(find.byType(MenuEntryPage), findsOneWidget);
+    expect(find.byType(TagsPage), findsOneWidget);
     expect(await back(tester, home), isTrue);
-    expect(find.byType(MenuEntryPage), findsNothing);
+    expect(find.byType(TagsPage), findsNothing);
   });
 
   testWidgets('the system leaves back to the app while it is open', (
