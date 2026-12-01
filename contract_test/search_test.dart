@@ -126,6 +126,36 @@ void main() {
     expect(matches.single.id, created);
   });
 
+  test('a tag below another is in the list once', () async {
+    final created = <int>[];
+    addTearDown(() async {
+      for (final id in created.reversed) {
+        await adminApi.delete('tags/$id/');
+      }
+    });
+    Future<int> create(String name, [int? parent]) async {
+      final response = await adminApi.post('tags/', {
+        'name': name,
+        'matching_algorithm': 0,
+        'parent': ?parent,
+      });
+      final id = expectStatus(response, 201).object['id']! as int;
+      created.add(id);
+      return id;
+    }
+
+    final parent = await create('Contract parent');
+    final child = await create('Contract child', parent);
+
+    final repository = tagsOf(adminApi.token);
+    final update = await repository.fetch().last;
+    for (final id in [parent, child]) {
+      expect(update.arrived.where((tag) => tag.id == id), hasLength(1));
+      expect(update.all, contains(id));
+    }
+    expect((await repository.cached()).complete, isTrue);
+  });
+
   test('tags of several pages are all read', () async {
     final created = <int>[];
     addTearDown(() async {

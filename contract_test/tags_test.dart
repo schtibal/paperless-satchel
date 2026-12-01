@@ -13,6 +13,8 @@ import 'package:paperless_satchel/features/tags/data/tags_repository.dart';
 import '../tools/src/paperless_api.dart';
 import 'support/server.dart';
 
+/// Reads only. Tests that create tags are in search_test.dart, one after another:
+/// files run at the same time, and tags of one would be in the lists of another.
 void main() {
   final httpClient = createHttpClient();
   tearDownAll(httpClient.close);
@@ -37,36 +39,6 @@ void main() {
       expect(tag.documentCount, page.count, reason: tag.name);
     }
     expect((await repository.cached()).items, unorderedEquals(tags));
-  });
-
-  test('one below another is in the list once', () async {
-    final created = <int>[];
-    addTearDown(() async {
-      for (final id in created.reversed) {
-        await adminApi.delete('tags/$id/');
-      }
-    });
-    Future<int> create(String name, [int? parent]) async {
-      final response = await adminApi.post('tags/', {
-        'name': name,
-        'matching_algorithm': 0,
-        'parent': ?parent,
-      });
-      final id = expectStatus(response, 201).object['id']! as int;
-      created.add(id);
-      return id;
-    }
-
-    final parent = await create('Contract parent');
-    final child = await create('Contract child', parent);
-
-    final repository = repositoryOf(adminApi);
-    final update = await repository.fetch().last;
-    for (final id in [parent, child]) {
-      expect(update.arrived.where((tag) => tag.id == id), hasLength(1));
-      expect(update.all, contains(id));
-    }
-    expect((await repository.cached()).complete, isTrue);
   });
 
   test('a user sees the number of documents that they may see', () async {
