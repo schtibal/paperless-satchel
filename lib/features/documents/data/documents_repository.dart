@@ -9,12 +9,15 @@ class DocumentsRepository {
 
   final ApiClient _client;
 
-  /// A page of the list, counted from 1. With [correspondentId], only documents
-  /// of that correspondent.
+  /// A page of the list, counted from 1. With [correspondentId] or [tagId], only
+  /// documents that have it. With [text], only those that have it in their title
+  /// or content, where diacritics and case do not matter.
   Future<ResultPage<DocumentSummary>> page(
     int number, {
     int pageSize = 50,
     int? correspondentId,
+    int? tagId,
+    String? text,
     Future<void>? cancel,
   }) async {
     final page = await _client.getPage(
@@ -29,6 +32,8 @@ class DocumentsRepository {
         // would have no fixed order.
         'ordering': '-added,-id',
         if (correspondentId != null) 'correspondent__id': '$correspondentId',
+        if (tagId != null) 'tags__id__all': '$tagId',
+        'text': ?text,
       },
       cancel: cancel,
     );

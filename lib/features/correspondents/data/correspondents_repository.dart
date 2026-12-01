@@ -1,9 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:equatable/equatable.dart';
 
 import 'package:paperless_satchel/core/network/api_client.dart';
-import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/result_page.dart';
+import 'package:paperless_satchel/core/network/whole_list.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/correspondents/data/correspondent_dto.dart';
 import 'package:paperless_satchel/features/correspondents/domain/correspondent.dart';
@@ -12,42 +11,11 @@ import 'package:paperless_satchel/features/correspondents/domain/correspondent_s
 /// How many the rest is retrieved in at a time.
 const _pageSize = 250;
 
-/// How often the whole list is requested, if it changes in the meantime.
-const _attempts = 2;
-
 const _completeSetting = 'correspondents_complete';
 
-/// What is on the device.
-class CachedCorrespondents extends Equatable {
-  const CachedCorrespondents({required this.items, required this.complete});
+typedef CachedCorrespondents = CachedList<Correspondent>;
 
-  final List<Correspondent> items;
-
-  /// Whether the whole list has been retrieved.
-  final bool complete;
-
-  @override
-  List<Object?> get props => [items, complete];
-
-  @override
-  bool get stringify => false;
-}
-
-/// What a request brought.
-class CorrespondentsUpdate extends Equatable {
-  const CorrespondentsUpdate(this.arrived, {this.all});
-
-  final List<Correspondent> arrived;
-
-  /// The IDs of all that exist, when the whole list has been retrieved.
-  final Set<int>? all;
-
-  @override
-  List<Object?> get props => [arrived, all];
-
-  @override
-  bool get stringify => false;
-}
+typedef CorrespondentsUpdate = ListUpdate<Correspondent>;
 
 /// The correspondents of an account.
 class CorrespondentsRepository {
@@ -98,36 +66,20 @@ class CorrespondentsRepository {
     }
     yield CorrespondentsUpdate(first.items);
 
-    for (var attempt = 1; attempt <= _attempts; attempt++) {
-      final all = <int>{};
-      var changed = false;
-      int? count;
-      for (var number = 1, more = true; more; number++) {
-        final ResultPage<Correspondent> page;
-        try {
-          page = await _page(
-            number,
-            pageSize: _pageSize,
-            // The server has no fixed order for equal counts or dates.
-            ordering: _ordering(const CorrespondentSort()),
-            cancel: cancel,
-          );
-        } on NotFoundException {
-          if (number == 1) rethrow;
-          changed = true;
-          break;
-        }
-        await _save(page.items);
-        all.addAll(_ids(page.items));
-        changed = changed || (count ??= page.count) != page.count;
-        more = page.hasNext;
-        if (!more && !changed && all.length == count) {
-          await _finish(all);
-          yield CorrespondentsUpdate(page.items, all: all);
-          return;
-        }
-        yield CorrespondentsUpdate(page.items);
-      }
+    await for (final update in readWholeList(
+      page: (number) => _page(
+        number,
+        pageSize: _pageSize,
+        // The server has no fixed order for equal counts or dates.
+        ordering: _ordering(const CorrespondentSort()),
+        cancel: cancel,
+      ),
+      idOf: (item) => item.id,
+    )) {
+      await _save(update.arrived);
+      if (update.all case final all?) await _finish(all);
+      yield update;
+      if (update.all != null) return;
     }
     await _database.setSetting(_completeSetting, null);
   }

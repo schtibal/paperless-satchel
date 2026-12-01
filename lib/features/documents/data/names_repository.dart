@@ -43,6 +43,23 @@ class NamesRepository {
       (await _saved({id}))[id] ??
       (await correspondents({id}, cancel: cancel))[id];
 
+  /// The name of a tag, in the same way.
+  Future<String?> tag(int id, {Future<void>? cancel}) async =>
+      await _savedTag(id) ?? (await tags({id}, cancel: cancel))[id]?.name;
+
+  Future<String?> _savedTag(int id) async {
+    final database = _database;
+    if (database == null) return null;
+    try {
+      final query = database.select(database.knownTags)
+        ..where((row) => row.id.equals(id));
+      return (await query.getSingleOrNull())?.name;
+    } on Object {
+      // The server has it too.
+      return null;
+    }
+  }
+
   Future<Map<int, String>> _saved(Set<int> ids) async {
     final database = _database;
     if (database == null) return const {};
