@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/features/correspondents/domain/correspondent.dart';
 import 'package:paperless_satchel/features/documents/domain/document_tag.dart';
+import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/features/search/presentation/search_results.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 import 'package:paperless_satchel/shared/whole_list_notifier.dart';
@@ -176,6 +179,17 @@ void main() {
         expect(find.text('Document 1'), findsOneWidget);
       });
     }
+  });
+
+  testWidgets('documents found before an error are not shown', (tester) async {
+    await pump(tester);
+    server.instead = (_) => answer(500, '{}');
+    ProviderScope.containerOf(tester.element(find.byType(_Page))).invalidate(
+      documentsNotifierProvider(const DocumentsQuery('a', text: 'document')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.documentsErrorOther), findsOneWidget);
+    expect(find.text('Document 1'), findsNothing);
   });
 
   group('typing', () {

@@ -114,11 +114,17 @@ void main() {
       await search(tester, const Size(800, 400), 'document 11');
       tester.setWindow(const Size(400, 800));
       await tester.pumpAndSettle();
+      bool focused() => tester
+          .widget<EditableText>(find.byType(EditableText))
+          .focusNode
+          .hasFocus;
       expect(find.text('document 11'), findsOneWidget);
       expect(find.byType(SearchResults), findsOneWidget);
+      expect(focused(), isTrue);
       tester.setWindow(const Size(800, 400));
       await tester.pumpAndSettle();
       expect(find.text('document 11'), findsOneWidget);
+      expect(focused(), isTrue);
     });
   });
 

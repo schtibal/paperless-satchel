@@ -56,6 +56,13 @@ void main() {
       ],
     ),
     (
+      'another count that fits',
+      [
+        page([1, 2], 4, more: true),
+        page([3, 4], 3),
+      ],
+    ),
+    (
       'one twice',
       [
         page([1, 2], 3, more: true),

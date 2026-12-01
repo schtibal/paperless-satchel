@@ -69,8 +69,6 @@ class DocumentsPage extends ConsumerStatefulWidget {
 class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   final _scrolling = DocumentsScrollController();
 
-  /// Keeps the box, with its focus, when the layout changes.
-  final _box = GlobalKey();
   final _input = TextEditingController();
   final _inputFocus = FocusNode();
 
@@ -169,7 +167,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   /// The search box is always there if [width] has room for it.
   AppBar _bar(AppLocalizations l10n, DocumentsView? view, double width) {
     final room = width >= wideWidth;
-    final box = SearchBox(key: _box, controller: _input, focus: _inputFocus);
+    final box = SearchBox(controller: _input, focus: _inputFocus);
     if (_searching && !room) {
       return AppBar(
         leading: IconButton(
