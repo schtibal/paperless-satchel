@@ -7,7 +7,7 @@ import 'package:paperless_satchel/features/documents/domain/documents_query.dart
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_viewer.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_paths.dart';
-import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/shared/page_message.dart';
@@ -48,9 +48,9 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
   @override
   Widget build(BuildContext context) {
     final document = ref
-        .watch(documentsProvider(_query))
+        .watch(documentsNotifierProvider(_query))
         .value
-        ?.items
+        ?.documents
         .where((document) => document.id == widget.documentId)
         .firstOrNull;
 
@@ -138,8 +138,8 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
   Widget _content() {
     return DocumentsState(
       query: _query,
-      builder: (context, documents) {
-        final document = documents
+      builder: (context, list) {
+        final document = list.documents
             .where((document) => document.id == widget.documentId)
             .firstOrNull;
         if (document == null) {

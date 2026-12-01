@@ -48,6 +48,8 @@ void main() {
     expect(url.path, '/api/documents/');
     expect(url.queryParameters['page'], '2');
     expect(url.queryParameters['page_size'], '25');
+    // The ID is for those that were added at the same time.
+    expect(url.queryParameters['ordering'], '-added,-id');
     expect(url.queryParameters['fields']!.split(','), {
       'id',
       'title',

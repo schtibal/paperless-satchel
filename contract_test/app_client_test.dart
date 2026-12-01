@@ -92,6 +92,74 @@ void main() {
       expect(titles, contains('領収書 2026年3月'));
     });
 
+    test('are there once, and the last added first', () async {
+      final ids = <int>[];
+      for (var number = 1; number <= 3; number++) {
+        final page = await repository.page(number, pageSize: 5);
+        ids.addAll([for (final document in page.items) document.id]);
+      }
+      final all = expectStatus(
+        await readerApi.get('documents/', {'page_size': '100'}),
+        200,
+      ).results;
+      final added = {
+        for (final document in all)
+          document['id']! as int: DateTime.parse('${document['added']}'),
+      };
+      expect(added, hasLength(readerDocumentCount));
+      expect(
+        ids,
+        added.keys.toList()..sort((a, b) => added[b]!.compareTo(added[a]!)),
+      );
+    });
+
+    test('follow the time they were added, also between pages', () async {
+      final made = <int>{};
+      addTearDown(() async {
+        for (final id in made) {
+          await adminApi.delete('documents/$id/');
+        }
+      });
+      for (var number = 1; number <= 4; number++) {
+        made.add(
+          await adminApi.upload(
+            'added-$number.pdf',
+            buildPdf(
+              title: 'Added $number',
+              pages: [
+                ['Uploaded by a contract test.', '$number'],
+              ],
+            ),
+            fields: {
+              'title': ['Added $number'],
+              // The other way around.
+              'created': ['2027-01-0${5 - number}'],
+            },
+          ),
+        );
+      }
+      final documents = DocumentsRepository(clientWith(adminApi.token));
+      for (final size in [1, 2, 3, 100]) {
+        final found = <int>[];
+        for (var number = 1; found.length < made.length; number++) {
+          final page = await documents.page(number, pageSize: size);
+          found.addAll([
+            for (final document in page.items)
+              if (made.contains(document.id)) document.id,
+          ]);
+          if (!page.hasNext) break;
+        }
+        expect(found, made.toList().reversed, reason: 'pages of $size');
+      }
+    });
+
+    test('have no page after the last', () async {
+      await expectLater(
+        repository.page(4, pageSize: 5),
+        throwsA(isA<NotFoundException>()),
+      );
+    });
+
     test('have their details', () async {
       final page = await repository.page(1, pageSize: 100);
       final bill = page.items.firstWhere(

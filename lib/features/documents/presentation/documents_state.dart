@@ -2,9 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/network/api_errors.dart';
-import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
-import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/shared/page_message.dart';
 
@@ -13,13 +12,12 @@ class DocumentsState extends ConsumerWidget {
   const DocumentsState({required this.query, required this.builder, super.key});
 
   final DocumentsQuery query;
-  final Widget Function(BuildContext context, List<DocumentSummary> documents)
-  builder;
+  final Widget Function(BuildContext context, DocumentsList list) builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = documentsProvider(query);
+    final provider = documentsNotifierProvider(query);
     final state = ref.watch(provider);
 
     if (state.isLoading) {
@@ -37,6 +35,6 @@ class DocumentsState extends ConsumerWidget {
         onRetry: () => ref.invalidate(provider),
       );
     }
-    return builder(context, state.requireValue.items);
+    return builder(context, state.requireValue);
   }
 }

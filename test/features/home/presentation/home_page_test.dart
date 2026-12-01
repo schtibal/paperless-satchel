@@ -71,7 +71,7 @@ void main() {
     await pump(tester, tablet);
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
-    final grid = find.byType(GridView);
+    final grid = find.byType(SliverGrid);
     final boxes = tester.widgetList<ColoredBox>(
       find.descendant(of: grid, matching: find.byType(ColoredBox)),
     );

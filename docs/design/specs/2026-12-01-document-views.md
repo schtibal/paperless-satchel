@@ -5,6 +5,7 @@ Plan: [document views](../plans/2026-12-01-document-views.md).
 Findings: [document views](../findings/2026-12-01-document-views.md).
 Changes a decision of [navigation](2026-11-30-navigation.md): the width alone no longer decides how
 the browser looks. Names also come from the device since [correspondents](2026-12-01-correspondents.md).
+How names are kept, and shown while on the way, was changed by [more documents](2026-12-01-more-documents.md).
 
 ## Why
 

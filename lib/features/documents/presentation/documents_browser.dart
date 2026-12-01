@@ -7,10 +7,16 @@ import 'package:paperless_satchel/features/documents/domain/documents_view.dart'
 import 'package:paperless_satchel/features/documents/presentation/document_items.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_names.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_places.dart';
+import 'package:paperless_satchel/features/documents/presentation/document_rows.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_footer.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 
 const _cardWidth = 240.0;
 const _cardSpacing = 16.0;
 const _gridPadding = EdgeInsets.fromLTRB(24, 8, 24, 24);
+
+/// More documents are fetched when fewer windows than this are left.
+const _windowsAhead = 3;
 
 /// Lets the browser say where a view starts. Stays the same when the view
 /// changes, so that the page can offer it to the system.
@@ -28,23 +34,31 @@ class DocumentsScrollController extends ScrollController {
 class DocumentsBrowser extends StatefulWidget {
   const DocumentsBrowser({
     required this.accountId,
-    required this.documents,
+    required this.list,
     required this.names,
     required this.view,
     required this.controller,
     required this.onOpen,
+    required this.onMore,
+    required this.onRetry,
     super.key,
   });
 
   final String accountId;
 
-  /// At least one.
-  final List<DocumentSummary> documents;
+  /// At least one document.
+  final DocumentsList list;
 
   final DocumentNames names;
   final DocumentsView view;
   final DocumentsScrollController controller;
   final void Function(DocumentSummary document) onOpen;
+
+  /// Called when the end comes near. Can be called again before there are more.
+  final VoidCallback onMore;
+
+  /// Tries again after a failure to fetch more.
+  final VoidCallback onRetry;
 
   @override
   State<DocumentsBrowser> createState() => _DocumentsBrowserState();
@@ -57,6 +71,8 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
 
   DocumentsView? _view;
   DocumentPlaces? _places;
+
+  bool _checkPlanned = false;
 
   /// Another one is another widget, which starts at its own place.
   int _generation = 0;
@@ -76,6 +92,7 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
   }
 
   void _onScroll() {
+    _planCheck();
     final places = _places;
     final positions = widget.controller.positions;
     if (places == null || positions.length != 1) return;
@@ -84,20 +101,38 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
     _hidden = max(0, offset - places.offsetOf(_top));
   }
 
+  /// Asks for more after this frame, if the end is near. Not at once, because the
+  /// list can be in the middle of its layout.
+  void _planCheck() {
+    if (_checkPlanned || !widget.list.hasMore) return;
+    _checkPlanned = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkPlanned = false;
+      if (!mounted) return;
+      final positions = widget.controller.positions;
+      if (positions.length != 1) return;
+      final position = positions.single;
+      if (position.extentAfter < _windowsAhead * position.viewportDimension) {
+        widget.onMore();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        _planCheck();
         final bottom = MediaQuery.paddingOf(context).bottom;
         switch (widget.view) {
           case DocumentsView.list:
             final metrics = DocumentRowMetrics.of(context);
             final places = RowPlaces([
-              for (final document in widget.documents)
+              for (final document in widget.list.documents)
                 metrics.height(
                   hasCorrespondent:
                       widget.names.correspondentOf(document) != null,
-                  hasTags: widget.names.tagsOf(document) != null,
+                  hasTags: widget.names.hasTags(document),
                 ),
             ], bottom: bottom);
             _keepPlace(places, constraints.maxHeight);
@@ -113,7 +148,7 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
           case DocumentsView.compact:
             final height = DocumentCompactRow.height(context);
             final places = RowPlaces(
-              List.filled(widget.documents.length, height),
+              List.filled(widget.list.documents.length, height),
               bottom: bottom,
             );
             _keepPlace(places, constraints.maxHeight);
@@ -127,7 +162,7 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
           case DocumentsView.thumbnails:
             final width = constraints.maxWidth - _gridPadding.horizontal;
             final places = GridPlaces(
-              count: widget.documents.length,
+              count: widget.list.documents.length,
               columns: max(1, (width / (_cardWidth + _cardSpacing)).ceil()),
               height: DocumentCard.height(context),
               spacing: _cardSpacing,
@@ -166,37 +201,49 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
   Widget _rows(
     RowPlaces places,
     Widget Function(DocumentSummary document, VoidCallback onTap) row,
-  ) => ListView.builder(
-    key: ValueKey(_generation),
-    controller: widget.controller,
-    padding: EdgeInsets.only(bottom: places.bottom),
-    itemCount: places.count,
-    itemExtentBuilder: (index, _) =>
-        index < places.count ? places.heightOf(index) : null,
-    itemBuilder: (context, index) {
-      final document = widget.documents[index];
-      return row(document, () => widget.onOpen(document));
-    },
+  ) => _scrollView(
+    bottom: places.bottom,
+    documents: DocumentRows(
+      places: places,
+      itemBuilder: (context, index) {
+        final document = widget.list.documents[index];
+        return row(document, () => widget.onOpen(document));
+      },
+    ),
   );
 
-  Widget _grid(GridPlaces places) => GridView.builder(
-    key: ValueKey(_generation),
-    controller: widget.controller,
-    padding: _gridPadding.copyWith(bottom: places.bottom),
-    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: places.columns,
-      mainAxisExtent: places.height,
-      mainAxisSpacing: places.spacing,
-      crossAxisSpacing: _cardSpacing,
+  Widget _grid(GridPlaces places) => _scrollView(
+    bottom: places.bottom,
+    documents: SliverPadding(
+      padding: _gridPadding.copyWith(bottom: 0),
+      sliver: SliverGrid.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: places.columns,
+          mainAxisExtent: places.height,
+          mainAxisSpacing: places.spacing,
+          crossAxisSpacing: _cardSpacing,
+        ),
+        itemCount: places.count,
+        itemBuilder: (context, index) {
+          final document = widget.list.documents[index];
+          return DocumentCard(
+            accountId: widget.accountId,
+            document: document,
+            onTap: () => widget.onOpen(document),
+          );
+        },
+      ),
     ),
-    itemCount: places.count,
-    itemBuilder: (context, index) {
-      final document = widget.documents[index];
-      return DocumentCard(
-        accountId: widget.accountId,
-        document: document,
-        onTap: () => widget.onOpen(document),
-      );
-    },
   );
+
+  Widget _scrollView({required Widget documents, required double bottom}) =>
+      CustomScrollView(
+        key: ValueKey(_generation),
+        controller: widget.controller,
+        slivers: [
+          documents,
+          DocumentsFooter(list: widget.list, onRetry: widget.onRetry),
+          SliverPadding(padding: EdgeInsets.only(bottom: bottom)),
+        ],
+      );
 }

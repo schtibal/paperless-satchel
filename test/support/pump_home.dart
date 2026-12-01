@@ -16,6 +16,7 @@ import 'fake_accounts.dart';
 import 'fake_correspondents.dart';
 import 'fake_device_auth.dart';
 import 'fake_documents.dart';
+import 'fake_documents_server.dart';
 import 'fake_lock.dart';
 import 'fake_pdf_view.dart';
 import 'fake_start.dart';
@@ -28,7 +29,11 @@ typedef Home = ({FakeStart start, FakeLock lock, GoRouter router});
 extension PumpHome on WidgetTester {
   /// Shows the whole app in a window of [size], logged in to account a.
   /// There is an account b too.
-  Future<Home> pumpHome(Size size, {FakeCorrespondents? correspondents}) async {
+  Future<Home> pumpHome(
+    Size size, {
+    FakeCorrespondents? correspondents,
+    FakeDocumentsServer? documents,
+  }) async {
     setWindow(size);
     final start = FakeStart(LoggedIn(fakeAccount('a')));
     final lock = FakeLock();
@@ -40,7 +45,7 @@ extension PumpHome on WidgetTester {
           () =>
               FakeAccounts([fakeStatus('a'), fakeStatus('b')], selectedId: 'a'),
         ),
-        documentsOverride(),
+        if (documents == null) documentsOverride() else documents.override,
         ...namesOverrides(),
         correspondentsOverride(correspondents),
         viewsOverride(),

@@ -255,6 +255,10 @@
   "@documentsErrorOther": {
     "description": "Shown instead of documents when loading them failed for another reason."
   },
+  "moreDocumentsError": "More documents could not be loaded.",
+  "@moreDocumentsError": {
+    "description": "Shown after the documents that have been loaded, above a button to try again."
+  },
   "documentsViewButton": "View: {view}",
   "@documentsViewButton": {
     "description": "Button that lets the user choose how documents are shown.",

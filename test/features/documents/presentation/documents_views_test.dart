@@ -59,9 +59,9 @@ void main() {
       names++;
       return fakeCorrespondents;
     }),
-    documentTagsProvider.overrideWith((ref, id) async {
+    documentTagsProvider.overrideWith((ref, id) async* {
       names++;
-      return fakeTags;
+      yield fakeTags;
     }),
     thumbnailProvider.overrideWith((ref, key) {
       thumbnails++;
@@ -106,16 +106,16 @@ void main() {
     switch (view) {
       case DocumentsView.list:
         expect(find.byType(Thumbnail), findsNothing);
-        expect(find.byType(GridView), findsNothing);
+        expect(find.byType(SliverGrid), findsNothing);
         expect(find.text('Northwind Energy'), findsOneWidget);
         expect(find.text('Tax'), findsOneWidget);
       case DocumentsView.compact:
         expect(find.byType(Thumbnail), findsWidgets);
-        expect(find.byType(GridView), findsNothing);
+        expect(find.byType(SliverGrid), findsNothing);
         expect(find.text('Northwind Energy'), findsNothing);
       case DocumentsView.thumbnails:
         expect(find.byType(Thumbnail), findsWidgets);
-        expect(find.byType(GridView), findsOneWidget);
+        expect(find.byType(SliverGrid), findsOneWidget);
         expect(find.text('Northwind Energy'), findsNothing);
     }
   }

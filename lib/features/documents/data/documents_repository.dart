@@ -25,6 +25,9 @@ class DocumentsRepository {
       // Otherwise the list has the text of every document.
       query: {
         'fields': DocumentSummaryDto.fields.join(','),
+        // The last added first. The ID is for those added at the same time, which
+        // would have no fixed order.
+        'ordering': '-added,-id',
         if (correspondentId != null) 'correspondent__id': '$correspondentId',
       },
       cancel: cancel,

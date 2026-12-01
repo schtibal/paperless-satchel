@@ -7,6 +7,7 @@ import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
+import 'package:paperless_satchel/features/documents/presentation/document_rows.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/paper.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
@@ -55,14 +56,14 @@ void main() {
 
   testWidgets('is a list in a narrow window', (tester) async {
     await pump(tester);
-    expect(find.byType(GridView), findsNothing);
-    expect(find.byType(ListView), findsOneWidget);
+    expect(find.byType(SliverGrid), findsNothing);
+    expect(find.byType(DocumentRows), findsOneWidget);
   });
 
   testWidgets('is a grid in a wide window', (tester) async {
     await pump(tester, size: tablet);
-    expect(find.byType(GridView), findsOneWidget);
-    expect(find.byType(ListView), findsNothing);
+    expect(find.byType(SliverGrid), findsOneWidget);
+    expect(find.byType(DocumentRows), findsNothing);
   });
 
   testWidgets('says that it loads', (tester) async {
@@ -142,7 +143,7 @@ void main() {
         size: size,
         documents: () => [for (var i = 0; i < 40; i++) ...fakeDocuments],
       );
-      final scrollable = find.byType(size == phone ? ListView : GridView);
+      final scrollable = find.byType(CustomScrollView);
       await tester.drag(scrollable, const Offset(0, -20000));
       await tester.pumpAndSettle();
       expect(

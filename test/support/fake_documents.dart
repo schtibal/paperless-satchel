@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
-import 'package:paperless_satchel/core/network/result_page.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/domain/document_tag.dart';
-import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/features/documents/presentation/names_provider.dart';
 
 /// Documents for tests.
@@ -47,14 +47,28 @@ final fakeDocumentText = {
 /// The documents of every account.
 Override documentsOverride([
   FutureOr<List<DocumentSummary>> Function()? documents,
-]) => documentsProvider.overrideWith((ref, _) async {
-  final items = await (documents ?? () => fakeDocuments)();
-  return ResultPage(items: items, count: items.length, hasNext: false);
-});
+]) => documentsNotifierProvider.overrideWith2(
+  (query) => FakeDocuments(query, documents ?? () => fakeDocuments),
+);
+
+/// Has the documents that a test gives it, and no more.
+class FakeDocuments extends DocumentsNotifier {
+  FakeDocuments(super.query, this._documents);
+
+  final FutureOr<List<DocumentSummary>> Function() _documents;
+
+  @override
+  Future<DocumentsList> build() async =>
+      DocumentsList(documents: await _documents());
+
+  /// Has these from now on, as after another page.
+  void show(List<DocumentSummary> documents) =>
+      state = AsyncData(DocumentsList(documents: documents));
+}
 
 /// The correspondents in the documents of every account.
 Override correspondentNamesOverride([
-  FutureOr<Map<int, String>> Function()? names,
+  FutureOr<Map<int, String?>> Function()? names,
 ]) => correspondentNamesProvider.overrideWith(
   (ref, _) => Stream.fromFuture(() async {
     return (names ?? () => fakeCorrespondents)();
@@ -64,7 +78,7 @@ Override correspondentNamesOverride([
 /// The names in the documents of every account.
 List<Override> namesOverrides() => [
   correspondentNamesOverride(),
-  documentTagsProvider.overrideWith((ref, _) async => fakeTags),
+  documentTagsProvider.overrideWith((ref, _) => Stream.value(fakeTags)),
   correspondentNameProvider.overrideWith(
     (ref, key) async => fakeCorrespondents[key.correspondentId],
   ),

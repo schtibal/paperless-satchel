@@ -8,7 +8,7 @@ import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
-import 'package:paperless_satchel/features/documents/presentation/documents_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 
 import '../../../support/fake_http_client.dart';
 
@@ -40,12 +40,15 @@ void main() {
       '"modified":"2026-11-30T13:04:09.798525Z",'
       '"correspondent":null,"tags":[]}]}',
     );
-    container.listen(documentsProvider(const DocumentsQuery('a')), (_, _) {});
+    container.listen(
+      documentsNotifierProvider(const DocumentsQuery('a')),
+      (_, _) {},
+    );
     final page = await container.read(
-      documentsProvider(const DocumentsQuery('a')).future,
+      documentsNotifierProvider(const DocumentsQuery('a')).future,
     );
 
-    expect(page.items.single.title, 'Bill');
+    expect(page.documents.single.title, 'Bill');
     final url = fake.requests.single.url;
     expect(url.path, '/a/api/documents/');
     expect(url.queryParameters['page'], '1');
@@ -55,8 +58,8 @@ void main() {
   test('can be those of a correspondent', () async {
     fake.answer = (_) => answer(200, '{"count":0,"next":null,"results":[]}');
     const query = DocumentsQuery('a', correspondentId: 3);
-    container.listen(documentsProvider(query), (_, _) {});
-    await container.read(documentsProvider(query).future);
+    container.listen(documentsNotifierProvider(query), (_, _) {});
+    await container.read(documentsNotifierProvider(query).future);
     final parameters = fake.requests.single.url.queryParameters;
     expect(parameters['correspondent__id'], '3');
     expect(parameters['page'], '1');
@@ -64,9 +67,14 @@ void main() {
 
   test('does not try again by itself', () async {
     fake.answer = (_) => answer(500, '{}');
-    container.listen(documentsProvider(const DocumentsQuery('a')), (_, _) {});
+    container.listen(
+      documentsNotifierProvider(const DocumentsQuery('a')),
+      (_, _) {},
+    );
     await expectLater(
-      container.read(documentsProvider(const DocumentsQuery('a')).future),
+      container.read(
+        documentsNotifierProvider(const DocumentsQuery('a')).future,
+      ),
       throwsA(isA<ServerErrorException>()),
     );
     await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -76,7 +84,7 @@ void main() {
   test('is cancelled when nobody looks any more', () async {
     fake.answer = (_) => Completer<http.StreamedResponse>().future;
     final looking = container.listen(
-      documentsProvider(const DocumentsQuery('a')),
+      documentsNotifierProvider(const DocumentsQuery('a')),
       (_, _) {},
     );
     await pumpEventQueue();

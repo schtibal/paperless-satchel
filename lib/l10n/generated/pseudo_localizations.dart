@@ -223,6 +223,10 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
       '[Ţĥé ðöçûméñţš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~]';
 
   @override
+  String get moreDocumentsError =>
+      '[Möŕé ðöçûméñţš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~]';
+
+  @override
   String documentsViewButton(String view) {
     return '[Vîéŵ: $view ~~~]';
   }
