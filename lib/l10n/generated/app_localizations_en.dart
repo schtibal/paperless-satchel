@@ -594,5 +594,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filteredByUnknownCorrespondent => 'One correspondent';
 
   @override
+  String get searchTags => 'Search tags';
+
+  @override
+  String tagDocuments(String name) {
+    return 'Documents with the tag $name';
+  }
+
+  @override
+  String tagWithCount(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents',
+      one: '1 document',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String get showTagCloud => 'Show as tag cloud';
+
+  @override
+  String get showTagList => 'Show as list';
+
+  @override
+  String get noTags => 'There are no tags.';
+
+  @override
+  String get tagsErrorConnection =>
+      'The server cannot be reached. Check your network, or try again later.';
+
+  @override
+  String get tagsErrorOther => 'The tags could not be loaded.';
+
+  @override
+  String get tagsOffline =>
+      'The server cannot be reached. These tags were saved on this device.';
+
+  @override
+  String get tagsOfflineIncomplete =>
+      'The server cannot be reached. These tags were saved on this device. There may be more.';
+
+  @override
+  String get tagsNotUpdated => 'The tags could not be updated.';
+
+  @override
   String get removeFilter => 'Remove filter';
 }
