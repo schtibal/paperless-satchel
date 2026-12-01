@@ -40,6 +40,8 @@ of the documents of a correspondent, and two that guard what was there (another 
 documents, and the state before it is started). Three expectations of the state tests were wrong and were
 corrected. 25 deliberate faults in the code were all caught. One of them, leaving out
 `last_correspondence`, was also caught by three contract tests.
+The test for the filter above the keyboard passed at first, because it lacked the status bar. With it, it fails
+when the buttons are put back below the part that scrolls.
 
 ## Checked by hand
 
