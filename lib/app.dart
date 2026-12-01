@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/app_router.dart';
 import 'package:paperless_satchel/core/theme.dart';
+import 'package:paperless_satchel/features/lock/presentation/lock_gate.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/l10n/pseudo_locale.dart';
 
@@ -20,6 +21,8 @@ class SatchelApp extends ConsumerWidget {
 
     return MaterialApp.router(
       routerConfig: ref.watch(appRouterProvider),
+      // Around the navigator, so that dialogs are locked too.
+      builder: (_, child) => LockGate(child: child!),
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,

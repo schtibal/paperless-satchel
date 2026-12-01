@@ -127,6 +127,13 @@ class AccountStore {
 
   Future<String?> selectedId() => _inTurn(() => _app.setting(_selectedSetting));
 
+  /// A setting of the app, which belongs to no account.
+  Future<String?> setting(String name) => _inTurn(() => _app.setting(name));
+
+  /// Saves a setting of the app, or deletes it when [value] is null.
+  Future<void> setSetting(String name, String? value) =>
+      _inTurn(() => _app.setSetting(name, value));
+
   Future<void> select(String id) => _inTurn(() async {
     await _row(id);
     await _app.setSetting(_selectedSetting, id);

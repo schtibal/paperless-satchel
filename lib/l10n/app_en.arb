@@ -322,5 +322,97 @@
   "documentCreatedLabel": "Created",
   "@documentCreatedLabel": {
     "description": "Label of the date in the details of a document."
+  },
+  "lockTitle": "Paperless Satchel is locked",
+  "@lockTitle": {
+    "description": "Title of the page that covers the locked app."
+  },
+  "unlock": "Unlock",
+  "@unlock": {
+    "description": "Button that prompts for a face, a fingerprint or the screen lock of the device, and title of that prompt."
+  },
+  "unlockReason": "Unlock Paperless Satchel",
+  "@unlockReason": {
+    "description": "Says what the prompt for a face, a fingerprint or the screen lock is for."
+  },
+  "unlockFailed": "The app was not unlocked. Try again.",
+  "@unlockFailed": {
+    "description": "Shown on the locked page after a prompt that failed or was cancelled."
+  },
+  "lockUnavailable": "This device has no screen lock, so the app cannot be unlocked. Set one up in the settings of the device, then try again. Your data is kept.",
+  "@lockUnavailable": {
+    "description": "Shown on the locked page when the device has no screen lock any more."
+  },
+  "lockSwitch": "Lock the app",
+  "@lockSwitch": {
+    "description": "Switch that turns on the lock of the app."
+  },
+  "lockSwitchText": "Asks for your fingerprint, your face or the screen lock of this device",
+  "@lockSwitchText": {
+    "description": "Below the switch that turns on the lock of the app."
+  },
+  "lockNotTurnedOn": "The lock was not turned on.",
+  "@lockNotTurnedOn": {
+    "description": "Message after a prompt that failed or was cancelled when turning on the lock."
+  },
+  "settingNotSaved": "The setting could not be saved.",
+  "@settingNotSaved": {
+    "description": "Message after a setting could not be stored."
+  },
+  "lockNeedsScreenLock": "To lock the app, set up a screen lock in the settings of the device.",
+  "@lockNeedsScreenLock": {
+    "description": "Shown on the settings page instead of the lock, on a device without a screen lock."
+  },
+  "lockWhen": "When to require unlocking",
+  "@lockWhen": {
+    "description": "Label of the slider for when the app asks to be unlocked."
+  },
+  "lockOnActivate": "On activate",
+  "@lockOnActivate": {
+    "description": "When to require unlocking: whenever the app comes back from the background, and when it starts."
+  },
+  "lockOnStartup": "On startup",
+  "@lockOnStartup": {
+    "description": "When to require unlocking: when the app starts."
+  },
+  "lockAfterMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@lockAfterMinutes": {
+    "description": "When to require unlocking: after the app was hidden for this time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockAfterHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@lockAfterHours": {
+    "description": "When to require unlocking: after the app was hidden for this time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockAfterDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@lockAfterDays": {
+    "description": "When to require unlocking: after the app was hidden for this time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockAfterWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@lockAfterWeeks": {
+    "description": "When to require unlocking: after the app was hidden for this time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockNever": "Never",
+  "@lockNever": {
+    "description": "When to require unlocking: not at all."
   }
 }

@@ -8,6 +8,7 @@ import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_routes.dart';
 import 'package:paperless_satchel/features/home/presentation/home_routes.dart';
 import 'package:paperless_satchel/features/login/presentation/login_routes.dart';
+import 'package:paperless_satchel/features/settings/presentation/settings_routes.dart';
 import 'package:paperless_satchel/features/startup/presentation/startup_routes.dart';
 
 /// The navigator of the whole window.
@@ -21,7 +22,13 @@ final appRoutesProvider = Provider<List<RouteBase>>((ref) {
   return [
     ...startupRoutes,
     ...loginRoutes(root),
-    homeRoute(documentsRoute([...menuEntryRoutes, addAccountRoute(root)])),
+    homeRoute(
+      documentsRoute([
+        ...menuEntryRoutes,
+        settingsRoute,
+        addAccountRoute(root),
+      ]),
+    ),
   ];
 });
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 /// The entries of the main menu, in order.
@@ -11,7 +12,7 @@ enum MenuEntry {
   correspondents('correspondents', Icons.person_outline),
   types('types', Icons.view_agenda_outlined),
   storage('storage', Icons.folder_outlined),
-  settings('settings', Icons.tune);
+  settings(AppPaths.settings, Icons.tune);
 
   const MenuEntry(this.path, this.icon);
 

@@ -13,6 +13,9 @@ abstract final class AppPaths {
   /// The part after the first page of a state, where the user can add an account.
   static const addAccount = 'add';
 
+  /// The part below an account that shows the settings.
+  static const settings = 'settings';
+
   /// The part below an account that its documents are below.
   static const documents = 'documents';
 

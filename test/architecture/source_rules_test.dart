@@ -53,6 +53,28 @@ void main() {
     });
   });
 
+  group('device authentication', () {
+    const uri = 'package:local_auth/local_auth.dart';
+
+    test('is in one file', () {
+      expect(_rules(_page, "import '$uri';"), ['one-device-auth']);
+      expect(
+        _rules(
+          'lib/core/lock/other.dart',
+          "import 'package:local_auth_android/local_auth_android.dart';",
+        ),
+        ['one-device-auth'],
+      );
+    });
+
+    test('may be in that file', () {
+      expect(
+        _rules('lib/core/lock/device_auth.dart', "import '$uri';"),
+        isEmpty,
+      );
+    });
+  });
+
   group('presentation', () {
     test('must not import a DTO', () {
       const source = "import '$_features/inbox/data/inbox_dto.dart';";
