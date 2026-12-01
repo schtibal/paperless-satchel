@@ -11,12 +11,16 @@ import 'package:paperless_satchel/core/accounts/account.dart';
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/account_store.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
+import 'package:paperless_satchel/core/lock/device_auth.dart';
+import 'package:paperless_satchel/core/lock/lock_notifier.dart';
+import 'package:paperless_satchel/core/lock/lock_period.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/app_directories.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/home/presentation/home_page.dart';
+import 'package:paperless_satchel/features/lock/presentation/lock_page.dart';
 import 'package:paperless_satchel/features/login/presentation/add_account_page.dart';
 import 'package:paperless_satchel/features/login/presentation/login_page.dart';
 import 'package:paperless_satchel/features/startup/presentation/loading_page.dart';
@@ -29,6 +33,7 @@ import 'support/fake_accounts.dart';
 import 'support/fake_app_directories.dart';
 import 'support/fake_documents.dart';
 import 'support/fake_http_client.dart';
+import 'support/fake_lock.dart';
 import 'support/fake_secret_store.dart';
 import 'support/fake_start.dart';
 import 'support/pump_app.dart';
@@ -55,6 +60,10 @@ void main() {
   }
 
   group('the app', () {
+    late FakeLock lock;
+
+    setUp(() => lock = FakeLock());
+
     Future<void> pumpHome(WidgetTester tester, {bool pseudo = false}) async {
       await pump(tester, [
         startNotifierProvider.overrideWith(
@@ -64,9 +73,22 @@ void main() {
           () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
         ),
         documentsOverride(),
+        lockNotifierProvider.overrideWith(() => lock),
       ], pseudo: pseudo);
       await tester.pumpAndSettle();
     }
+
+    testWidgets('shows nothing while it is locked', (tester) async {
+      lock = FakeLock(
+        const AppLockState(period: LockPeriod.onStartup, locked: true),
+      )..result = AuthResult.failed;
+      await pumpHome(tester);
+      expect(find.byType(LockPage), findsOneWidget);
+      expect(find.byType(HomePage), findsNothing);
+      lock.become(const AppLockState(period: LockPeriod.onStartup));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomePage), findsOneWidget);
+    });
 
     MaterialApp app(WidgetTester tester) =>
         tester.widget<MaterialApp>(find.byType(MaterialApp));
@@ -125,6 +147,7 @@ void main() {
         await pump(tester, [
           startNotifierProvider.overrideWith(() => FakeStart(state)),
           accountsNotifierProvider.overrideWith(() => FakeAccounts([])),
+          lockNotifierProvider.overrideWith(() => lock),
         ]);
         await tester.pump(const Duration(seconds: 1));
         expect(find.byType(page), findsOneWidget);

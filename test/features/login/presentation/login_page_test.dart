@@ -4,13 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
+import 'package:paperless_satchel/core/lock/device_auth.dart';
+import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
+import 'package:paperless_satchel/features/lock/presentation/lock_switch.dart';
 import 'package:paperless_satchel/features/login/presentation/login_form.dart';
 import 'package:paperless_satchel/features/login/presentation/login_page.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
+import '../../../support/fake_device_auth.dart';
+import '../../../support/fake_lock.dart';
 import '../../../support/fake_start.dart';
 import '../../../support/layouts.dart';
 import '../../../support/pump_app.dart';
@@ -23,6 +28,8 @@ void main() {
     accountsNotifierProvider.overrideWith(
       () => FakeAccounts([fakeStatus('a', loggedIn: false)], selectedId: 'a'),
     ),
+    lockNotifierProvider.overrideWith(FakeLock.new),
+    deviceAuthProvider.overrideWithValue(FakeDeviceAuth()),
   ];
 
   testWidgets('shows which account to log in to again', (tester) async {
@@ -50,6 +57,18 @@ void main() {
     expect(find.text(_l10n.loginAgain), findsNothing);
   });
 
+  testWidgets('offers to lock the app', (tester) async {
+    await tester.pumpApp(
+      const LoginPage(),
+      overrides: overrides(const LoginNeeded(null)),
+    );
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isFalse,
+    );
+    expect(find.byType(LockSwitch), findsOneWidget);
+  });
+
   testWidgets('has a new form for another account', (tester) async {
     final start = FakeStart(LoginNeeded(fakeAccount('a')));
     await tester.pumpApp(
@@ -57,6 +76,8 @@ void main() {
       overrides: [
         startNotifierProvider.overrideWith(() => start),
         accountsNotifierProvider.overrideWith(() => FakeAccounts([])),
+        lockNotifierProvider.overrideWith(FakeLock.new),
+        deviceAuthProvider.overrideWithValue(FakeDeviceAuth()),
       ],
     );
     await tester.enterText(find.byType(TextField).last, 'secret');

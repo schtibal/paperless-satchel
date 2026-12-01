@@ -278,4 +278,95 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
 
   @override
   String get documentCreatedLabel => '[Çŕéåţéð ~~~]';
+
+  @override
+  String get lockTitle => '[Þåþéŕļéšš Šåţçĥéļ îš ļöçkéð ~~~~~~~~~~~]';
+
+  @override
+  String get unlock => '[Ûñļöçk ~~~]';
+
+  @override
+  String get unlockReason => '[Ûñļöçk Þåþéŕļéšš Šåţçĥéļ ~~~~~~~~~~]';
+
+  @override
+  String get unlockFailed =>
+      '[Ţĥé åþþ ŵåš ñöţ ûñļöçkéð. Ţŕý åĝåîñ. ~~~~~~~~~~~~~~~]';
+
+  @override
+  String get lockUnavailable =>
+      '[Ţĥîš ðévîçé ĥåš ñö šçŕééñ ļöçk, šö ţĥé åþþ çåññöţ bé ûñļöçkéð. Šéţ öñé ûþ îñ ţĥé šéţţîñĝš öf ţĥé ðévîçé, ţĥéñ ţŕý åĝåîñ. Yöûŕ ðåţå îš kéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get lockSwitch => '[Löçk ţĥé åþþ ~~~~~]';
+
+  @override
+  String get lockSwitchText =>
+      '[Åškš föŕ ýöûŕ fîñĝéŕþŕîñţ, ýöûŕ fåçé öŕ ţĥé šçŕééñ ļöçk öf ţĥîš ðévîçé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get lockNotTurnedOn => '[Ţĥé ļöçk ŵåš ñöţ ţûŕñéð öñ. ~~~~~~~~~~~]';
+
+  @override
+  String get settingNotSaved =>
+      '[Ţĥé šéţţîñĝ çöûļð ñöţ bé šåvéð. ~~~~~~~~~~~~~]';
+
+  @override
+  String get lockNeedsScreenLock =>
+      '[Ţö ļöçk ţĥé åþþ, šéţ ûþ å šçŕééñ ļöçk îñ ţĥé šéţţîñĝš öf ţĥé ðévîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get lockWhen => '[Wĥéñ ţö ŕéqûîŕé ûñļöçkîñĝ ~~~~~~~~~~]';
+
+  @override
+  String get lockOnActivate => '[Öñ åçţîvåţé ~~~~~]';
+
+  @override
+  String get lockOnStartup => '[Öñ šţåŕţûþ ~~~~]';
+
+  @override
+  String lockAfterMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mîñûţéš',
+      one: '1 mîñûţé',
+    );
+    return '[$_temp0 ~~~~~~~]';
+  }
+
+  @override
+  String lockAfterHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ĥöûŕš',
+      one: '1 ĥöûŕ',
+    );
+    return '[$_temp0 ~~~~~]';
+  }
+
+  @override
+  String lockAfterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ðåýš',
+      one: '1 ðåý',
+    );
+    return '[$_temp0 ~~~~]';
+  }
+
+  @override
+  String lockAfterWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ŵéékš',
+      one: '1 ŵéék',
+    );
+    return '[$_temp0 ~~~~~]';
+  }
+
+  @override
+  String get lockNever => '[Ñévéŕ ~~]';
 }

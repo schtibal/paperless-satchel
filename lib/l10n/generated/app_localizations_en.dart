@@ -272,4 +272,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentCreatedLabel => 'Created';
+
+  @override
+  String get lockTitle => 'Paperless Satchel is locked';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get unlockReason => 'Unlock Paperless Satchel';
+
+  @override
+  String get unlockFailed => 'The app was not unlocked. Try again.';
+
+  @override
+  String get lockUnavailable =>
+      'This device has no screen lock, so the app cannot be unlocked. Set one up in the settings of the device, then try again. Your data is kept.';
+
+  @override
+  String get lockSwitch => 'Lock the app';
+
+  @override
+  String get lockSwitchText =>
+      'Asks for your fingerprint, your face or the screen lock of this device';
+
+  @override
+  String get lockNotTurnedOn => 'The lock was not turned on.';
+
+  @override
+  String get settingNotSaved => 'The setting could not be saved.';
+
+  @override
+  String get lockNeedsScreenLock =>
+      'To lock the app, set up a screen lock in the settings of the device.';
+
+  @override
+  String get lockWhen => 'When to require unlocking';
+
+  @override
+  String get lockOnActivate => 'On activate';
+
+  @override
+  String get lockOnStartup => 'On startup';
+
+  @override
+  String lockAfterMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockAfterHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockAfterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockAfterWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNever => 'Never';
 }

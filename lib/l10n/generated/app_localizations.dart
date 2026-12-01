@@ -513,6 +513,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Created'**
   String get documentCreatedLabel;
+
+  /// Title of the page that covers the locked app.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperless Satchel is locked'**
+  String get lockTitle;
+
+  /// Button that prompts for a face, a fingerprint or the screen lock of the device, and title of that prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// Says what the prompt for a face, a fingerprint or the screen lock is for.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Paperless Satchel'**
+  String get unlockReason;
+
+  /// Shown on the locked page after a prompt that failed or was cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was not unlocked. Try again.'**
+  String get unlockFailed;
+
+  /// Shown on the locked page when the device has no screen lock any more.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no screen lock, so the app cannot be unlocked. Set one up in the settings of the device, then try again. Your data is kept.'**
+  String get lockUnavailable;
+
+  /// Switch that turns on the lock of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the app'**
+  String get lockSwitch;
+
+  /// Below the switch that turns on the lock of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for your fingerprint, your face or the screen lock of this device'**
+  String get lockSwitchText;
+
+  /// Message after a prompt that failed or was cancelled when turning on the lock.
+  ///
+  /// In en, this message translates to:
+  /// **'The lock was not turned on.'**
+  String get lockNotTurnedOn;
+
+  /// Message after a setting could not be stored.
+  ///
+  /// In en, this message translates to:
+  /// **'The setting could not be saved.'**
+  String get settingNotSaved;
+
+  /// Shown on the settings page instead of the lock, on a device without a screen lock.
+  ///
+  /// In en, this message translates to:
+  /// **'To lock the app, set up a screen lock in the settings of the device.'**
+  String get lockNeedsScreenLock;
+
+  /// Label of the slider for when the app asks to be unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'When to require unlocking'**
+  String get lockWhen;
+
+  /// When to require unlocking: whenever the app comes back from the background, and when it starts.
+  ///
+  /// In en, this message translates to:
+  /// **'On activate'**
+  String get lockOnActivate;
+
+  /// When to require unlocking: when the app starts.
+  ///
+  /// In en, this message translates to:
+  /// **'On startup'**
+  String get lockOnStartup;
+
+  /// When to require unlocking: after the app was hidden for this time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String lockAfterMinutes(int count);
+
+  /// When to require unlocking: after the app was hidden for this time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String lockAfterHours(int count);
+
+  /// When to require unlocking: after the app was hidden for this time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String lockAfterDays(int count);
+
+  /// When to require unlocking: after the app was hidden for this time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String lockAfterWeeks(int count);
+
+  /// When to require unlocking: not at all.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get lockNever;
 }
 
 class _AppLocalizationsDelegate

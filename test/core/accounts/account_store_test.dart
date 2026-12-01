@@ -59,6 +59,19 @@ void main() {
     database.close();
   }
 
+  test('settings of the app survive logout, removal and a restart', () async {
+    expect(await store.setting('lock'), isNull);
+    final account = await add();
+    await store.setSetting('lock', 'a');
+    await store.setSetting('lock', 'b');
+    await store.logOut(account.id);
+    await store.remove(account.id);
+    await restart();
+    expect(await store.setting('lock'), 'b');
+    await store.setSetting('lock', null);
+    expect(await store.setting('lock'), isNull);
+  });
+
   group('adding', () {
     test('selects the account and survives a restart', () async {
       final account = await add();

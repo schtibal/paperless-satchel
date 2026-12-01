@@ -7,6 +7,9 @@ import 'package:paperless_satchel/app.dart';
 import 'package:paperless_satchel/app_router.dart';
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
+import 'package:paperless_satchel/core/lock/device_auth.dart';
+import 'package:paperless_satchel/core/lock/lock_notifier.dart';
+import 'package:paperless_satchel/core/lock/lock_period.dart';
 import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
@@ -18,10 +21,13 @@ import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry_page.dart';
 import 'package:paperless_satchel/features/home/presentation/side_panel.dart';
 import 'package:paperless_satchel/features/login/presentation/add_account_page.dart';
+import 'package:paperless_satchel/features/settings/presentation/settings_page.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
+import '../../../support/fake_device_auth.dart';
 import '../../../support/fake_documents.dart';
+import '../../../support/fake_lock.dart';
 import '../../../support/fake_pdf_view.dart';
 import '../../../support/fake_start.dart';
 import '../../../support/window_size.dart';
@@ -32,10 +38,12 @@ final _l10n = AppLocalizationsEn();
 void main() {
   late FakeStart start;
   late GoRouter router;
+  late FakeLock lock;
 
   Future<void> pump(WidgetTester tester, Size size, [StartState? state]) async {
     tester.setWindow(size);
     start = FakeStart(state ?? LoggedIn(fakeAccount('a')));
+    lock = FakeLock();
     final container = ProviderContainer(
       retry: noRetry,
       overrides: [
@@ -46,6 +54,8 @@ void main() {
         ),
         documentsOverride(),
         ...pdfOverrides(),
+        lockNotifierProvider.overrideWith(() => lock),
+        deviceAuthProvider.overrideWithValue(FakeDeviceAuth()),
       ],
     );
     addTearDown(container.dispose);
@@ -280,7 +290,9 @@ void main() {
           await tester.pumpAndSettle();
           await tap(tester, label);
           expect(
-            find.widgetWithText(MenuEntryPage, _l10n.notAvailableYet),
+            entry == MenuEntry.settings
+                ? find.byType(SettingsPage)
+                : find.widgetWithText(MenuEntryPage, _l10n.notAvailableYet),
             findsOneWidget,
           );
           expect(
@@ -368,6 +380,21 @@ void main() {
     expect(find.byType(BottomMenu), findsOneWidget);
   });
 
+  testWidgets('back does not change the pages below the lock', (tester) async {
+    await pump(tester, phone);
+    await openDocument(tester);
+    lock
+      ..result = AuthResult.failed
+      ..become(const AppLockState(period: LockPeriod.onActivate, locked: true));
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentPage), findsNothing);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    lock.become(const AppLockState(period: LockPeriod.onActivate));
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentPage), findsOneWidget);
+  });
+
   testWidgets('a page of the menu stays open when the layout changes', (
     tester,
   ) async {
@@ -375,7 +402,7 @@ void main() {
     await tap(tester, find.text(_l10n.menuSettings));
     tester.setWindow(phone);
     await tester.pumpAndSettle();
-    expect(find.byType(MenuEntryPage), findsOneWidget);
+    expect(find.byType(SettingsPage), findsOneWidget);
     expect(
       tester
           .getCenter(

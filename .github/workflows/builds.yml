@@ -111,7 +111,7 @@ jobs:
         run: |
           $folder = 'build/windows/x64/runner/Release'
           $files = 'paperless_satchel.exe', 'flutter_windows.dll', 'sqlcipher.dll',
-            'pdfium.dll', 'pdfrx_pdfium_gate.dll', 'flutter_secure_storage_windows_plugin.dll', 'data/app.so', 'data/icudtl.dat',
+            'pdfium.dll', 'pdfrx_pdfium_gate.dll', 'flutter_secure_storage_windows_plugin.dll', 'local_auth_windows_plugin.dll', 'data/app.so', 'data/icudtl.dat',
             'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'
           foreach ($file in $files) {
             if (-not (Test-Path "$folder/$file")) { throw "$file is missing" }

@@ -29,6 +29,10 @@ final _impurePackage = RegExp(
 final _pdfPackage = RegExp(r'^package:(pdfrx|pdfium)[a-z_]*/');
 const _pdfWidget = 'lib/features/documents/presentation/pdf_view.dart';
 
+/// The package that asks for a face or fingerprint, and the only file that uses it.
+final _authPackage = RegExp(r'^package:local_auth[a-z_]*/');
+const _authFile = 'lib/core/lock/device_auth.dart';
+
 /// Checks the layer rules in one file. [path] starts with lib/ and uses
 /// forward slashes.
 List<Violation> checkSource(String path, String source) {
@@ -89,6 +93,9 @@ Iterable<String> _brokenRules(_Location from, String uri) sync* {
   if (target == null) {
     if (_pdfPackage.hasMatch(uri) && from.path != _pdfWidget) {
       yield 'one-pdf-widget';
+    }
+    if (_authPackage.hasMatch(uri) && from.path != _authFile) {
+      yield 'one-device-auth';
     }
     if (from.layer == 'domain' && _isImpure(uri)) yield 'pure-domain';
     return;
