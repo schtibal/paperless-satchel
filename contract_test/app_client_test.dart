@@ -151,7 +151,7 @@ void main() {
         }
         expect(found, made.toList().reversed, reason: 'pages of $size');
       }
-    });
+    }, timeout: uploadTimeout);
 
     test('have no page after the last', () async {
       await expectLater(
@@ -250,7 +250,7 @@ void main() {
       );
       expect((await modified()).isAfter(before), isTrue);
       expect((await adminApi.delete('documents/$id/')).status, 204);
-    });
+    }, timeout: uploadTimeout);
 
     test('end with a page that is not found', () async {
       await expectLater(repository.page(99), throwsA(isA<NotFoundException>()));

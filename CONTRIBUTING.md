@@ -103,6 +103,8 @@ Docker can run on your computer or, on Windows, in your default WSL distribution
 
 - Read with `readerApi`, which sees only the export. Write with `adminApi`, and
   only to what your test creates, so that tests can share a server.
+- Give a test that uploads documents `timeout: uploadTimeout`. Flutter ends other tests after
+  30 seconds, which can be too short in CI.
 - To change the data, edit `tools/src/seed_data.dart`, run
   `dart tools/test_server.dart seed`, and commit the result. All data must be made
   up.
