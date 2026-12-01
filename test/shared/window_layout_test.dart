@@ -43,7 +43,7 @@ void main() {
       expect(shown, isShown);
       expect(
         find.byTooltip(_l10n.showMenu),
-        isWide && !isShown ? findsOneWidget : findsNothing,
+        isShown ? findsNothing : findsOneWidget,
       );
     });
   }
@@ -69,5 +69,33 @@ void main() {
     tester.setWindow(uprightTablet);
     await tester.pump();
     expect(shown, isTrue);
+  });
+
+  testWidgets('in a narrow window the button opens the menu, and leaves the '
+      'panel as it was', (tester) async {
+    var opened = 0;
+    tester.setWindow(phone);
+    await tester.pumpApp(
+      MenuOpener(
+        open: () => opened++,
+        child: Consumer(
+          builder: (_, ref, _) {
+            widgetRef = ref;
+            return const Scaffold(body: ShowMenuButton());
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip(_l10n.showMenu));
+    await tester.pump();
+    expect(opened, 1);
+    expect(widgetRef.read(menuPanelNotifierProvider), isNull);
+
+    tester.setWindow(uprightTablet);
+    await tester.pump();
+    await tester.tap(find.byTooltip(_l10n.showMenu));
+    await tester.pump();
+    expect(opened, 1);
+    expect(widgetRef.read(menuPanelNotifierProvider), isTrue);
   });
 }

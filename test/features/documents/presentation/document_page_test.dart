@@ -86,11 +86,15 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
   });
 
-  testWidgets('has the menu button when the panel is hidden', (tester) async {
-    await pump(tester, size: uprightTablet);
-    expect(find.byTooltip(_l10n.showMenu), findsOneWidget);
-    expect(find.byTooltip(_l10n.closeDocument), findsOneWidget);
-  });
+  for (final size in [phone, uprightTablet]) {
+    testWidgets('has the menu button when the panel is hidden: $size', (
+      tester,
+    ) async {
+      await pump(tester, size: size);
+      expect(find.byTooltip(_l10n.showMenu), findsOneWidget);
+      expect(find.byTooltip(_l10n.closeDocument), findsOneWidget);
+    });
+  }
 
   testWidgets('the document clears the system bar', (tester) async {
     tester.view.padding = const FakeViewPadding(bottom: 48);

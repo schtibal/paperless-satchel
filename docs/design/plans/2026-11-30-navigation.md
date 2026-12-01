@@ -2,6 +2,7 @@
 
 Issue: [#44](https://github.com/schtibal/paperless-satchel/issues/44).
 Spec: [navigation](../specs/2026-11-30-navigation.md).
+Changed later: the menu in narrow windows, by [narrow menu](2026-12-01-narrow-menu.md).
 
 One pull request. No new packages. For each step: write the tests, with empty stubs so that they
 compile; run them and see each fail for the expected reason; only then write the code.

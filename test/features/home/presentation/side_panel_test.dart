@@ -12,12 +12,26 @@ final _l10n = AppLocalizationsEn();
 
 void main() {
   late List<MenuEntry> selected;
+  late int hidden;
 
   Widget page() => Scaffold(
-    body: SidePanel(selected: MenuEntry.documents, onSelect: selected.add),
+    body: SidePanel(
+      selected: MenuEntry.documents,
+      onSelect: selected.add,
+      onHide: () => hidden++,
+    ),
   );
 
-  setUp(() => selected = []);
+  setUp(() {
+    selected = [];
+    hidden = 0;
+  });
+
+  testWidgets('says when it is to be hidden', (tester) async {
+    await tester.pumpApp(page());
+    await tester.tap(find.byTooltip(_l10n.hideMenu));
+    expect(hidden, 1);
+  });
 
   testWidgets('has every entry, and selects it', (tester) async {
     await tester.pumpApp(page());

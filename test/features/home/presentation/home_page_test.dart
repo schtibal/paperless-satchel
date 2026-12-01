@@ -1,22 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:paperless_satchel/app.dart';
-import 'package:paperless_satchel/app_router.dart';
-import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/core/lock/device_auth.dart';
 import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/lock/lock_period.dart';
-import 'package:paperless_satchel/core/retry.dart';
-import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
-import 'package:paperless_satchel/features/home/presentation/bottom_menu.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry_page.dart';
 import 'package:paperless_satchel/features/home/presentation/side_panel.dart';
@@ -25,11 +18,9 @@ import 'package:paperless_satchel/features/settings/presentation/settings_page.d
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
-import '../../../support/fake_device_auth.dart';
-import '../../../support/fake_documents.dart';
 import '../../../support/fake_lock.dart';
-import '../../../support/fake_pdf_view.dart';
 import '../../../support/fake_start.dart';
+import '../../../support/pump_home.dart';
 import '../../../support/window_size.dart';
 
 final _l10n = AppLocalizationsEn();
@@ -40,33 +31,8 @@ void main() {
   late GoRouter router;
   late FakeLock lock;
 
-  Future<void> pump(WidgetTester tester, Size size, [StartState? state]) async {
-    tester.setWindow(size);
-    start = FakeStart(state ?? LoggedIn(fakeAccount('a')));
-    lock = FakeLock();
-    final container = ProviderContainer(
-      retry: noRetry,
-      overrides: [
-        startNotifierProvider.overrideWith(() => start),
-        accountsNotifierProvider.overrideWith(
-          () =>
-              FakeAccounts([fakeStatus('a'), fakeStatus('b')], selectedId: 'a'),
-        ),
-        documentsOverride(),
-        ...pdfOverrides(),
-        lockNotifierProvider.overrideWith(() => lock),
-        deviceAuthProvider.overrideWithValue(FakeDeviceAuth()),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const SatchelApp(),
-      ),
-    );
-    router = container.read(appRouterProvider);
-    await tester.pumpAndSettle();
+  Future<void> pump(WidgetTester tester, Size size) async {
+    (:start, :lock, :router) = await tester.pumpHome(size);
   }
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
@@ -96,79 +62,6 @@ void main() {
     expect(find.byType(DocumentPage, skipOffstage: false), findsNothing);
     expect(find.byType(MenuEntryPage, skipOffstage: false), findsNothing);
   }
-
-  group('on a phone,', () {
-    testWidgets('the app starts on the documents, with the menu below', (
-      tester,
-    ) async {
-      await pump(tester, phone);
-      expectBrowser();
-      expect(find.byType(SidePanel), findsNothing);
-      expect(tester.getBottomLeft(find.byType(BottomMenu)).dy, phone.height);
-    });
-
-    testWidgets('opening a document slides the menu off the screen', (
-      tester,
-    ) async {
-      await pump(tester, phone);
-      final top = tester.getTopLeft(find.byType(BottomMenu)).dy;
-      await tester.tap(find.text('Electricity bill'));
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(
-        tester.getTopLeft(find.byType(BottomMenu)).dy,
-        allOf(greaterThan(top), lessThan(phone.height)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(BottomMenu), findsNothing);
-      expect(tester.getSize(find.byType(DocumentPage)), phone);
-
-      await tap(tester, find.byTooltip(_l10n.closeDocument));
-      expectBrowser();
-      expect(tester.getTopLeft(find.byType(BottomMenu)).dy, top);
-    });
-
-    testWidgets('nothing moves if the device asks for that', (tester) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-      );
-      await pump(tester, phone);
-      router.go(AppPaths.document('a', 7));
-      await tester.pump();
-      await tester.pump();
-      expect(find.byType(BottomMenu), findsNothing);
-      expect(tester.getTopLeft(find.byType(DocumentPage)), Offset.zero);
-      expect(find.byType(DocumentsPage), findsNothing);
-    });
-
-    testWidgets('a document that is opened by its address has no menu', (
-      tester,
-    ) async {
-      await pump(tester, phone);
-      await go(tester, AppPaths.document('a', 7));
-      expect(find.byType(BottomMenu), findsNothing);
-      expect(await back(tester), isTrue);
-      expectBrowser();
-      expect(find.byType(BottomMenu), findsOneWidget);
-    });
-  });
-
-  testWidgets('a link that opens after a login never shows the menu', (
-    tester,
-  ) async {
-    await pump(tester, phone, const LoginNeeded(null));
-    await go(tester, AppPaths.document('a', 7));
-    start.become(LoggedIn(fakeAccount('a')));
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byType(BottomMenu), findsNothing);
-    }
-    expect(find.byType(DocumentPage), findsOneWidget);
-    await tester.pumpAndSettle();
-  });
 
   testWidgets('the grid follows when the device turns dark', (tester) async {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -203,7 +96,6 @@ void main() {
     testWidgets('the panel can be hidden and shown', (tester) async {
       await pump(tester, tablet);
       expectBrowser();
-      expect(find.byType(BottomMenu), findsNothing);
       expect(tester.getTopLeft(find.byType(DocumentsPage)).dx, 288);
 
       await tap(tester, find.byTooltip(_l10n.hideMenu));
@@ -282,8 +174,9 @@ void main() {
       ) async {
         await pump(tester, size);
         for (final entry in MenuEntry.values.skip(1)) {
+          if (size == phone) await tap(tester, find.byTooltip(_l10n.showMenu));
           final label = find.descendant(
-            of: find.byType(size == phone ? BottomMenu : SidePanel),
+            of: find.byType(SidePanel),
             matching: find.text(entry.label(_l10n)),
           );
           await tester.ensureVisible(label);
@@ -309,7 +202,6 @@ void main() {
         await tap(tester, find.byTooltip(_l10n.accounts));
         await tap(tester, find.text(_l10n.addAccount));
         expect(find.byType(AddAccountPage), findsOneWidget);
-        expect(find.byType(BottomMenu), findsNothing);
         expect(find.byType(SidePanel), findsNothing);
         expect(tester.getSize(find.byType(AddAccountPage)), size);
         expect(await back(tester), isTrue);
@@ -374,10 +266,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.state(find.byType(DocumentPage)), state);
     expect(find.byType(DocumentInfo), findsNothing);
-    expect(find.byType(BottomMenu), findsNothing);
+    expect(find.byType(SidePanel), findsNothing);
     expect(await back(tester), isTrue);
     expectBrowser();
-    expect(find.byType(BottomMenu), findsOneWidget);
   });
 
   testWidgets('back does not change the pages below the lock', (tester) async {
@@ -403,16 +294,6 @@ void main() {
     tester.setWindow(phone);
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    expect(
-      tester
-          .getCenter(
-            find.descendant(
-              of: find.byType(BottomMenu),
-              matching: find.text(_l10n.menuSettings),
-            ),
-          )
-          .dx,
-      lessThan(phone.width),
-    );
+    expect(find.byType(SidePanel), findsNothing);
   });
 }

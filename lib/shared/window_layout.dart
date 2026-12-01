@@ -36,9 +36,10 @@ bool isMenuPanelShown(BuildContext context, WidgetRef ref) {
 
 /// Whether pages have to offer a [ShowMenuButton].
 bool isMenuPanelHidden(BuildContext context, WidgetRef ref) =>
-    !isMenuPanelShown(context, ref) && isWide(context);
+    !isMenuPanelShown(context, ref);
 
-/// Brings back the panel. Not there when there is nothing to bring back.
+/// Brings back the panel in a wide window, and opens the menu in a narrow one.
+/// Not there when the panel is shown.
 class ShowMenuButton extends ConsumerWidget {
   const ShowMenuButton({super.key});
 
@@ -49,7 +50,22 @@ class ShowMenuButton extends ConsumerWidget {
     return IconButton(
       icon: const Icon(Icons.menu),
       tooltip: AppLocalizations.of(context).showMenu,
-      onPressed: ref.read(menuPanelNotifierProvider.notifier).show,
+      onPressed: isWide(context)
+          ? ref.read(menuPanelNotifierProvider.notifier).show
+          : MenuOpener.maybeOf(context)?.open,
     );
   }
+}
+
+/// Opens the main menu in a narrow window, for the pages below it.
+class MenuOpener extends InheritedWidget {
+  const MenuOpener({required this.open, required super.child, super.key});
+
+  final VoidCallback open;
+
+  static MenuOpener? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MenuOpener>();
+
+  @override
+  bool updateShouldNotify(MenuOpener old) => open != old.open;
 }
