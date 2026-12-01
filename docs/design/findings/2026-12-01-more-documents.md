@@ -11,6 +11,10 @@ phone and tablet) with a profile build.
   13 documents of one day, no `ordering` gave the highest ID first, and `ordering=-created` the lowest.
 - `ordering=-created,-id` and `-created,id` order equal dates by ID, in pages of 3, 5 and 100. For documents, `id`
   is a field to order by; for correspondents it is not.
+- `added` is a full timestamp. A `PATCH` of it is answered 200 and changes nothing.
+- `-added,-id`, which the browser uses, orders by it. With 13 documents whose time had been made equal in the database, it
+  gave the highest ID first, and `-added,id` the lowest, in pages of 3, 5 and 100. That was a script; no contract test covers
+  equal times, because the API cannot make them.
 - A page after the last is answered 404 with `Invalid page.`
 - A `PATCH` with a chunked body was answered 200 and changed nothing. With a content length it worked.
 
@@ -32,15 +36,16 @@ phone and tablet) with a profile build.
 For each step the tests were seen failing first, for the expected reason, except these, which passed or had no
 stub to fail against: 4 of the state tests and 1 of the list tests, which guard what must not happen; the places of
 `DocumentRows` and two tests of how it changes, where the stub was Flutter's own list; the tests in the whole app
-(`documents_more_home_test.dart`), written after the code; and the contract tests. The contract test for documents of
-one day fails with `-created,id`, but would pass without an order on this server, as measured above.
+(`documents_more_home_test.dart`), written after the code; and those contract tests that only
+needed the repository. The two contract tests of the order were seen failing with `-created,-id`.
 
 36 deliberate faults in the code were made. 35 were caught. The other one, an indicator that does not move
 when it can be seen, is caught by a check that was added.
 
 ## Checked by hand
 
-On emulators, with 3013 documents, three for each day:
+These checks were made while the order was `-created,-id`, before it was changed to `-added,-id`. On emulators, with 3013
+documents, three for each day:
 
 - Phone: scrolled by flings to the last document in Compact. The indicator was seen at the end during hard flings, and
   the list went on. 156 MB of memory (PSS) after two thirds. One of the last documents opened and closed, at the same
@@ -52,6 +57,7 @@ On emulators, with 3013 documents, three for each day:
 ## Not tested
 
 - A real phone, a real server, another database than SQLite, and iOS.
+- The order `-added,-id` on a device, and with thousands of documents.
 - Frame times on a device. Scrolling was looked at in pictures only, while other work ran on the computer.
 - Documents added or deleted on a real server while scrolling. Tests with a fake server cover it.
 - A screen reader. Labels are tested in the semantics tree.

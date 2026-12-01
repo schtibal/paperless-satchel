@@ -20,7 +20,8 @@ The issue lists it. It holds for the documents of a correspondent too. Below are
 |---|---|---|
 | The next page is fetched when less than three windows are left below. This is checked after scrolling, and after every change of the list or the window | At the last document | A fling covers a window in a fraction of a second. The check after a change fills a large window, and goes on when a page held nothing new |
 | Pages of 50, as before | Larger ones after the first | Pages are numbered, so they must have one size |
-| Documents are ordered by `-created,-id` | The server's default, `-created` | Without the ID, documents of one day have no fixed order, and could be missed between pages. The browser's order is the same otherwise |
+| Documents are ordered by `-added,-id`: the last added first | The server's default, `-created`; `-added` alone | `added` is a full timestamp, and `created` only a date, so documents of one day have no fixed order and could be missed between pages. An import can give documents the same time, so the ID decides between them |
+| The date that is shown is still the date of the document | The time it was added | Not part of this issue. Dates in the browser are therefore not always in order |
 | A document that is there already is left out, and stays where it is | Moving it, or taking the newer version | The list would move under the finger |
 | A page that is not found counts as the end. The first page is the exception | An error | Documents were deleted in the meantime |
 | **A document that a deletion moved to a page already fetched is missed until the list is loaded again.** This can wait | Comparing the server's count, and fetching earlier pages again | It needs a deletion by someone else while the user scrolls. Documents that were deleted or changed stay in the list in the same way; loading it again belongs to a refresh, which is not included |

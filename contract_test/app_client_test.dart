@@ -13,18 +13,12 @@ import 'package:paperless_satchel/core/network/http_client.dart';
 import 'package:paperless_satchel/core/network/server_api.dart';
 import 'package:paperless_satchel/features/documents/data/documents_repository.dart';
 import 'package:paperless_satchel/features/documents/data/names_repository.dart';
-import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 
 import '../tools/src/paperless_api.dart';
 import '../tools/src/paperless_server.dart';
 import '../tools/src/seed_data.dart';
 import '../tools/src/synthetic_pdf.dart';
 import 'support/server.dart';
-
-int _newestFirst(DocumentSummary a, DocumentSummary b) {
-  final order = b.created.compareTo(a.created);
-  return order == 0 ? b.id.compareTo(a.id) : order;
-}
 
 void main() {
   final httpClient = createHttpClient();
@@ -98,17 +92,28 @@ void main() {
       expect(titles, contains('領収書 2026年3月'));
     });
 
-    test('are there once, and the newest first', () async {
-      final documents = <DocumentSummary>[];
+    test('are there once, and the last added first', () async {
+      final ids = <int>[];
       for (var number = 1; number <= 3; number++) {
-        documents.addAll((await repository.page(number, pageSize: 5)).items);
+        final page = await repository.page(number, pageSize: 5);
+        ids.addAll([for (final document in page.items) document.id]);
       }
-      final ids = {for (final document in documents) document.id};
-      expect(ids, hasLength(readerDocumentCount));
-      expect(documents, [...documents]..sort(_newestFirst));
+      final all = expectStatus(
+        await readerApi.get('documents/', {'page_size': '100'}),
+        200,
+      ).results;
+      final added = {
+        for (final document in all)
+          document['id']! as int: DateTime.parse('${document['added']}'),
+      };
+      expect(added, hasLength(readerDocumentCount));
+      expect(
+        ids,
+        added.keys.toList()..sort((a, b) => added[b]!.compareTo(added[a]!)),
+      );
     });
 
-    test('of one day have a fixed order, also between pages', () async {
+    test('follow the time they were added, also between pages', () async {
       final made = <int>{};
       addTearDown(() async {
         for (final id in made) {
@@ -118,16 +123,17 @@ void main() {
       for (var number = 1; number <= 4; number++) {
         made.add(
           await adminApi.upload(
-            'one-day-$number.pdf',
+            'added-$number.pdf',
             buildPdf(
-              title: 'One day $number',
+              title: 'Added $number',
               pages: [
                 ['Uploaded by a contract test.', '$number'],
               ],
             ),
             fields: {
-              'title': ['One day $number'],
-              'created': ['2027-01-01'],
+              'title': ['Added $number'],
+              // The other way around.
+              'created': ['2027-01-0${5 - number}'],
             },
           ),
         );
@@ -139,7 +145,7 @@ void main() {
           final page = await documents.page(number, pageSize: size);
           found.addAll([
             for (final document in page.items)
-              if (document.created == DateTime(2027)) document.id,
+              if (made.contains(document.id)) document.id,
           ]);
           if (!page.hasNext) break;
         }

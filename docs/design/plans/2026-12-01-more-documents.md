@@ -21,7 +21,7 @@ for the expected reason, then the code.
    indicator, or the message with the button. `fake_documents_server.dart` for tests: pages, as the server
    answers them. Tests: all views, large windows, the end, failure and retry, shifted pages, the place, the
    viewer and menu and back, turning, thousands of documents, layouts, screen reader labels.
-6. **Contract tests.** Several pages, the order of equal dates, a page after the last.
+6. **Contract tests.** Several pages, the order by the time they were added, a page after the last.
 7. **Checks by hand.** Throwaway phone and tablet emulators with a disposable server and thousands of
    documents. Screenshots. Windows is built. Frame times on a device were left out: emulators say little about them.
 8. **Records.** Findings, README, a link from the spec of #56.
