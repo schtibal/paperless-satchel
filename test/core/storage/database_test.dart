@@ -222,7 +222,7 @@ void main() {
   });
 
   group('an account database', () {
-    for (final version in [1, 2, 3]) {
+    for (final version in [1, 2, 3, 4]) {
       test('keeps its data when it migrates from version $version', () async {
         file.parent.createSync(recursive: true);
         final raw = sqlite3.open(file.path)
@@ -241,6 +241,9 @@ void main() {
         if (version >= 3) {
           raw.execute("INSERT INTO correspondents VALUES (3, 'x', 1, NULL)");
         }
+        if (version >= 4) {
+          raw.execute("INSERT INTO tags VALUES (5, 'Tax', 4278190080)");
+        }
         raw
           ..userVersion = version
           ..close();
@@ -257,7 +260,15 @@ void main() {
             await database.select(database.correspondents).get(),
             hasLength(version >= 3 ? 1 : 0),
           );
-          expect(await database.select(database.knownTags).get(), isEmpty);
+          final tags = await database
+              .customSelect('SELECT id, name, color, document_count FROM tags')
+              .get();
+          expect(
+            [for (final row in tags) row.data.values.toList()],
+            [
+              if (version >= 4) [5, 'Tax', 4278190080, null],
+            ],
+          );
         });
         expect(userVersion(), AccountDatabase.currentVersion);
       });

@@ -23,7 +23,12 @@ class TagsRepository {
     return CachedList(
       items: [
         for (final row in rows)
-          DocumentTag(id: row.id, name: row.name, color: row.color),
+          DocumentTag(
+            id: row.id,
+            name: row.name,
+            color: row.color,
+            documentCount: row.documentCount,
+          ),
       ],
       complete: await _database.setting(_completeSetting) != null,
     );
@@ -67,6 +72,7 @@ class TagsRepository {
           id: Value(tag.id),
           name: tag.name,
           color: Value(tag.color),
+          documentCount: Value(tag.documentCount),
         ),
     ]),
   );

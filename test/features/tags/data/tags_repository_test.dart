@@ -60,10 +60,10 @@ void main() {
     );
   });
 
-  test('all are read and kept, with their colors', () async {
+  test('all are read and kept, with colors and documents', () async {
     server.tags = const [
-      DocumentTag(id: 3, name: 'Müll', color: 0xFF33A02C),
-      DocumentTag(id: 4, name: 'Plain'),
+      DocumentTag(id: 3, name: 'Müll', color: 0xFF33A02C, documentCount: 1200),
+      DocumentTag(id: 4, name: 'Plain', documentCount: 0),
     ];
     expect(await repository.fetch().toList(), [
       ListUpdate(server.tags, all: const {3, 4}),
@@ -76,6 +76,10 @@ void main() {
       'page_size': '250',
     });
     final cached = await repository.cached();
+    expect(
+      {for (final tag in cached.items) tag.name: tag.documentCount},
+      {'Müll': 1200, 'Plain': 0},
+    );
     expect(cached.items, unorderedEquals(server.tags));
     expect(cached.complete, isTrue);
   });
@@ -95,7 +99,9 @@ void main() {
   test('those that are gone are deleted, and changes are kept', () async {
     server.tags = manyTags(3);
     await repository.fetch().drain<void>();
-    server.tags = const [DocumentTag(id: 2, name: 'New name')];
+    server.tags = const [
+      DocumentTag(id: 2, name: 'New name', documentCount: 8),
+    ];
     await repository.fetch().drain<void>();
     expect((await repository.cached()).items, server.tags);
   });
@@ -140,6 +146,16 @@ void main() {
     );
     cancel.complete();
     await done;
+  });
+
+  test('those saved without a number of documents get it', () async {
+    await database
+        .into(database.knownTags)
+        .insert(KnownTagsCompanion.insert(name: 'Old'));
+    expect((await repository.cached()).items.single.documentCount, isNull);
+    server.tags = const [DocumentTag(id: 1, name: 'Old', documentCount: 4)];
+    await repository.fetch().drain<void>();
+    expect((await repository.cached()).items.single.documentCount, 4);
   });
 
   test('belong to one account', () async {
