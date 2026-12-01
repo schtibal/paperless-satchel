@@ -3,12 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 /// A text below the list, with a button to try again.
-class CorrespondentsNotice extends StatelessWidget {
-  const CorrespondentsNotice({
-    required this.text,
-    required this.onRetry,
-    super.key,
-  });
+class ListNotice extends StatelessWidget {
+  const ListNotice({required this.text, required this.onRetry, super.key});
 
   final String text;
   final VoidCallback onRetry;

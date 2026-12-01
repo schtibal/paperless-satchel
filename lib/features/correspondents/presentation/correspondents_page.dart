@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/features/correspondents/presentation/correspondent_row.dart';
-import 'package:paperless_satchel/features/correspondents/presentation/correspondents_list.dart';
-import 'package:paperless_satchel/features/correspondents/presentation/correspondents_notice.dart';
 import 'package:paperless_satchel/features/correspondents/presentation/correspondents_notifier.dart';
 import 'package:paperless_satchel/features/correspondents/presentation/filter_dialog.dart';
 import 'package:paperless_satchel/features/correspondents/presentation/sort_button.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
+import 'package:paperless_satchel/shared/list_notice.dart';
 import 'package:paperless_satchel/shared/page_message.dart';
+import 'package:paperless_satchel/shared/steady_list.dart';
 import 'package:paperless_satchel/shared/window_layout.dart';
 
 /// The list of correspondents.
@@ -158,7 +158,7 @@ class _Content extends StatelessWidget {
           ConstrainedBox(
             // Leaves something of the list, when text is large.
             constraints: BoxConstraints(maxHeight: height * 0.4),
-            child: CorrespondentsNotice(text: notice, onRetry: onRetry),
+            child: ListNotice(text: notice, onRetry: onRetry),
           ),
       ],
     );
@@ -174,12 +174,16 @@ class _Content extends StatelessWidget {
     }
     return Stack(
       children: [
-        CorrespondentsList(
-          correspondents: state.shown,
+        SteadyList(
+          items: state.shown,
+          idOf: (correspondent) => correspondent.id,
           arrangement: state.arrangement,
           rowHeight: rowHeight,
           controller: controller,
-          onOpen: (correspondent) => onOpen(correspondent.id),
+          rowOf: (correspondent) => CorrespondentRow(
+            correspondent: correspondent,
+            onOpen: () => onOpen(correspondent.id),
+          ),
         ),
         if (state.loading)
           PositionedDirectional(
