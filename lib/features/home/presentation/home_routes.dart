@@ -20,7 +20,6 @@ ShellRoute homeRoute(GoRoute accountRoute) => ShellRoute(
         (entry) => entry.path == below,
         orElse: () => MenuEntry.documents,
       ),
-      documentOpen: below == AppPaths.documents,
       child: child,
     );
   },

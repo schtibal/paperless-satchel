@@ -1,21 +1,25 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
-import 'package:paperless_satchel/shared/window_layout.dart';
 
-/// The main menu at the side of a wide window.
-class SidePanel extends ConsumerWidget {
-  const SidePanel({required this.selected, required this.onSelect, super.key});
+/// The main menu: beside the page in a wide window, over it in a narrow one.
+class SidePanel extends StatelessWidget {
+  const SidePanel({
+    required this.selected,
+    required this.onSelect,
+    required this.onHide,
+    super.key,
+  });
 
   static const width = 288.0;
 
   final MenuEntry selected;
   final void Function(MenuEntry entry) onSelect;
+  final VoidCallback onHide;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
@@ -32,9 +36,7 @@ class SidePanel extends ConsumerWidget {
                   IconButton(
                     icon: const Icon(Icons.menu_open),
                     tooltip: l10n.hideMenu,
-                    onPressed: ref
-                        .read(menuPanelNotifierProvider.notifier)
-                        .hide,
+                    onPressed: onHide,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
