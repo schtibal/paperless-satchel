@@ -50,6 +50,7 @@ class FakeTagsServer {
                   '#${(color & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
                 null => 'none',
               },
+              'document_count': ?tag.documentCount,
             },
         ],
       }),
@@ -64,5 +65,6 @@ List<DocumentTag> manyTags(int count) => [
       id: id,
       name: 'Tag ${'$id'.padLeft(4, '0')}',
       color: id.isEven ? 0xFF33A02C : null,
+      documentCount: id % 7,
     ),
 ];

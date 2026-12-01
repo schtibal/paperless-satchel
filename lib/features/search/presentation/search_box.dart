@@ -4,10 +4,21 @@ import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 /// Where the user types what to search for.
 class SearchBox extends StatelessWidget {
-  const SearchBox({required this.controller, required this.focus, super.key});
+  const SearchBox({
+    required this.controller,
+    required this.focus,
+    this.hint,
+    this.enabled = true,
+    super.key,
+  });
 
   final TextEditingController controller;
   final FocusNode focus;
+
+  /// What an empty box says, if not just that it is for searching.
+  final String? hint;
+
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +33,13 @@ class SearchBox extends StatelessWidget {
         builder: (context, value, _) => TextField(
           controller: controller,
           focusNode: focus,
+          enabled: enabled,
           autocorrect: false,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: l10n.search,
+            hintText: hint ?? l10n.search,
             prefixIcon: const Icon(Icons.search),
-            suffixIcon: value.text.isEmpty
+            suffixIcon: value.text.isEmpty || !enabled
                 ? null
                 : IconButton(
                     icon: const Icon(Icons.clear),

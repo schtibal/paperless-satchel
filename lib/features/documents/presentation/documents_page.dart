@@ -34,7 +34,7 @@ class DocumentsPage extends ConsumerStatefulWidget {
     this.correspondentId,
     this.tagId,
     this.text,
-    this.belowCorrespondents = false,
+    this.from = OpenedFrom.documents,
     super.key,
   });
 
@@ -49,8 +49,7 @@ class DocumentsPage extends ConsumerStatefulWidget {
   /// Only documents with this in their title or content.
   final String? text;
 
-  /// Whether it was opened from the list of correspondents.
-  final bool belowCorrespondents;
+  final OpenedFrom from;
 
   DocumentsAddress get _address => DocumentsAddress(
     DocumentsQuery(
@@ -59,7 +58,7 @@ class DocumentsPage extends ConsumerStatefulWidget {
       tagId: tagId,
       text: text,
     ),
-    belowCorrespondents: belowCorrespondents,
+    from: from,
   );
 
   @override

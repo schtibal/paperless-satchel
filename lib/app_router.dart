@@ -11,6 +11,7 @@ import 'package:paperless_satchel/features/home/presentation/home_routes.dart';
 import 'package:paperless_satchel/features/login/presentation/login_routes.dart';
 import 'package:paperless_satchel/features/settings/presentation/settings_routes.dart';
 import 'package:paperless_satchel/features/startup/presentation/startup_routes.dart';
+import 'package:paperless_satchel/features/tags/presentation/tags_routes.dart';
 
 /// The navigator of the whole window.
 final rootNavigatorProvider = Provider<GlobalKey<NavigatorState>>(
@@ -27,6 +28,7 @@ final appRoutesProvider = Provider<List<RouteBase>>((ref) {
       documentsRoute([
         ...menuEntryRoutes,
         correspondentsRoute([correspondentDocumentsRoute]),
+        tagsRoute([tagDocumentsRoute]),
         settingsRoute,
         addAccountRoute(root),
       ]),

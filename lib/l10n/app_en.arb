@@ -481,7 +481,7 @@
   },
   "documentCount": "{count, plural, =1{1 document} other{{count} documents}}",
   "@documentCount": {
-    "description": "How many documents a correspondent has.",
+    "description": "How many documents a correspondent or a tag has.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -671,7 +671,7 @@
   },
   "noTagsMatch": "No tags match.",
   "@noTagsMatch": {
-    "description": "Shown when a search finds no tags."
+    "description": "Shown when a search finds no tags, also on the page of tags."
   },
   "noSearchCorrespondents": "No correspondents match.",
   "@noSearchCorrespondents": {
@@ -679,7 +679,7 @@
   },
   "tagsIncomplete": "Not all tags could be loaded.",
   "@tagsIncomplete": {
-    "description": "Shown below tags that were found when some are missing."
+    "description": "Shown below tags when some are missing."
   },
   "filteredByTag": "Tag: {name}",
   "@filteredByTag": {
@@ -718,6 +718,67 @@
   "filteredByUnknownCorrespondent": "One correspondent",
   "@filteredByUnknownCorrespondent": {
     "description": "Says that only documents of a correspondent are shown whose name is not known."
+  },
+  "searchTags": "Search tags",
+  "@searchTags": {
+    "description": "In the empty search box above the list of tags."
+  },
+  "tagDocuments": "Documents with the tag {name}",
+  "@tagDocuments": {
+    "description": "Button that shows the documents of a tag.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tax"
+      }
+    }
+  },
+  "tagWithCount": "{name}, {count, plural, =1{1 document} other{{count} documents}}",
+  "@tagWithCount": {
+    "description": "Read out for a tag in the tag cloud, where only its size shows how many documents it has.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tax"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "12"
+      }
+    }
+  },
+  "showTagCloud": "Show as tag cloud",
+  "@showTagCloud": {
+    "description": "Button above the list of tags. Shows them as a cloud, in which tags with more documents are larger."
+  },
+  "showTagList": "Show as list",
+  "@showTagList": {
+    "description": "Button above the tag cloud. Shows the tags as a list."
+  },
+  "noTags": "There are no tags.",
+  "@noTags": {
+    "description": "Shown instead of tags when there are none on the server."
+  },
+  "tagsErrorConnection": "The server cannot be reached. Check your network, or try again later.",
+  "@tagsErrorConnection": {
+    "description": "Shown instead of tags when there is no connection, or no answer in time."
+  },
+  "tagsErrorOther": "The tags could not be loaded.",
+  "@tagsErrorOther": {
+    "description": "Shown instead of tags when loading them failed for another reason."
+  },
+  "tagsOffline": "The server cannot be reached. These tags were saved on this device.",
+  "@tagsOffline": {
+    "description": "Shown below the tags when they come from the device only."
+  },
+  "tagsOfflineIncomplete": "The server cannot be reached. These tags were saved on this device. There may be more.",
+  "@tagsOfflineIncomplete": {
+    "description": "Shown below the tags when they come from the device only, and some have never been retrieved."
+  },
+  "tagsNotUpdated": "The tags could not be updated.",
+  "@tagsNotUpdated": {
+    "description": "Shown below the tags when retrieving them failed, but all had been retrieved before."
   },
   "removeFilter": "Remove filter",
   "@removeFilter": {

@@ -29,6 +29,9 @@ final correspondentDocumentsRoute = _listRoute(
   _ofCorrespondent,
 );
 
+/// The same for one tag. Below the page of tags.
+final tagDocumentsRoute = _listRoute(':${AppPaths.tagId}', _withTag);
+
 /// The browser with a filter, and the viewer below it.
 GoRoute _listRoute(String path, _ReadAddress address) => GoRoute(
   path: path,
@@ -72,7 +75,7 @@ DocumentsPage _documentsPage(DocumentsAddress address) => DocumentsPage(
   correspondentId: address.query.correspondentId,
   tagId: address.query.tagId,
   text: address.query.text,
-  belowCorrespondents: address.belowCorrespondents,
+  from: address.from,
 );
 
 Page<void> _page(BuildContext context, GoRouterState state, Widget child) =>
@@ -94,7 +97,16 @@ DocumentsAddress? _ofCorrespondent(GoRouterState state) {
   if (id == null) return null;
   return DocumentsAddress(
     DocumentsQuery(_accountId(state), correspondentId: id),
-    belowCorrespondents: true,
+    from: OpenedFrom.correspondents,
+  );
+}
+
+DocumentsAddress? _withTag(GoRouterState state) {
+  final id = int.tryParse(state.pathParameters[AppPaths.tagId]!);
+  if (id == null) return null;
+  return DocumentsAddress(
+    DocumentsQuery(_accountId(state), tagId: id),
+    from: OpenedFrom.tags,
   );
 }
 

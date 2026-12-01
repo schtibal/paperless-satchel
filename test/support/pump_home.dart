@@ -21,6 +21,7 @@ import 'fake_lock.dart';
 import 'fake_pdf_view.dart';
 import 'fake_search.dart';
 import 'fake_start.dart';
+import 'fake_tags.dart';
 import 'fake_views.dart';
 import 'window_size.dart';
 
@@ -35,6 +36,7 @@ extension PumpHome on WidgetTester {
     FakeCorrespondents? correspondents,
     FakeDocumentsServer? documents,
     FakeAllTags? tags,
+    FakeTagsMode? tagsMode,
   }) async {
     setWindow(size);
     final start = FakeStart(LoggedIn(fakeAccount('a')));
@@ -51,6 +53,7 @@ extension PumpHome on WidgetTester {
         ...namesOverrides(),
         correspondentsOverride(correspondents),
         ...searchOverrides(tags: tags),
+        tagsModeOverride(tagsMode),
         viewsOverride(),
         ...pdfOverrides(),
         lockNotifierProvider.overrideWith(() => lock),

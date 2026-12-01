@@ -8,14 +8,16 @@ const _correspondent = 'correspondent';
 const _text = 'text';
 const _found = 'found';
 
+/// Which page a list of documents was opened from.
+enum OpenedFrom { documents, correspondents, tags }
+
 /// Where a list of documents is in the app.
 class DocumentsAddress extends Equatable {
-  const DocumentsAddress(this.query, {this.belowCorrespondents = false});
+  const DocumentsAddress(this.query, {this.from = OpenedFrom.documents});
 
   final DocumentsQuery query;
 
-  /// Whether it was opened from the list of correspondents.
-  final bool belowCorrespondents;
+  final OpenedFrom from;
 
   /// The one that [parameters] are of. Null if they say nothing.
   static DocumentsAddress? matching(
@@ -38,9 +40,11 @@ class DocumentsAddress extends Equatable {
   /// The page before it. Null for the first page of the account.
   String? get parent {
     if (!query.isFiltered) return null;
-    return belowCorrespondents
-        ? AppPaths.menuEntry(query.accountId, AppPaths.correspondents)
-        : AppPaths.home(query.accountId);
+    return AppPaths.menuEntry(query.accountId, switch (from) {
+      OpenedFrom.documents => '',
+      OpenedFrom.correspondents => AppPaths.correspondents,
+      OpenedFrom.tags => AppPaths.tags,
+    });
   }
 
   /// A document, opened from the list, or from what a search above it [found].
@@ -52,17 +56,20 @@ class DocumentsAddress extends Equatable {
 
   String _address(String below, Map<String, String> more) {
     final home = AppPaths.home(query.accountId);
+    final tagId = query.tagId;
     final correspondentId = query.correspondentId;
     final String path;
     var parameters = more;
     if (!query.isFiltered) {
       path = home;
-    } else if (belowCorrespondents && correspondentId != null) {
+    } else if (from == OpenedFrom.correspondents && correspondentId != null) {
       path = AppPaths.correspondent(query.accountId, correspondentId);
+    } else if (from == OpenedFrom.tags && tagId != null) {
+      path = AppPaths.tag(query.accountId, tagId);
     } else {
       path = '$home/${AppPaths.matching}';
       parameters = {
-        if (query.tagId case final id?) _tag: '$id',
+        if (tagId != null) _tag: '$tagId',
         if (correspondentId != null) _correspondent: '$correspondentId',
         _text: ?query.text,
         ...more,
@@ -75,7 +82,7 @@ class DocumentsAddress extends Equatable {
   }
 
   @override
-  List<Object?> get props => [query, belowCorrespondents];
+  List<Object?> get props => [query, from];
 
   // What is searched for stays out of logs.
   @override

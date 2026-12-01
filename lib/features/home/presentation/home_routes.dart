@@ -31,6 +31,7 @@ final menuEntryRoutes = <RouteBase>[
   for (final entry in MenuEntry.values)
     if (!const {
       MenuEntry.documents,
+      MenuEntry.tags,
       MenuEntry.correspondents,
       MenuEntry.settings,
     }.contains(entry))

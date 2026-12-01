@@ -76,6 +76,9 @@ class KnownTags extends Table {
   /// Opaque, as ARGB. Null if the server's is not understood.
   IntColumn get color => integer().nullable()();
 
+  /// Null for those that were saved before version 5, until they are retrieved.
+  IntColumn get documentCount => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -90,7 +93,7 @@ class KnownTags extends Table {
 class AccountDatabase extends _$AccountDatabase {
   AccountDatabase(super.executor, {required this.accountId});
 
-  static const currentVersion = 4;
+  static const currentVersion = 5;
 
   final String accountId;
 
@@ -114,6 +117,21 @@ class AccountDatabase extends _$AccountDatabase {
       'CREATE TABLE "tags" ("id" INTEGER NOT NULL, "name" TEXT NOT NULL, '
       '"color" INTEGER NULL, PRIMARY KEY ("id"))',
     ),
+    // Not ADD COLUMN, which would leave a schema other than that of a new
+    // database.
+    5: (_) async {
+      await customStatement('ALTER TABLE "tags" RENAME TO "tags_before"');
+      await customStatement(
+        'CREATE TABLE "tags" ("id" INTEGER NOT NULL, "name" TEXT NOT NULL, '
+        '"color" INTEGER NULL, "document_count" INTEGER NULL, '
+        'PRIMARY KEY ("id"))',
+      );
+      await customStatement(
+        'INSERT INTO "tags" ("id", "name", "color") '
+        'SELECT "id", "name", "color" FROM "tags_before"',
+      );
+      await customStatement('DROP TABLE "tags_before"');
+    },
   };
 
   @override

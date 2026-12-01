@@ -6,7 +6,12 @@ part 'tag_dto.g.dart';
 
 @JsonSerializable(checked: true, createToJson: false, createFieldMap: true)
 class TagDto {
-  const TagDto({required this.id, required this.name, required this.color});
+  const TagDto({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.documentCount,
+  });
 
   factory TagDto.fromJson(Map<String, Object?> json) => _$TagDtoFromJson(json);
 
@@ -19,6 +24,13 @@ class TagDto {
   /// Such as `#a6cee3`.
   final String? color;
 
-  DocumentTag toEntity() =>
-      DocumentTag(id: id, name: name, color: DocumentTag.parseColor(color));
+  @JsonKey(name: 'document_count')
+  final int documentCount;
+
+  DocumentTag toEntity() => DocumentTag(
+    id: id,
+    name: name,
+    color: DocumentTag.parseColor(color),
+    documentCount: documentCount,
+  );
 }

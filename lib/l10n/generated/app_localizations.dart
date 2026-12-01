@@ -682,7 +682,7 @@ abstract class AppLocalizations {
   /// **'Documents of {name}'**
   String correspondentDocuments(String name);
 
-  /// How many documents a correspondent has.
+  /// How many documents a correspondent or a tag has.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 document} other{{count} documents}}'**
@@ -892,7 +892,7 @@ abstract class AppLocalizations {
   /// **'No documents match.'**
   String get noDocumentsMatch;
 
-  /// Shown when a search finds no tags.
+  /// Shown when a search finds no tags, also on the page of tags.
   ///
   /// In en, this message translates to:
   /// **'No tags match.'**
@@ -904,7 +904,7 @@ abstract class AppLocalizations {
   /// **'No correspondents match.'**
   String get noSearchCorrespondents;
 
-  /// Shown below tags that were found when some are missing.
+  /// Shown below tags when some are missing.
   ///
   /// In en, this message translates to:
   /// **'Not all tags could be loaded.'**
@@ -939,6 +939,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One correspondent'**
   String get filteredByUnknownCorrespondent;
+
+  /// In the empty search box above the list of tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tags'**
+  String get searchTags;
+
+  /// Button that shows the documents of a tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents with the tag {name}'**
+  String tagDocuments(String name);
+
+  /// Read out for a tag in the tag cloud, where only its size shows how many documents it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count, plural, =1{1 document} other{{count} documents}}'**
+  String tagWithCount(String name, int count);
+
+  /// Button above the list of tags. Shows them as a cloud, in which tags with more documents are larger.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as tag cloud'**
+  String get showTagCloud;
+
+  /// Button above the tag cloud. Shows the tags as a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as list'**
+  String get showTagList;
+
+  /// Shown instead of tags when there are none on the server.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no tags.'**
+  String get noTags;
+
+  /// Shown instead of tags when there is no connection, or no answer in time.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. Check your network, or try again later.'**
+  String get tagsErrorConnection;
+
+  /// Shown instead of tags when loading them failed for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The tags could not be loaded.'**
+  String get tagsErrorOther;
+
+  /// Shown below the tags when they come from the device only.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. These tags were saved on this device.'**
+  String get tagsOffline;
+
+  /// Shown below the tags when they come from the device only, and some have never been retrieved.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. These tags were saved on this device. There may be more.'**
+  String get tagsOfflineIncomplete;
+
+  /// Shown below the tags when retrieving them failed, but all had been retrieved before.
+  ///
+  /// In en, this message translates to:
+  /// **'The tags could not be updated.'**
+  String get tagsNotUpdated;
 
   /// Button that shows all documents again.
   ///

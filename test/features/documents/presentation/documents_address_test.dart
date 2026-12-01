@@ -12,7 +12,11 @@ void main() {
   );
   const below = DocumentsAddress(
     DocumentsQuery('a', correspondentId: 3),
-    belowCorrespondents: true,
+    from: OpenedFrom.correspondents,
+  );
+  const belowTags = DocumentsAddress(
+    DocumentsQuery('a', tagId: 5),
+    from: OpenedFrom.tags,
   );
 
   test('lists have addresses of their own', () {
@@ -20,6 +24,7 @@ void main() {
     expect(tag.path, '/accounts/a/matching?tag=5');
     expect(correspondent.path, '/accounts/a/matching?correspondent=3');
     expect(below.path, '/accounts/a/correspondents/3');
+    expect(belowTags.path, '/accounts/a/tags/5');
     expect(Uri.parse(found.path).path, '/accounts/a/matching');
   });
 
@@ -28,12 +33,14 @@ void main() {
     expect(tag.parent, '/accounts/a');
     expect(correspondent.parent, '/accounts/a');
     expect(below.parent, '/accounts/a/correspondents');
+    expect(belowTags.parent, '/accounts/a/tags');
   });
 
   test('documents are below their list', () {
     expect(all.document(7), '/accounts/a/documents/7');
     expect(tag.document(7), '/accounts/a/matching/documents/7?tag=5');
     expect(below.document(7), '/accounts/a/correspondents/3/documents/7');
+    expect(belowTags.document(7), '/accounts/a/tags/5/documents/7');
   });
 
   for (final (index, address) in [tag, found, correspondent].indexed) {
@@ -59,7 +66,7 @@ void main() {
     });
   }
 
-  for (final (index, address) in [all, tag, found, below].indexed) {
+  for (final (index, address) in [all, tag, found, below, belowTags].indexed) {
     test('a document found above list $index is told apart', () {
       const text = 'Müller & co';
       final uri = Uri.parse(address.document(7, found: text));

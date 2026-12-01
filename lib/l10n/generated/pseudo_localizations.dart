@@ -605,5 +605,55 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   String get filteredByUnknownCorrespondent => '[Öñé çöŕŕéšþöñðéñţ ~~~~~~~]';
 
   @override
+  String get searchTags => '[Šéåŕçĥ ţåĝš ~~~~~]';
+
+  @override
+  String tagDocuments(String name) {
+    return '[Ðöçûméñţš ŵîţĥ ţĥé ţåĝ $name ~~~~~~~~~~]';
+  }
+
+  @override
+  String tagWithCount(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ðöçûméñţš',
+      one: '1 ðöçûméñţ',
+    );
+    return '[$name, $_temp0 ~~~~~~~~~]';
+  }
+
+  @override
+  String get showTagCloud => '[Šĥöŵ åš ţåĝ çļöûð ~~~~~~~]';
+
+  @override
+  String get showTagList => '[Šĥöŵ åš ļîšţ ~~~~~]';
+
+  @override
+  String get noTags => '[Ţĥéŕé åŕé ñö ţåĝš. ~~~~~~~~]';
+
+  @override
+  String get tagsErrorConnection =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Çĥéçk ýöûŕ ñéţŵöŕk, öŕ ţŕý åĝåîñ ļåţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get tagsErrorOther => '[Ţĥé ţåĝš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~]';
+
+  @override
+  String get tagsOffline =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Ţĥéšé ţåĝš ŵéŕé šåvéð öñ ţĥîš ðévîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get tagsOfflineIncomplete =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Ţĥéšé ţåĝš ŵéŕé šåvéð öñ ţĥîš ðévîçé. Ţĥéŕé måý bé möŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get tagsNotUpdated => '[Ţĥé ţåĝš çöûļð ñöţ bé ûþðåţéð. ~~~~~~~~~~~~]';
+
+  @override
   String get removeFilter => '[Rémövé fîļţéŕ ~~~~~~]';
 }

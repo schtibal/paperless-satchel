@@ -34,6 +34,12 @@ abstract final class AppPaths {
   /// The name of the part that holds a correspondent's ID.
   static const correspondentId = 'correspondent';
 
+  /// The part below an account that shows its tags.
+  static const tags = 'tags';
+
+  /// The name of the part that holds a tag's ID.
+  static const tagId = 'tag';
+
   static String home(String accountId) => '/accounts/$accountId';
 
   static String document(String accountId, int documentId) =>
@@ -42,6 +48,10 @@ abstract final class AppPaths {
   /// The documents of a correspondent.
   static String correspondent(String accountId, int correspondentId) =>
       '${home(accountId)}/$correspondents/$correspondentId';
+
+  /// The documents of a tag.
+  static String tag(String accountId, int tagId) =>
+      '${home(accountId)}/$tags/$tagId';
 
   /// The page of the main menu with [path]. The first page if that is empty.
   static String menuEntry(String accountId, String path) =>

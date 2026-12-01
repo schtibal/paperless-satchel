@@ -48,4 +48,5 @@ have no plans.
 | Correspondents page | [spec](specs/2026-12-01-correspondents.md) | [plan](plans/2026-12-01-correspondents.md) | [findings](findings/2026-12-01-correspondents.md) |
 | More documents while scrolling | [spec](specs/2026-12-01-more-documents.md) | [plan](plans/2026-12-01-more-documents.md) | [findings](findings/2026-12-01-more-documents.md) |
 | Search | [spec](specs/2026-12-02-search.md) | [plan](plans/2026-12-02-search.md) | [findings](findings/2026-12-02-search.md) |
+| Tags page | [spec](specs/2026-12-02-tags-page.md) | [plan](plans/2026-12-02-tags-page.md) | [findings](findings/2026-12-02-tags-page.md) |
 | Accounts and storage | [spec](specs/2026-11-29-accounts-storage.md) | [plan](plans/2026-11-29-accounts-storage.md) | [storage packages](findings/2026-11-29-storage-packages.md) |
