@@ -12,6 +12,7 @@ import 'package:paperless_satchel/features/documents/presentation/document_names
 import 'package:paperless_satchel/features/documents/presentation/documents_address.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_browser.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_refresher.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_view_button.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_view_provider.dart';
@@ -127,6 +128,10 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     final found = _searching ? searchText(_input.text) : null;
     if (_searching) keepSearchLists(ref, widget.accountId);
 
+    return DocumentsRefresher(query: _query, child: _page(l10n, view, found));
+  }
+
+  Widget _page(AppLocalizations l10n, DocumentsView? view, String? found) {
     return PopScope(
       canPop: !_searching,
       onPopInvokedWithResult: (didPop, _) {
@@ -326,6 +331,8 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         ref.read(documentsNotifierProvider(_query).notifier).fetchMore(),
     onRetry: () =>
         ref.read(documentsNotifierProvider(_query).notifier).retryMore(),
+    onRefresh: () =>
+        ref.read(documentsNotifierProvider(_query).notifier).refresh(),
   );
 
   Widget _results(String text) => SearchResults(

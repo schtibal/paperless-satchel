@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:math';
+
+import 'package:flutter/semantics.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +13,7 @@ import 'package:paperless_satchel/features/documents/presentation/document_place
 import 'package:paperless_satchel/features/documents/presentation/document_rows.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_footer.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
+import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 const _cardWidth = 240.0;
 const _cardSpacing = 16.0;
@@ -41,6 +45,7 @@ class DocumentsBrowser extends StatefulWidget {
     required this.onOpen,
     required this.onMore,
     required this.onRetry,
+    required this.onRefresh,
     super.key,
   });
 
@@ -60,6 +65,10 @@ class DocumentsBrowser extends StatefulWidget {
 
   /// Tries again after a failure to fetch more.
   final VoidCallback onRetry;
+
+  /// Asks the server again, when the list is pulled down or a screen reader
+  /// asks. Completes when the answer is there.
+  final Future<void> Function() onRefresh;
 
   @override
   State<DocumentsBrowser> createState() => _DocumentsBrowserState();
@@ -243,14 +252,28 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
     ),
   );
 
-  Widget _scrollView({required Widget documents, required double bottom}) =>
-      CustomScrollView(
-        key: ValueKey(_generation),
-        controller: widget.controller,
-        slivers: [
-          documents,
-          DocumentsFooter(list: widget.list, onRetry: widget.onRetry),
-          SliverPadding(padding: EdgeInsets.only(bottom: bottom)),
-        ],
-      );
+  Widget _scrollView({required Widget documents, required double bottom}) {
+    final l10n = AppLocalizations.of(context);
+    return RefreshIndicator(
+      onRefresh: widget.onRefresh,
+      semanticsLabel: l10n.refreshingDocuments,
+      child: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.refreshDocuments): () =>
+              unawaited(widget.onRefresh()),
+        },
+        child: CustomScrollView(
+          key: ValueKey(_generation),
+          controller: widget.controller,
+          // A short list can be pulled too.
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            documents,
+            DocumentsFooter(list: widget.list, onRetry: widget.onRetry),
+            SliverPadding(padding: EdgeInsets.only(bottom: bottom)),
+          ],
+        ),
+      ),
+    );
+  }
 }

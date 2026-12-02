@@ -736,6 +736,18 @@ abstract class AppLocalizations {
   /// **'The correspondents could not be loaded.'**
   String get correspondentsErrorOther;
 
+  /// Read out by screen readers for the indicator that shows while the documents are retrieved again after pulling the list down.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing documents'**
+  String get refreshingDocuments;
+
+  /// An action that screen readers offer on the list of documents, which retrieves them again from the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refreshDocuments;
+
   /// Shown below the documents when they come from the device only, because the server cannot be reached.
   ///
   /// In en, this message translates to:

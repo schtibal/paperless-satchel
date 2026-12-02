@@ -465,6 +465,12 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
       '[Ţĥé çöŕŕéšþöñðéñţš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~~~]';
 
   @override
+  String get refreshingDocuments => '[Réfŕéšĥîñĝ ðöçûméñţš ~~~~~~~~]';
+
+  @override
+  String get refreshDocuments => '[Réfŕéšĥ ~~~]';
+
+  @override
   String get documentsOffline =>
       '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Ţĥéšé ðöçûméñţš ŵéŕé šåvéð öñ ţĥîš ðévîçé. Ţĥéŕé måý bé möŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
 
