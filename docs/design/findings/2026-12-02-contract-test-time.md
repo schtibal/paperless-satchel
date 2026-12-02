@@ -41,5 +41,5 @@ With the order in the app changed to `-created,-id` and to `added,id`, the order
 
 ## Not tested
 
-- CI with the change.
+- More than one CI run with the change. In the first, the order test took 21 seconds.
 - A server that never finishes a document.
