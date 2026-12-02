@@ -63,6 +63,12 @@ class FakeDocuments extends DocumentsNotifier {
   Future<DocumentsList> build() async =>
       DocumentsList(documents: await _documents());
 
+  /// Whether each refresh that was asked for was quiet.
+  final refreshes = <bool>[];
+
+  @override
+  Future<void> refresh({bool quiet = false}) async => refreshes.add(quiet);
+
   /// Has these from now on, as after another page.
   void show(List<DocumentSummary> documents) =>
       state = AsyncData(DocumentsList(documents: documents));

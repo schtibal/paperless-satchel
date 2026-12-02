@@ -528,6 +528,14 @@
   "@correspondentsErrorOther": {
     "description": "Shown instead of correspondents when loading them failed for another reason."
   },
+  "refreshingDocuments": "Refreshing documents",
+  "@refreshingDocuments": {
+    "description": "Read out by screen readers for the indicator that shows while the documents are retrieved again after pulling the list down."
+  },
+  "refreshDocuments": "Refresh",
+  "@refreshDocuments": {
+    "description": "An action that screen readers offer on the list of documents, which retrieves them again from the server."
+  },
   "documentsOffline": "The server cannot be reached. These documents were saved on this device. There may be more.",
   "@documentsOffline": {
     "description": "Shown below the documents when they come from the device only, because the server cannot be reached."

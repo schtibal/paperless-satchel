@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
+import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
@@ -100,6 +101,9 @@ final documentsNotifierProvider = AsyncNotifierProvider.autoDispose
       retry: noRetry,
     );
 
+/// How long after the first page arrived a quiet refresh is skipped.
+const _quietGap = Duration(seconds: 10);
+
 /// How long the first page waits for the database at most.
 const _savedWait = Duration(seconds: 1);
 
@@ -133,6 +137,8 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
       ..onDispose(cancel.complete)
       ..onDispose(reconnect.cancel);
     _pages = 0;
+    _running = null;
+    _answered = null;
     final database = ref.watch(accountDatabaseProvider(query.accountId).future)
       ..ignore();
     final client = await ref.watch(apiClientProvider(query.accountId).future);
@@ -148,7 +154,10 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
     }
     try {
       final page = await _page(1, cancel);
-      if (!cancel.isCompleted) _pages = 1;
+      if (!cancel.isCompleted) {
+        _pages = 1;
+        _answered = ref.read(clockProvider)();
+      }
       reconnect.succeeded();
       return DocumentsList(
         documents: page.items,
@@ -180,15 +189,22 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
     }
   }
 
-  /// Fetches the first page again, and keeps what is shown meanwhile. Does
-  /// nothing while it is on the way. After a failure of the first page, starts
-  /// again.
-  void refresh() {
+  /// Fetches the first page again, and keeps what is shown meanwhile. Completes
+  /// when it has arrived or failed; one that is asked for meanwhile is the same.
+  /// A [quiet] one is skipped soon after the first page arrived. After a failure
+  /// of the first page, starts again.
+  Future<void> refresh({bool quiet = false}) async {
     if (_current == null) {
       if (state.hasError && !state.isLoading) ref.invalidateSelf();
       return;
     }
-    unawaited(_refresh());
+    final answered = _answered;
+    if (quiet &&
+        answered != null &&
+        ref.read(clockProvider)().difference(answered) < _quietGap) {
+      return;
+    }
+    return _refresh();
   }
 
   /// Fetches the next page, if there is one. Does nothing while one is on the
@@ -232,12 +248,23 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
     cancel: cancel.future,
   );
 
-  bool _refreshing = false;
+  /// The refresh that is on the way.
+  Future<void>? _running;
 
-  Future<void> _refresh() async {
-    final list = _current;
-    if (list == null || _refreshing) return;
-    _refreshing = true;
+  /// When the first page last arrived.
+  DateTime? _answered;
+
+  Future<void> _refresh() {
+    if (_running case final running?) return running;
+    if (_current == null) return Future.value();
+    final running = _running = _fetchFirst();
+    return running.whenComplete(() {
+      if (identical(_running, running)) _running = null;
+    });
+  }
+
+  Future<void> _fetchFirst() async {
+    final list = _current!;
     final cancel = _cancel;
     final generation = ++_generation;
     state = AsyncData(
@@ -254,6 +281,7 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
       final current = _current;
       if (current == null) return;
       _pages = 1;
+      _answered = ref.read(clockProvider)();
       final (documents, confirmed) = mergePage(
         current.documents,
         page.items,
@@ -278,8 +306,6 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
         current.copyWith(refreshing: false, refreshError: () => error),
       );
       _reconnect.failed(error);
-    } finally {
-      if (generation == _generation) _refreshing = false;
     }
   }
 

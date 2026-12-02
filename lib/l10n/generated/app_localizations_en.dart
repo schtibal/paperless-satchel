@@ -455,6 +455,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The correspondents could not be loaded.';
 
   @override
+  String get refreshingDocuments => 'Refreshing documents';
+
+  @override
+  String get refreshDocuments => 'Refresh';
+
+  @override
   String get documentsOffline =>
       'The server cannot be reached. These documents were saved on this device. There may be more.';
 

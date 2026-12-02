@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/routing/app_paths.dart';
+import 'package:paperless_satchel/features/home/presentation/menu_choice.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_overlay.dart';
 import 'package:paperless_satchel/features/home/presentation/side_panel.dart';
@@ -28,8 +29,10 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void select(MenuEntry entry) =>
-        context.go(AppPaths.menuEntry(accountId, entry.path));
+    void select(MenuEntry entry) {
+      ref.read(menuChoiceProvider.notifier).choose(entry);
+      context.go(AppPaths.menuEntry(accountId, entry.path));
+    }
 
     return Scaffold(
       body: SafeArea(

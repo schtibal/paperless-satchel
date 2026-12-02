@@ -6,7 +6,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
+import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
@@ -26,6 +28,7 @@ void main() {
   late AccountDatabase database;
   late List<PlannedTimer> planned;
   late ProviderContainer container;
+  late DateTime now;
 
   ProviderContainer newContainer() {
     final container = ProviderContainer(
@@ -33,6 +36,7 @@ void main() {
       overrides: [
         ...server.recordingOverrides({'a': database}),
         startTimerProvider.overrideWithValue(planTimer(planned)),
+        clockProvider.overrideWithValue(() => now),
       ],
     );
     addTearDown(container.dispose);
@@ -49,6 +53,7 @@ void main() {
     database = AccountDatabase(NativeDatabase.memory(), accountId: 'a');
     addTearDown(database.close);
     planned = [];
+    now = DateTime.utc(2026, 12, 3, 12);
     container = newContainer();
   });
 
@@ -229,7 +234,7 @@ void main() {
       notifier().fetchMore();
       await settle();
       final answer = hold();
-      notifier().refresh();
+      unawaited(notifier().refresh());
       await settle();
       expect(ids(), range(1, 100));
       expect(list().refreshing, isTrue);
@@ -244,12 +249,69 @@ void main() {
     test('happens once while it is on the way', () async {
       await start();
       hold();
-      notifier()
-        ..refresh()
-        ..refresh();
+      unawaited(notifier().refresh());
+      unawaited(notifier().refresh());
       await settle();
 
       expect(server.pages, [1, 1]);
+    });
+
+    test('completes when the first page has arrived', () async {
+      await start();
+      final answer = hold();
+      var done = false;
+      unawaited(notifier().refresh().then((_) => done = true));
+      await settle();
+      expect(done, isFalse);
+
+      answer.complete();
+      await settle();
+      expect(done, isTrue);
+    });
+
+    test('asked for meanwhile, completes with the running one', () async {
+      await start();
+      final answer = hold();
+      final first = notifier().refresh();
+      var done = false;
+      unawaited(notifier().refresh().then((_) => done = true));
+      await settle();
+      expect(done, isFalse);
+
+      answer.complete();
+      await first;
+      await settle();
+      expect(done, isTrue);
+      expect(server.pages, [1, 1]);
+    });
+
+    test('a quiet one is skipped soon after the first page arrived', () async {
+      await start();
+      now = now.add(const Duration(seconds: 9));
+      await notifier().refresh(quiet: true);
+      expect(server.pages, [1]);
+
+      now = now.add(const Duration(seconds: 2));
+      await notifier().refresh(quiet: true);
+      expect(server.pages, [1, 1]);
+    });
+
+    test('one that is not quiet is not skipped', () async {
+      await start();
+      await notifier().refresh();
+
+      expect(server.pages, [1, 1]);
+    });
+
+    test('is given up when the account logs out', () async {
+      await start();
+      hold();
+      unawaited(notifier().refresh());
+      await settle();
+      container.invalidate(apiClientProvider('a'));
+      await settle();
+
+      expect(server.cancelled, [1]);
     });
 
     test('after a failed first page, starts again', () async {
@@ -257,7 +319,7 @@ void main() {
       container.listen(provider, (_, _) {});
       await settle();
       server.instead = null;
-      notifier().refresh();
+      unawaited(notifier().refresh());
       await settle();
 
       expect(ids(), range(1, 50));
@@ -266,9 +328,8 @@ void main() {
     test('drops a further page that was on the way', () async {
       await start();
       final answer = hold();
-      notifier()
-        ..fetchMore()
-        ..refresh();
+      notifier().fetchMore();
+      unawaited(notifier().refresh());
       server.documents = manyDocuments(10);
       answer.complete();
       await settle();

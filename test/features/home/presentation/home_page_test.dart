@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +8,9 @@ import 'package:paperless_satchel/core/lock/device_auth.dart';
 import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/lock/lock_period.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
+import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_view.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
 import 'package:paperless_satchel/features/correspondents/presentation/correspondents_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
@@ -21,6 +24,7 @@ import 'package:paperless_satchel/features/tags/presentation/tags_page.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_accounts.dart';
+import '../../../support/fake_documents.dart';
 import '../../../support/fake_lock.dart';
 import '../../../support/fake_start.dart';
 import '../../../support/pump_home.dart';
@@ -186,6 +190,28 @@ void main() {
         ),
       );
       expectBrowser();
+    });
+
+    testWidgets('the documents entry refreshes the browser quietly', (
+      tester,
+    ) async {
+      await pump(tester, tablet);
+      final notifier =
+          ProviderScope.containerOf(tester.element(find.byType(DocumentsPage)))
+                  .read(
+                    documentsNotifierProvider(const DocumentsQuery('a'))
+                        .notifier,
+                  )
+              as FakeDocuments;
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(SidePanel),
+          matching: find.text(_l10n.menuDocuments),
+        ),
+      );
+
+      expect(notifier.refreshes, [true]);
     });
 
     testWidgets('back closes info, then the document', (tester) async {
