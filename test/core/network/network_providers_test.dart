@@ -99,7 +99,10 @@ void main() {
     );
 
     await (await client(id)).get('documents/');
-    await pumpEventQueue();
+    // The database works in an isolate of its own.
+    for (var i = 0; i < 200 && fake.requests.length < 2; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
 
     final asked = fake.requests.last.url;
     expect(asked.path, endsWith('/api/tags/'));
