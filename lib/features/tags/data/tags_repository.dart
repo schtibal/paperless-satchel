@@ -38,12 +38,16 @@ class TagsRepository {
   /// [ListUpdate.all] is the last one if the list changed too much in the
   /// meantime.
   Stream<ListUpdate<DocumentTag>> fetch({Future<void>? cancel}) async* {
+    // When the attempt that is read began. One that reads all again starts anew.
+    var started = DateTime.now().microsecondsSinceEpoch;
     await for (final update in readWholeList(
-      page: (number) => _page(number, cancel),
+      page: (number) {
+        if (number == 1) started = DateTime.now().microsecondsSinceEpoch;
+        return _page(number, cancel);
+      },
       idOf: (tag) => tag.id,
     )) {
-      await _save(update.arrived);
-      if (update.all case final all?) await _finish(all);
+      if (update.all case final all?) await _finish(all, started);
       yield update;
       if (update.all != null) return;
     }
@@ -65,27 +69,16 @@ class TagsRepository {
     return page.map((dto) => dto.toEntity());
   }
 
-  Future<void> _save(List<DocumentTag> tags) => _database.batch(
-    (batch) => batch.insertAllOnConflictUpdate(_database.knownTags, [
-      for (final tag in tags)
-        KnownTagsCompanion.insert(
-          id: Value(tag.id),
-          name: tag.name,
-          color: Value(tag.color),
-          documentCount: Value(tag.documentCount),
-        ),
-    ]),
-  );
-
-  /// Deletes those that are not in [all], the whole list.
-  Future<void> _finish(Set<int> all) => _database.transaction(() async {
-    final rows = await _database.select(_database.knownTags).get();
-    for (final row in rows) {
-      if (all.contains(row.id)) continue;
-      await (_database.delete(
-        _database.knownTags,
-      )..where((table) => table.id.equals(row.id))).go();
-    }
-    await _database.setSetting(_completeSetting, 'true');
-  });
+  /// Deletes those that are not in [all], the whole list, unless another request
+  /// saved them after the list was [started].
+  Future<void> _finish(Set<int> all, int started) =>
+      _database.transaction(() async {
+        await (_database.delete(_database.knownTags)..where(
+              (table) =>
+                  table.id.isNotIn(all) &
+                  table.retrieved.isSmallerThanValue(started),
+            ))
+            .go();
+        await _database.setSetting(_completeSetting, 'true');
+      });
 }

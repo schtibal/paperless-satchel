@@ -325,6 +325,15 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   String get documentCreatedLabel => '[Çŕéåţéð ~~~]';
 
   @override
+  String get documentCorrespondentLabel => '[Çöŕŕéšþöñðéñţ ~~~~~~]';
+
+  @override
+  String get documentTypeLabel => '[Ðöçûméñţ ţýþé ~~~~~~]';
+
+  @override
+  String get documentTagsLabel => '[Ţåĝš ~~]';
+
+  @override
   String get lockTitle => '[Þåþéŕļéšš Šåţçĥéļ îš ļöçkéð ~~~~~~~~~~~]';
 
   @override
@@ -454,6 +463,14 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   @override
   String get correspondentsErrorOther =>
       '[Ţĥé çöŕŕéšþöñðéñţš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentsOffline =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Ţĥéšé ðöçûméñţš ŵéŕé šåvéð öñ ţĥîš ðévîçé. Ţĥéŕé måý bé möŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentsNotUpdated =>
+      '[Ţĥé ðöçûméñţš çöûļð ñöţ bé ûþðåţéð. ~~~~~~~~~~~~~~]';
 
   @override
   String get correspondentsOffline =>

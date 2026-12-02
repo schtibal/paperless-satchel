@@ -282,6 +282,8 @@ void main() {
       await startApp(tester);
       tester.setWindow(phone);
       await logIn(tester, 'anna');
+      // Saving them takes real time, which settling does not give.
+      await waitFor(tester, find.text('Made-up bill'));
       await waitFor(
         tester,
         find.byTooltip(_l10n.documentsViewButton(_l10n.documentsViewCompact)),
@@ -453,6 +455,8 @@ void main() {
     testWidgets('adding a second account can be cancelled', (tester) async {
       await startApp(tester);
       await typeFirstLogin(tester);
+      // Saving them takes real time, which settling does not give.
+      await waitFor(tester, find.text('Made-up bill'));
       server.answer = (_) => Completer<http.StreamedResponse>().future;
       await openAddAccount(tester);
       await typeLogin(tester, address: 'docs.example.com', username: 'ben');

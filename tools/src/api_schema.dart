@@ -10,8 +10,10 @@ const savedSchema = 'api_schema/paperless.json';
 const usedSchemas = [
   'Correspondent',
   'Document',
+  'DocumentType',
   'PaginatedCorrespondentList',
   'PaginatedDocumentList',
+  'PaginatedDocumentTypeList',
   'PaginatedTagList',
   'PaperlessAuthToken',
   'Tag',

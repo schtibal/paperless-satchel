@@ -63,6 +63,52 @@ void main() {
     expect(sentToken(), 'Token token-b');
   });
 
+  test(
+    'each account saves what its client receives in its own database',
+    () async {
+      final a = await logIn(user: 'a');
+      final b = await logIn(user: 'b');
+      fake.answer = (request) => answer(
+        200,
+        '{"count":1,"next":null,"results":'
+        '[{"id":5,"name":"${request.url.host}","document_count":1}]}',
+      );
+
+      await (await client(a)).get('tags/');
+      await (await client(b)).get('tags/');
+
+      Future<String> savedName(String id) async {
+        final database = await container.read(
+          accountDatabaseProvider(id).future,
+        );
+        return (await database.select(database.knownTags).getSingle()).name;
+      }
+
+      expect(await savedName(a), 'a.example.com');
+      expect(await savedName(b), 'b.example.com');
+    },
+  );
+
+  test('a client requests what documents refer to', () async {
+    final id = await logIn();
+    fake.answer = (request) => answer(
+      200,
+      request.url.path.endsWith('/documents/')
+          ? '{"count":1,"next":null,"results":[{"id":1,"tags":[5]}]}'
+          : '{"count":0,"next":null,"results":[]}',
+    );
+
+    await (await client(id)).get('documents/');
+    // The database works in an isolate of its own.
+    for (var i = 0; i < 200 && fake.requests.length < 2; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+
+    final asked = fake.requests.last.url;
+    expect(asked.path, endsWith('/api/tags/'));
+    expect(asked.queryParameters['id__in'], '5');
+  });
+
   test('there is no client for an unknown account', () async {
     await expectLater(client('x'), throwsA(isA<NotLoggedInException>()));
   });

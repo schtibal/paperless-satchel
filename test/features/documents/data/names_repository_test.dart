@@ -1,4 +1,7 @@
 import 'package:drift/drift.dart' show Value;
+
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -74,7 +77,13 @@ void main() {
     test('is on the device', () async {
       await database
           .into(database.knownTags)
-          .insert(KnownTagsCompanion.insert(id: const Value(5), name: 'Saved'));
+          .insert(
+            KnownTagsCompanion.insert(
+              id: const Value(5),
+              name: 'Saved',
+              retrieved: 0,
+            ),
+          );
       expect(await repository.tag(5), 'Saved');
       expect(fake.requests, isEmpty);
     });
@@ -94,6 +103,79 @@ void main() {
       await database.close();
       answerWith('{"id":5,"name":"Tax","color":"#e31a1c"}');
       expect(await repository.tag(5), 'Tax');
+    });
+  });
+
+  group('on the device first', () {
+    late AccountDatabase database;
+
+    setUp(() async {
+      database = AccountDatabase(NativeDatabase.memory(), accountId: 'a');
+      addTearDown(database.close);
+      repository = NamesRepository(
+        ApiClient(
+          serverUrl: Uri.parse('https://docs.example.com'),
+          httpClient: fake,
+          token: 'token',
+        ),
+        database: database,
+      );
+      await database
+          .into(database.knownTags)
+          .insert(
+            KnownTagsCompanion.insert(
+              id: const Value(5),
+              name: 'Saved',
+              color: const Value(0xFF000000),
+              retrieved: 0,
+            ),
+          );
+      await database
+          .into(database.documentTypes)
+          .insert(
+            DocumentTypesCompanion.insert(
+              id: const Value(4),
+              name: 'Invoice',
+              retrieved: 0,
+            ),
+          );
+    });
+
+    test('tags come from the device, then from the server', () async {
+      answerWith('{"id":5,"name":"Tax","color":"#e31a1c"}');
+
+      expect(await repository.tagsSavedThenNew({5}).toList(), [
+        {5: const DocumentTag(id: 5, name: 'Saved', color: 0xFF000000)},
+        {5: const DocumentTag(id: 5, name: 'Tax', color: 0xFFE31A1C)},
+      ]);
+    });
+
+    test('tags come only from the server if some are not saved', () async {
+      answerWith('{"id":5,"name":"Tax","color":"#e31a1c"}');
+
+      expect(await repository.tagsSavedThenNew({5, 6}).toList(), [
+        {5: const DocumentTag(id: 5, name: 'Tax', color: 0xFFE31A1C)},
+      ]);
+    });
+
+    test('saved tags stay if the server fails', () async {
+      fake.answer = (_) => throw const SocketException('offline');
+
+      expect(await repository.tagsSavedThenNew({5, 6}).toList(), [
+        {5: const DocumentTag(id: 5, name: 'Saved', color: 0xFF000000)},
+      ]);
+    });
+
+    test('a document type is on the device', () async {
+      expect(await repository.documentType(4), 'Invoice');
+      expect(fake.requests, isEmpty);
+    });
+
+    test('a document type is on the server', () async {
+      answerWith('{"id":2,"name":"Letter"}');
+
+      expect(await repository.documentType(2), 'Letter');
+      expect(fake.requests.single.url.path, '/api/document_types/');
     });
   });
 

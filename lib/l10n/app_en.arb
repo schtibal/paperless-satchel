@@ -377,6 +377,18 @@
   "@documentCreatedLabel": {
     "description": "Label of the date in the details of a document."
   },
+  "documentCorrespondentLabel": "Correspondent",
+  "@documentCorrespondentLabel": {
+    "description": "Label above the correspondent in the details of a document."
+  },
+  "documentTypeLabel": "Document type",
+  "@documentTypeLabel": {
+    "description": "Label above the type of a document, such as Invoice, in its details."
+  },
+  "documentTagsLabel": "Tags",
+  "@documentTagsLabel": {
+    "description": "Label above the tags in the details of a document. Each tag is on a line of its own."
+  },
   "lockTitle": "Paperless Satchel is locked",
   "@lockTitle": {
     "description": "Title of the page that covers the locked app."
@@ -515,6 +527,14 @@
   "correspondentsErrorOther": "The correspondents could not be loaded.",
   "@correspondentsErrorOther": {
     "description": "Shown instead of correspondents when loading them failed for another reason."
+  },
+  "documentsOffline": "The server cannot be reached. These documents were saved on this device. There may be more.",
+  "@documentsOffline": {
+    "description": "Shown below the documents when they come from the device only, because the server cannot be reached."
+  },
+  "documentsNotUpdated": "The documents could not be updated.",
+  "@documentsNotUpdated": {
+    "description": "Shown below the documents when retrieving them again failed, and those shown are from before."
   },
   "correspondentsOffline": "The server cannot be reached. These correspondents were saved on this device.",
   "@correspondentsOffline": {

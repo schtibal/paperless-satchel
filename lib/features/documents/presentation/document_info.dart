@@ -1,19 +1,54 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
+import 'package:paperless_satchel/features/documents/presentation/names_provider.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
-/// The details of a document.
-class DocumentInfo extends StatelessWidget {
-  const DocumentInfo({required this.document, super.key});
+/// The details of a document. Names come from the device first.
+class DocumentInfo extends ConsumerWidget {
+  const DocumentInfo({
+    required this.accountId,
+    required this.document,
+    super.key,
+  });
 
+  final String accountId;
   final DocumentSummary document;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final created = MaterialLocalizations.of(context)
         .formatShortDate(document.created);
+    final correspondent = switch (document.correspondentId) {
+      final id? =>
+        ref
+            .watch(
+              correspondentNameProvider((
+                accountId: accountId,
+                correspondentId: id,
+              )),
+            )
+            .value,
+      null => null,
+    };
+    final type = switch (document.documentTypeId) {
+      final id? =>
+        ref
+            .watch(
+              documentTypeNameProvider((
+                accountId: accountId,
+                documentTypeId: id,
+              )),
+            )
+            .value,
+      null => null,
+    };
+    final tags = [
+      for (final id in document.tagIds)
+        ?ref.watch(tagNameProvider((accountId: accountId, tagId: id))).value,
+    ]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -29,8 +64,17 @@ class DocumentInfo extends StatelessWidget {
             l10n.documentInfo,
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          _Detail(label: l10n.documentTitleLabel, value: document.title),
-          _Detail(label: l10n.documentCreatedLabel, value: created),
+          _Detail(label: l10n.documentTitleLabel, values: [document.title]),
+          _Detail(label: l10n.documentCreatedLabel, values: [created]),
+          if (correspondent != null)
+            _Detail(
+              label: l10n.documentCorrespondentLabel,
+              values: [correspondent],
+            ),
+          if (type != null)
+            _Detail(label: l10n.documentTypeLabel, values: [type]),
+          if (tags.isNotEmpty)
+            _Detail(label: l10n.documentTagsLabel, values: tags),
         ],
       ),
     );
@@ -38,10 +82,12 @@ class DocumentInfo extends StatelessWidget {
 }
 
 class _Detail extends StatelessWidget {
-  const _Detail({required this.label, required this.value});
+  const _Detail({required this.label, required this.values});
 
   final String label;
-  final String value;
+
+  /// Each on a line of its own.
+  final List<String> values;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +105,8 @@ class _Detail extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            Text(value, style: theme.textTheme.bodyLarge),
+            for (final value in values)
+              Text(value, style: theme.textTheme.bodyLarge),
           ],
         ),
       ),

@@ -222,7 +222,7 @@ void main() {
   });
 
   group('an account database', () {
-    for (final version in [1, 2, 3, 4]) {
+    for (final version in [1, 2, 3, 4, 5]) {
       test('keeps its data when it migrates from version $version', () async {
         file.parent.createSync(recursive: true);
         final raw = sqlite3.open(file.path)
@@ -241,8 +241,11 @@ void main() {
         if (version >= 3) {
           raw.execute("INSERT INTO correspondents VALUES (3, 'x', 1, NULL)");
         }
-        if (version >= 4) {
+        if (version == 4) {
           raw.execute("INSERT INTO tags VALUES (5, 'Tax', 4278190080)");
+        }
+        if (version >= 5) {
+          raw.execute("INSERT INTO tags VALUES (5, 'Tax', 4278190080, 2)");
         }
         raw
           ..userVersion = version
@@ -256,19 +259,33 @@ void main() {
             await database.select(database.cachedFiles).get(),
             hasLength(version >= 2 ? 1 : 0),
           );
+          final correspondents = await database
+              .customSelect(
+                'SELECT id, name, document_count, last_document, retrieved '
+                'FROM correspondents',
+              )
+              .get();
           expect(
-            await database.select(database.correspondents).get(),
-            hasLength(version >= 3 ? 1 : 0),
+            [for (final row in correspondents) row.data.values.toList()],
+            [
+              // Saved at no known time, so that any answer replaces it.
+              if (version >= 3) [3, 'x', 1, null, 0],
+            ],
           );
           final tags = await database
-              .customSelect('SELECT id, name, color, document_count FROM tags')
+              .customSelect(
+                'SELECT id, name, color, document_count, retrieved FROM tags',
+              )
               .get();
           expect(
             [for (final row in tags) row.data.values.toList()],
             [
-              if (version >= 4) [5, 'Tax', 4278190080, null],
+              if (version == 4) [5, 'Tax', 4278190080, null, 0],
+              if (version >= 5) [5, 'Tax', 4278190080, 2, 0],
             ],
           );
+          expect(await database.select(database.savedDocuments).get(), isEmpty);
+          expect(await database.select(database.documentTypes).get(), isEmpty);
         });
         expect(userVersion(), AccountDatabase.currentVersion);
       });

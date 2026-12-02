@@ -15,6 +15,7 @@ final fakeDocuments = [
     title: 'Electricity bill',
     created: DateTime(2026, 11, 24),
     modified: DateTime.utc(2026, 11, 25, 8),
+    added: DateTime.utc(2026, 11, 25, 8),
     correspondentId: 3,
     tagIds: const [5, 6],
   ),
@@ -23,6 +24,7 @@ final fakeDocuments = [
     title: 'Home insurance policy with a title that is too long for one line',
     created: DateTime(2026, 10, 5),
     modified: DateTime.utc(2026, 11, 25, 9),
+    added: DateTime.utc(2026, 11, 25, 7),
   ),
 ];
 

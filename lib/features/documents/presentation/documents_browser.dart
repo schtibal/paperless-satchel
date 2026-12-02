@@ -54,7 +54,8 @@ class DocumentsBrowser extends StatefulWidget {
   final DocumentsScrollController controller;
   final void Function(DocumentSummary document) onOpen;
 
-  /// Called when the end comes near. Can be called again before there are more.
+  /// Called when the end comes near, or the end of the documents that the
+  /// server has confirmed. Can be called again before there are more.
   final VoidCallback onMore;
 
   /// Tries again after a failure to fetch more.
@@ -112,9 +113,15 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
       final positions = widget.controller.positions;
       if (positions.length != 1) return;
       final position = positions.single;
-      if (position.extentAfter < _windowsAhead * position.viewportDimension) {
-        widget.onMore();
-      }
+      final list = widget.list;
+      final places = _places;
+      // Saved documents after those that are confirmed are not the end.
+      final left = list.confirmed < list.documents.length && places != null
+          ? places.offsetOf(list.confirmed) -
+                position.pixels -
+                position.viewportDimension
+          : position.extentAfter;
+      if (left < _windowsAhead * position.viewportDimension) widget.onMore();
     });
   }
 

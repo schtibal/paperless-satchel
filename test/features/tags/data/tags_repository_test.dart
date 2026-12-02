@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show InsertMode, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/whole_list.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
@@ -13,6 +12,7 @@ import 'package:paperless_satchel/features/tags/data/tag_dto.dart';
 import 'package:paperless_satchel/features/tags/data/tags_repository.dart';
 
 import '../../../support/fake_http_client.dart';
+import '../../../support/recording_client.dart';
 import '../../../support/fake_tags_server.dart';
 import '../../../support/schema_samples.dart';
 
@@ -22,11 +22,7 @@ void main() {
   late TagsRepository repository;
 
   TagsRepository repositoryOn(AccountDatabase database) => TagsRepository(
-    client: ApiClient(
-      serverUrl: Uri.parse('https://docs.example.com'),
-      httpClient: server.client,
-      token: 'token',
-    ),
+    client: recordingClient(server.client, database),
     database: database,
   );
 
@@ -151,11 +147,30 @@ void main() {
   test('those saved without a number of documents get it', () async {
     await database
         .into(database.knownTags)
-        .insert(KnownTagsCompanion.insert(name: 'Old'));
+        .insert(KnownTagsCompanion.insert(name: 'Old', retrieved: 0));
     expect((await repository.cached()).items.single.documentCount, isNull);
     server.tags = const [DocumentTag(id: 1, name: 'Old', documentCount: 4)];
     await repository.fetch().drain<void>();
     expect((await repository.cached()).items.single.documentCount, 4);
+  });
+
+  test('one saved by another request while the list is read stays', () async {
+    server.tags = manyTags(2);
+    server.before = (page) => database
+        .into(database.knownTags)
+        .insert(
+          KnownTagsCompanion.insert(
+            id: const Value(99),
+            name: 'New',
+            retrieved: DateTime.now().microsecondsSinceEpoch,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+    await repository.fetch().drain<void>();
+
+    expect({
+      for (final tag in (await repository.cached()).items) tag.id,
+    }, contains(99));
   });
 
   test('belong to one account', () async {

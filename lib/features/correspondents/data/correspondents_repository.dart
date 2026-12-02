@@ -51,33 +51,36 @@ class CorrespondentsRepository {
     required CorrespondentSort sort,
     Future<void>? cancel,
   }) async* {
+    // When the attempt that is read began. One that reads all again starts anew.
+    var started = DateTime.now().microsecondsSinceEpoch;
     final first = await _page(
       1,
       pageSize: firstCount,
       ordering: _ordering(sort),
       cancel: cancel,
     );
-    await _save(first.items);
     final firstIds = _ids(first.items);
     if (!first.hasNext && firstIds.length == first.count) {
-      await _finish(firstIds);
+      await _finish(firstIds, started);
       yield CorrespondentsUpdate(first.items, all: firstIds);
       return;
     }
     yield CorrespondentsUpdate(first.items);
 
     await for (final update in readWholeList(
-      page: (number) => _page(
-        number,
-        pageSize: _pageSize,
-        // The server has no fixed order for equal counts or dates.
-        ordering: _ordering(const CorrespondentSort()),
-        cancel: cancel,
-      ),
+      page: (number) {
+        if (number == 1) started = DateTime.now().microsecondsSinceEpoch;
+        return _page(
+          number,
+          pageSize: _pageSize,
+          // The server has no fixed order for equal counts or dates.
+          ordering: _ordering(const CorrespondentSort()),
+          cancel: cancel,
+        );
+      },
       idOf: (item) => item.id,
     )) {
-      await _save(update.arrived);
-      if (update.all case final all?) await _finish(all);
+      if (update.all case final all?) await _finish(all, started);
       yield update;
       if (update.all != null) return;
     }
@@ -119,29 +122,16 @@ class CorrespondentsRepository {
     for (final item in items) item.id,
   };
 
-  Future<void> _save(List<Correspondent> items) => _database.batch(
-    (batch) => batch.insertAllOnConflictUpdate(_database.correspondents, [
-      for (final item in items)
-        CorrespondentsCompanion.insert(
-          id: Value(item.id),
-          name: item.name,
-          documentCount: item.documentCount,
-          lastDocument: Value(
-            item.lastDocument?.toIso8601String().substring(0, 10),
-          ),
-        ),
-    ]),
-  );
-
-  /// Deletes those that are not in [all], the whole list.
-  Future<void> _finish(Set<int> all) => _database.transaction(() async {
-    final rows = await _database.select(_database.correspondents).get();
-    for (final row in rows) {
-      if (all.contains(row.id)) continue;
-      await (_database.delete(
-        _database.correspondents,
-      )..where((table) => table.id.equals(row.id))).go();
-    }
-    await _database.setSetting(_completeSetting, 'true');
-  });
+  /// Deletes those that are not in [all], the whole list, unless another request
+  /// saved them after the list was [started].
+  Future<void> _finish(Set<int> all, int started) =>
+      _database.transaction(() async {
+        await (_database.delete(_database.correspondents)..where(
+              (table) =>
+                  table.id.isNotIn(all) &
+                  table.retrieved.isSmallerThanValue(started),
+            ))
+            .go();
+        await _database.setSetting(_completeSetting, 'true');
+      });
 }

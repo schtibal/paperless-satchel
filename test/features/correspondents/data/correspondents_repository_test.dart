@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show InsertMode, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/correspondents/data/correspondents_repository.dart';
@@ -12,6 +12,7 @@ import 'package:paperless_satchel/features/correspondents/domain/correspondent_s
 
 import '../../../support/fake_correspondents_server.dart';
 import '../../../support/fake_http_client.dart';
+import '../../../support/recording_client.dart';
 
 void main() {
   late FakeCorrespondentsServer server;
@@ -20,11 +21,7 @@ void main() {
 
   CorrespondentsRepository repositoryOn(AccountDatabase database) =>
       CorrespondentsRepository(
-        client: ApiClient(
-          serverUrl: Uri.parse('https://docs.example.com'),
-          httpClient: server.client,
-          token: 'token',
-        ),
+        client: recordingClient(server.client, database),
         database: database,
       );
 
@@ -213,6 +210,24 @@ void main() {
     }
     expect(seen, [300, 300, 298]);
     expect(await cachedIds(), isNot(contains(290)));
+  });
+
+  test('one saved by another request while the list is read stays', () async {
+    server.correspondents = manyCorrespondents(300);
+    server.before = (request) => database
+        .into(database.correspondents)
+        .insert(
+          CorrespondentsCompanion.insert(
+            id: const Value(999),
+            name: 'New',
+            documentCount: 1,
+            retrieved: DateTime.now().microsecondsSinceEpoch,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+    await fetch();
+
+    expect(await cachedIds(), contains(999));
   });
 
   test('a list that changes between pages is requested again', () async {

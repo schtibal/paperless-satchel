@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/whole_list.dart';
+import 'package:paperless_satchel/shared/reconnect.dart';
 
 /// A list that is kept on the device, and how far it is.
 class WholeListState<T> extends Equatable {
@@ -66,6 +67,7 @@ abstract class WholeListNotifier<T> extends Notifier<WholeListState<T>> {
   late Future<WholeListSource<T>> _source;
   Completer<void>? _cancel;
   bool _cacheRead = false;
+  late Reconnect _reconnect;
 
   @override
   WholeListState<T> build() {
@@ -74,7 +76,13 @@ abstract class WholeListNotifier<T> extends Notifier<WholeListState<T>> {
     _source.ignore();
     _known.clear();
     _cacheRead = false;
-    ref.onDispose(_stop);
+    final reconnect = _reconnect = Reconnect(
+      retry,
+      startTimer: ref.read(startTimerProvider),
+    );
+    ref
+      ..onDispose(_stop)
+      ..onDispose(reconnect.cancel);
     // The state is not there yet.
     scheduleMicrotask(() {
       if (ref.mounted) unawaited(_fetch());
@@ -127,6 +135,11 @@ abstract class WholeListNotifier<T> extends Notifier<WholeListState<T>> {
     // Disposed, or another fetch has taken its place.
     if (cancel.isCompleted) return;
     _cancel = null;
+    if (failure == null) {
+      _reconnect.succeeded();
+    } else {
+      _reconnect.failed(failure);
+    }
     state = state.copyWith(loading: false, error: () => failure);
   }
 

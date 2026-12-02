@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
+import 'package:paperless_satchel/core/metadata/answer_recorder.dart';
 import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/http_client.dart';
 import 'package:paperless_satchel/core/retry.dart';
@@ -30,11 +31,22 @@ final apiClientProvider = FutureProvider.family<ApiClient, String>((
   // Logged out, or in again, while this was waiting.
   if (!ref.mounted) throw const NotLoggedInException();
 
-  final client = ApiClient(
+  // Not watched: the client stays when the database fails to open.
+  final database = ref.read(accountDatabaseProvider(id).future)..ignore();
+  late final ApiClient client;
+  final recorder = AnswerRecorder(
+    database,
+    request: (path, ids) => client.get(
+      path,
+      query: {'id__in': ids.join(','), 'page_size': '${ids.length}'},
+    ),
+  );
+  client = ApiClient(
     serverUrl: status.account.serverUrl,
     httpClient: httpClient,
     token: secrets.token,
     onTokenRefused: () => refused.report(id, status.loginNumber),
+    onAnswer: recorder.record,
   );
   ref.onDispose(client.close);
   return client;

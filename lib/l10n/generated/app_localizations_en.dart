@@ -318,6 +318,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentCreatedLabel => 'Created';
 
   @override
+  String get documentCorrespondentLabel => 'Correspondent';
+
+  @override
+  String get documentTypeLabel => 'Document type';
+
+  @override
+  String get documentTagsLabel => 'Tags';
+
+  @override
   String get lockTitle => 'Paperless Satchel is locked';
 
   @override
@@ -444,6 +453,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get correspondentsErrorOther =>
       'The correspondents could not be loaded.';
+
+  @override
+  String get documentsOffline =>
+      'The server cannot be reached. These documents were saved on this device. There may be more.';
+
+  @override
+  String get documentsNotUpdated => 'The documents could not be updated.';
 
   @override
   String get correspondentsOffline =>

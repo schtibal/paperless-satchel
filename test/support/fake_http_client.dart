@@ -44,7 +44,8 @@ http.StreamedResponse paperlessAnswer(http.BaseRequest request) =>
         '{"count":1,"next":null,"results":'
         '[{"id":7,"title":"Made-up bill","created":"2026-01-15",'
         '"modified":"2026-11-30T13:04:09.798525Z",'
-        '"correspondent":null,"tags":[]}]}',
+        '"added":"2026-11-30T13:04:09Z",'
+        '"correspondent":null,"document_type":null,"tags":[]}]}',
       ),
       ('GET', _) => answer(405, '{}', headers: {'allow': 'POST, OPTIONS'}),
       _ => answer(200, '{"token":"made-up-token"}'),

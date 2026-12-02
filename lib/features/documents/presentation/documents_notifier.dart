@@ -3,13 +3,18 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:paperless_satchel/core/accounts/account_providers.dart';
+import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/network/result_page.dart';
 import 'package:paperless_satchel/core/retry.dart';
+import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/documents/data/documents_repository.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
+import 'package:paperless_satchel/features/documents/domain/merge_page.dart';
+import 'package:paperless_satchel/shared/reconnect.dart';
 
 /// The documents that have been fetched, and whether there are more.
 class DocumentsList extends Equatable {
@@ -19,6 +24,9 @@ class DocumentsList extends Equatable {
     this.hasMore = false,
     this.loadingMore = false,
     this.error,
+    this._confirmed,
+    this.refreshing = false,
+    this.refreshError,
   });
 
   final List<DocumentSummary> documents;
@@ -35,22 +43,50 @@ class DocumentsList extends Equatable {
   /// Why the last request for more failed.
   final Object? error;
 
+  final int? _confirmed;
+
+  /// How many of the first documents the server has confirmed since the list
+  /// was opened. The others were saved before, and are requested again while
+  /// the user scrolls towards them.
+  int get confirmed => _confirmed ?? documents.length;
+
+  /// Whether the first page is on the way, for documents that are shown.
+  final bool refreshing;
+
+  /// Why the first page could not be retrieved again.
+  final Object? refreshError;
+
   DocumentsList copyWith({
     List<DocumentSummary>? documents,
     int? total,
     bool? hasMore,
     bool? loadingMore,
     Object? Function()? error,
+    int? confirmed,
+    bool? refreshing,
+    Object? Function()? refreshError,
   }) => DocumentsList(
     documents: documents ?? this.documents,
     total: total ?? this.total,
     hasMore: hasMore ?? this.hasMore,
     loadingMore: loadingMore ?? this.loadingMore,
     error: error == null ? this.error : error(),
+    confirmed: confirmed ?? _confirmed,
+    refreshing: refreshing ?? this.refreshing,
+    refreshError: refreshError == null ? this.refreshError : refreshError(),
   );
 
   @override
-  List<Object?> get props => [documents, total, hasMore, loadingMore, error];
+  List<Object?> get props => [
+    documents,
+    total,
+    hasMore,
+    loadingMore,
+    error,
+    confirmed,
+    refreshing,
+    refreshError,
+  ];
 
   // Titles stay out of logs.
   @override
@@ -64,46 +100,99 @@ final documentsNotifierProvider = AsyncNotifierProvider.autoDispose
       retry: noRetry,
     );
 
+/// How long the first page waits for the database at most.
+const _savedWait = Duration(seconds: 1);
+
 class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
   DocumentsNotifier(this.query);
 
   final DocumentsQuery query;
 
   late DocumentsRepository _repository;
+  late Reconnect _reconnect;
 
   /// For the requests of the current list.
   late Completer<void> _cancel;
 
-  /// How many have been fetched.
+  /// How many pages have been fetched since the first.
   int _pages = 0;
 
-  /// The first page.
+  /// Raised by each refresh, so that what was on the way is dropped.
+  int _generation = 0;
+
+  /// What is saved, with the first page on the way. Without saved documents,
+  /// the first page.
   @override
   Future<DocumentsList> build() async {
     final cancel = _cancel = Completer<void>();
-    ref.onDispose(cancel.complete);
+    final reconnect = _reconnect = Reconnect(
+      _onReconnect,
+      startTimer: ref.read(startTimerProvider),
+    );
+    ref
+      ..onDispose(cancel.complete)
+      ..onDispose(reconnect.cancel);
+    _pages = 0;
+    final database = ref.watch(accountDatabaseProvider(query.accountId).future)
+      ..ignore();
     final client = await ref.watch(apiClientProvider(query.accountId).future);
-    final repository = DocumentsRepository(client);
-    final page = await repository.page(
-      1,
-      correspondentId: query.correspondentId,
-      tagId: query.tagId,
-      text: query.text,
-      cancel: cancel.future,
-    );
-    if (!cancel.isCompleted) {
-      _repository = repository;
-      _pages = 1;
+    _repository = DocumentsRepository(client);
+    final saved = await _saved(client, database);
+    if (cancel.isCompleted) return DocumentsList(documents: saved);
+    if (saved.isNotEmpty) {
+      // The state is not there yet.
+      scheduleMicrotask(() {
+        if (!cancel.isCompleted) unawaited(_refresh());
+      });
+      return DocumentsList(documents: saved, confirmed: 0, refreshing: true);
     }
-    return DocumentsList(
-      documents: page.items,
-      total: page.count,
-      hasMore: page.hasNext,
-    );
+    try {
+      final page = await _page(1, cancel);
+      if (!cancel.isCompleted) _pages = 1;
+      reconnect.succeeded();
+      return DocumentsList(
+        documents: page.items,
+        total: page.count,
+        hasMore: page.hasNext,
+      );
+    } on Object catch (error) {
+      if (!cancel.isCompleted) reconnect.failed(error);
+      rethrow;
+    }
   }
 
-  /// Fetches the next page, if there is one. Does nothing while one is on the way,
-  /// and after a failure.
+  /// What is saved for the query. None for a search, and none if the database
+  /// fails or takes longer than [_savedWait], so that the server is not kept
+  /// waiting.
+  Future<List<DocumentSummary>> _saved(
+    ApiClient client,
+    Future<AccountDatabase> database,
+  ) async {
+    if (query.text != null) return const [];
+    try {
+      return await DocumentsRepository(
+        client,
+        database: await database.timeout(_savedWait),
+      ).saved(query);
+    } on Object {
+      // The server has them too.
+      return const [];
+    }
+  }
+
+  /// Fetches the first page again, and keeps what is shown meanwhile. Does
+  /// nothing while it is on the way. After a failure of the first page, starts
+  /// again.
+  void refresh() {
+    if (_current == null) {
+      if (state.hasError && !state.isLoading) ref.invalidateSelf();
+      return;
+    }
+    unawaited(_refresh());
+  }
+
+  /// Fetches the next page, if there is one. Does nothing while one is on the
+  /// way, while the first is, and after a failure.
   void fetchMore() {
     if (_current case final list? when list.error == null) {
       unawaited(_fetch(list));
@@ -121,48 +210,118 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
   DocumentsList? get _current =>
       state.isLoading || state.hasError ? null : state.value;
 
-  Future<void> _fetch(DocumentsList list) async {
-    if (!list.hasMore || list.loadingMore) return;
-    final cancel = _cancel;
-    final loading = list.copyWith(loadingMore: true, error: () => null);
-    state = AsyncData(loading);
-    DocumentsList result;
-    try {
-      final page = await _repository.page(
-        _pages + 1,
-        correspondentId: query.correspondentId,
-        tagId: query.tagId,
-        text: query.text,
-        cancel: cancel.future,
-      );
-      result = _withPage(loading, page);
-      if (!cancel.isCompleted) _pages++;
-    } on NotFoundException {
-      // Documents were deleted in the meantime.
-      result = loading.copyWith(hasMore: false);
-    } on Object catch (error) {
-      result = loading.copyWith(error: () => error);
+  void _onReconnect() {
+    final list = _current;
+    if (list == null) {
+      if (state.hasError) ref.invalidateSelf();
+    } else if (list.refreshError != null) {
+      unawaited(_refresh());
+    } else if (list.error != null) {
+      retryMore();
     }
-    // Nobody looks any more, or there is a new list.
-    if (cancel.isCompleted) return;
-    state = AsyncData(result.copyWith(loadingMore: false));
   }
 
-  /// Documents that were added in the meantime move others to the next page,
-  /// so some can be there already.
-  static DocumentsList _withPage(
-    DocumentsList list,
-    ResultPage<DocumentSummary> page,
-  ) {
-    final ids = {for (final document in list.documents) document.id};
-    return list.copyWith(
-      documents: [
-        ...list.documents,
-        for (final document in page.items)
-          if (ids.add(document.id)) document,
-      ],
-      total: page.count,
-      hasMore: page.hasNext,
+  Future<ResultPage<DocumentSummary>> _page(
+    int number,
+    Completer<void> cancel,
+  ) => _repository.page(
+    number,
+    correspondentId: query.correspondentId,
+    tagId: query.tagId,
+    text: query.text,
+    cancel: cancel.future,
+  );
+
+  bool _refreshing = false;
+
+  Future<void> _refresh() async {
+    final list = _current;
+    if (list == null || _refreshing) return;
+    _refreshing = true;
+    final cancel = _cancel;
+    final generation = ++_generation;
+    state = AsyncData(
+      list.copyWith(
+        refreshing: true,
+        refreshError: () => null,
+        loadingMore: false,
+        error: () => null,
+      ),
     );
+    try {
+      final page = await _page(1, cancel);
+      if (cancel.isCompleted || generation != _generation) return;
+      final current = _current;
+      if (current == null) return;
+      _pages = 1;
+      final (documents, confirmed) = mergePage(
+        current.documents,
+        page.items,
+        first: true,
+        last: !page.hasNext,
+      );
+      state = AsyncData(
+        current.copyWith(
+          documents: documents,
+          confirmed: confirmed,
+          total: page.count,
+          hasMore: page.hasNext,
+          refreshing: false,
+        ),
+      );
+      _reconnect.succeeded();
+    } on Object catch (error) {
+      if (cancel.isCompleted || generation != _generation) return;
+      final current = _current;
+      if (current == null) return;
+      state = AsyncData(
+        current.copyWith(refreshing: false, refreshError: () => error),
+      );
+      _reconnect.failed(error);
+    } finally {
+      if (generation == _generation) _refreshing = false;
+    }
+  }
+
+  Future<void> _fetch(DocumentsList list) async {
+    if (!list.hasMore || list.loadingMore || list.refreshing) return;
+    final cancel = _cancel;
+    final generation = _generation;
+    state = AsyncData(list.copyWith(loadingMore: true, error: () => null));
+    DocumentsList Function(DocumentsList list) result;
+    Object? failure;
+    try {
+      final page = await _page(_pages + 1, cancel);
+      result = (list) {
+        final (documents, confirmed) = mergePage(
+          list.documents,
+          page.items,
+          first: false,
+          last: !page.hasNext,
+        );
+        return list.copyWith(
+          documents: documents,
+          confirmed: confirmed,
+          total: page.count,
+          hasMore: page.hasNext,
+        );
+      };
+    } on NotFoundException {
+      // Documents were deleted in the meantime.
+      result = (list) => list.copyWith(hasMore: false);
+    } on Object catch (error) {
+      failure = error;
+      result = (list) => list.copyWith(error: () => error);
+    }
+    // Nobody looks any more, or there is a new list, or a refresh.
+    if (cancel.isCompleted || generation != _generation) return;
+    final current = _current;
+    if (current == null) return;
+    if (failure == null) {
+      _pages++;
+    } else {
+      _reconnect.failed(failure);
+    }
+    state = AsyncData(result(current).copyWith(loadingMore: false));
   }
 }

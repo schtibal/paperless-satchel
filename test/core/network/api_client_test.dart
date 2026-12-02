@@ -176,6 +176,81 @@ void main() {
     }
   });
 
+  group('an answer with GET', () {
+    late List<ApiAnswer> heard;
+
+    ApiClient listening(AnswerListener listener) => ApiClient(
+      serverUrl: Uri.parse('https://docs.example.com'),
+      httpClient: fake,
+      token: _token,
+      onAnswer: listener,
+    );
+
+    setUp(() => heard = []);
+
+    test('is heard before the caller gets it', () async {
+      fake.answer = (_) => answer(200, '{"id":7}');
+      final hearing = Completer<void>();
+      final before = DateTime.now();
+      var returned = false;
+      final result =
+          listening((got) async {
+            heard.add(got);
+            await hearing.future;
+          }).get('documents/7/', query: {'fields': 'id'}).then((json) {
+            returned = true;
+            return json;
+          });
+      await pumpEventQueue();
+      expect(returned, isFalse);
+
+      hearing.complete();
+      expect(await result, {'id': 7});
+      final got = heard.single;
+      expect(got.path, 'documents/7/');
+      expect(got.query, {'fields': 'id'});
+      expect(got.json, {'id': 7});
+      expect(got.sent.isBefore(before), isFalse);
+      expect(got.sent.isAfter(DateTime.now()), isFalse);
+    });
+
+    test('of a page has the page in its query', () async {
+      fake.answer = (_) => answer(200, '{"count":0,"next":null,"results":[]}');
+      await listening((got) async => heard.add(got))
+          .getPage('tags/', page: 2, pageSize: 25, item: (json) => json);
+
+      expect(heard.single.query, {'page': '2', 'page_size': '25'});
+    });
+
+    test('"not found" is heard without JSON, and is still an error', () async {
+      fake.answer = (_) => answer(404, '{"detail":"Not found."}');
+      await expectLater(
+        listening((got) async => heard.add(got)).get('tags/5/'),
+        throwsA(isA<NotFoundException>()),
+      );
+
+      expect(heard.single.path, 'tags/5/');
+      expect(heard.single.json, isNull);
+    });
+
+    test('other failures are not heard', () async {
+      fake.answer = (_) => answer(500, '');
+      await expectLater(
+        listening((got) async => heard.add(got)).get('tags/'),
+        throwsA(isA<ServerErrorException>()),
+      );
+
+      expect(heard, isEmpty);
+    });
+
+    test('reaches the caller when the listener fails', () async {
+      fake.answer = (_) => answer(200, '{"id":7}');
+      final client = listening((_) async => throw Exception('full disk'));
+
+      expect(await client.get('tags/7/'), {'id': 7});
+    });
+  });
+
   group('a refused token', () {
     test('is reported', () async {
       fake.answer = (_) => answer(401, '');
