@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -7,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
-import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
@@ -15,11 +15,14 @@ import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/correspondents/presentation/all_correspondents_notifier.dart';
 import 'package:paperless_satchel/features/documents/domain/document_tag.dart';
 import 'package:paperless_satchel/features/tags/presentation/all_tags_notifier.dart';
+import 'package:paperless_satchel/shared/reconnect.dart';
 import 'package:paperless_satchel/shared/whole_list_notifier.dart';
 
 import '../support/fake_correspondents_server.dart';
 import '../support/fake_http_client.dart';
 import '../support/fake_tags_server.dart';
+import '../support/planned_timer.dart';
+import '../support/recording_client.dart';
 
 void main() {
   late FakeTagsServer server;
@@ -27,6 +30,7 @@ void main() {
   late Map<String, AccountDatabase> databases;
   late ProviderContainer container;
   late http.Client httpClient;
+  late List<PlannedTimer> planned;
 
   setUp(() {
     final warned = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
@@ -34,6 +38,7 @@ void main() {
     addTearDown(
       () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = warned,
     );
+    planned = [];
     server = FakeTagsServer(manyTags(600));
     correspondents = FakeCorrespondentsServer(manyCorrespondents(300));
     httpClient = server.client;
@@ -45,15 +50,16 @@ void main() {
       retry: noRetry,
       overrides: [
         apiClientProvider.overrideWith((ref, id) async {
-          final client = ApiClient(
-            serverUrl: Uri.parse('https://docs.example.com/$id'),
-            httpClient: httpClient,
-            token: 'token',
+          final client = recordingClient(
+            httpClient,
+            databases[id]!,
+            server: 'https://docs.example.com/$id',
           );
           ref.onDispose(client.close);
           return client;
         }),
         accountDatabaseProvider.overrideWith((ref, id) async => databases[id]!),
+        startTimerProvider.overrideWithValue(planTimer(planned)),
       ],
     );
     addTearDown(() async {
@@ -152,6 +158,45 @@ void main() {
       expect(state().items, hasLength(5));
     },
   );
+
+  test('is retrieved again later when the connection fails', () async {
+    await openOnce();
+    server.instead = (_) => throw const SocketException('offline');
+    final subscription = open();
+    await settle();
+    expect(state().error, isA<NoConnectionException>());
+    expect(planned.single.delay, const Duration(seconds: 10));
+
+    server
+      ..instead = null
+      ..tags = manyTags(5);
+    planned.single.fire();
+    await settle();
+    expect(state().items, hasLength(5));
+    expect(state().error, isNull);
+
+    subscription.close();
+    await container.pump();
+    expect(planned.single.isActive, isFalse);
+  });
+
+  test('is not retried later after other failures', () async {
+    server.instead = (_) => answer(500, '{}');
+    open();
+    await settle();
+
+    expect(planned, isEmpty);
+  });
+
+  test('stops retrying when nobody looks', () async {
+    server.instead = (_) => throw const SocketException('offline');
+    final subscription = open();
+    await settle();
+    subscription.close();
+    await container.pump();
+
+    expect(planned.single.isActive, isFalse);
+  });
 
   test('is not complete when the first retrieval ends half way', () async {
     server.instead = (request) => request == 2 ? answer(500, '{}') : null;

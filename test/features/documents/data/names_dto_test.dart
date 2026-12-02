@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:paperless_satchel/features/documents/data/correspondent_dto.dart';
+import 'package:paperless_satchel/features/documents/data/document_type_dto.dart';
 import 'package:paperless_satchel/features/documents/data/tag_dto.dart';
 
 import '../../../support/schema_samples.dart';
@@ -22,9 +23,19 @@ void main() {
     }
   });
 
+  test('reads a document type', () {
+    for (final sample in schemaSamples(
+      readSchema('DocumentType'),
+      DocumentTypeDto.fields,
+    )) {
+      expect(DocumentTypeDto.fromJson(sample).id, 1);
+    }
+  });
+
   for (final (page, item) in [
     ('PaginatedCorrespondentList', 'Correspondent'),
     ('PaginatedTagList', 'Tag'),
+    ('PaginatedDocumentTypeList', 'DocumentType'),
   ]) {
     test('$page has the form of a page', () {
       final properties =

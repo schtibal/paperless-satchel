@@ -58,6 +58,9 @@ class Correspondents extends Table {
   /// The date of the last document, such as 2026-01-15.
   TextColumn get lastDocument => text().nullable()();
 
+  /// When the request was sent that saved it, see [SavedDocuments.retrieved].
+  IntColumn get retrieved => integer()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -79,6 +82,59 @@ class KnownTags extends Table {
   /// Null for those that were saved before version 5, until they are retrieved.
   IntColumn get documentCount => integer().nullable()();
 
+  /// When the request was sent that saved it, see [SavedDocuments.retrieved].
+  IntColumn get retrieved => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The documents that have been retrieved. What an answer had no field for is
+/// null.
+@DataClassName('DocumentRow')
+class SavedDocuments extends Table {
+  @override
+  String get tableName => 'documents';
+
+  IntColumn get id => integer()();
+
+  TextColumn get title => text().nullable()();
+
+  /// A date such as 2026-01-15.
+  TextColumn get created => text().nullable()();
+
+  /// Microseconds since 1970 in UTC, as all moments below.
+  IntColumn get added => integer().nullable()();
+
+  IntColumn get modified => integer().nullable()();
+
+  IntColumn get correspondent => integer().nullable()();
+
+  IntColumn get documentType => integer().nullable()();
+
+  /// The IDs, separated by commas, such as `,4,9,`. Empty as `,`.
+  TextColumn get tags => text().nullable()();
+
+  /// When the request was sent that saved it. An answer to a request sent
+  /// earlier does not replace it. 0 for a row of before version 6.
+  IntColumn get retrieved => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The document types that have been retrieved.
+@DataClassName('DocumentTypeRow')
+class DocumentTypes extends Table {
+  IntColumn get id => integer()();
+
+  TextColumn get name => text()();
+
+  IntColumn get documentCount => integer().nullable()();
+
+  /// See [SavedDocuments.retrieved].
+  IntColumn get retrieved => integer()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -88,12 +144,20 @@ class KnownTags extends Table {
 /// Holds data that exists nowhere else. When the schema changes, raise
 /// [schemaVersion], add a step, and save the schema in drift_schemas/.
 @DriftDatabase(
-  tables: [Owners, Settings, CachedFiles, Correspondents, KnownTags],
+  tables: [
+    Owners,
+    Settings,
+    CachedFiles,
+    Correspondents,
+    KnownTags,
+    SavedDocuments,
+    DocumentTypes,
+  ],
 )
 class AccountDatabase extends _$AccountDatabase {
   AccountDatabase(super.executor, {required this.accountId});
 
-  static const currentVersion = 5;
+  static const currentVersion = 6;
 
   final String accountId;
 
@@ -131,6 +195,44 @@ class AccountDatabase extends _$AccountDatabase {
         'SELECT "id", "name", "color" FROM "tags_before"',
       );
       await customStatement('DROP TABLE "tags_before"');
+    },
+    6: (_) async {
+      await customStatement(
+        'ALTER TABLE "correspondents" RENAME TO "correspondents_before"',
+      );
+      await customStatement(
+        'CREATE TABLE "correspondents" ("id" INTEGER NOT NULL, '
+        '"name" TEXT NOT NULL, "document_count" INTEGER NOT NULL, '
+        '"last_document" TEXT NULL, "retrieved" INTEGER NOT NULL, '
+        'PRIMARY KEY ("id"))',
+      );
+      await customStatement(
+        'INSERT INTO "correspondents" SELECT "id", "name", "document_count", '
+        '"last_document", 0 FROM "correspondents_before"',
+      );
+      await customStatement('DROP TABLE "correspondents_before"');
+      await customStatement('ALTER TABLE "tags" RENAME TO "tags_before"');
+      await customStatement(
+        'CREATE TABLE "tags" ("id" INTEGER NOT NULL, "name" TEXT NOT NULL, '
+        '"color" INTEGER NULL, "document_count" INTEGER NULL, '
+        '"retrieved" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+      );
+      await customStatement(
+        'INSERT INTO "tags" SELECT "id", "name", "color", "document_count", 0 '
+        'FROM "tags_before"',
+      );
+      await customStatement('DROP TABLE "tags_before"');
+      await customStatement(
+        'CREATE TABLE "documents" ("id" INTEGER NOT NULL, "title" TEXT NULL, '
+        '"created" TEXT NULL, "added" INTEGER NULL, "modified" INTEGER NULL, '
+        '"correspondent" INTEGER NULL, "document_type" INTEGER NULL, '
+        '"tags" TEXT NULL, "retrieved" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+      );
+      await customStatement(
+        'CREATE TABLE "document_types" ("id" INTEGER NOT NULL, '
+        '"name" TEXT NOT NULL, "document_count" INTEGER NULL, '
+        '"retrieved" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+      );
     },
   };
 

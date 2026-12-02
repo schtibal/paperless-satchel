@@ -19,6 +19,30 @@ typedef JsonObject = Map<String, Object?>;
 /// Hears how many bytes have been received, and of how many if that is known.
 typedef OnProgress = void Function(int received, int? total);
 
+/// What the server answered to a request with `GET`, for whoever keeps what it
+/// holds.
+class ApiAnswer {
+  const ApiAnswer({
+    required this.path,
+    required this.query,
+    required this.sent,
+    this.json,
+  });
+
+  final String path;
+  final Map<String, String> query;
+
+  /// When the request was sent.
+  final DateTime sent;
+
+  /// Null when the server answered "not found".
+  final JsonObject? json;
+}
+
+/// Hears every answer with JSON, and every "not found", before the caller gets
+/// it. What it throws is ignored.
+typedef AnswerListener = Future<void> Function(ApiAnswer answer);
+
 /// What the server answered, whatever its status.
 class ApiResponse {
   const ApiResponse(this.status, this.headers, this.bytes);
@@ -55,6 +79,7 @@ class ApiClient {
     required http.Client httpClient,
     this._token,
     this._onTokenRefused,
+    this._onAnswer,
     this.timeLimit = _defaultTimeLimit,
   }) : _http = httpClient;
 
@@ -66,6 +91,7 @@ class ApiClient {
   final http.Client _http;
   final String? _token;
   final void Function()? _onTokenRefused;
+  final AnswerListener? _onAnswer;
   final _pending = <Completer<ApiException>>{};
   bool _closed = false;
 
@@ -74,8 +100,22 @@ class ApiClient {
     Map<String, String> query = const {},
     Future<void>? cancel,
   }) async {
+    final sent = DateTime.now();
     final response = await send('GET', path, query: query, cancel: cancel);
-    return success(response).object;
+    if (response.status == 404) {
+      await _tell(ApiAnswer(path: path, query: query, sent: sent));
+    }
+    final json = success(response).object;
+    await _tell(ApiAnswer(path: path, query: query, sent: sent, json: json));
+    return json;
+  }
+
+  Future<void> _tell(ApiAnswer answer) async {
+    try {
+      await _onAnswer?.call(answer);
+    } on Object {
+      // What it would have saved is still shown.
+    }
   }
 
   Future<JsonObject> post(

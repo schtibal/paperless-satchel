@@ -290,6 +290,99 @@
       "versions"
     ]
   },
+  "DocumentType": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "readOnly": true
+      },
+      "slug": {
+        "type": "string",
+        "readOnly": true
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "match": {
+        "type": "string",
+        "maxLength": 256
+      },
+      "matching_algorithm": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MatchingAlgorithm"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 9223372036854775807
+      },
+      "is_insensitive": {
+        "type": "boolean"
+      },
+      "document_count": {
+        "type": "integer",
+        "readOnly": true
+      },
+      "owner": {
+        "type": "integer",
+        "nullable": true
+      },
+      "permissions": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "object",
+            "properties": {
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "change": {
+            "type": "object",
+            "properties": {
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "readOnly": true
+      },
+      "user_can_change": {
+        "type": "boolean",
+        "readOnly": true
+      }
+    },
+    "required": [
+      "document_count",
+      "id",
+      "name",
+      "permissions",
+      "slug",
+      "user_can_change"
+    ]
+  },
   "PaginatedCorrespondentList": {
     "type": "object",
     "required": [
@@ -348,6 +441,37 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/Document"
+        }
+      }
+    }
+  },
+  "PaginatedDocumentTypeList": {
+    "type": "object",
+    "required": [
+      "count",
+      "results"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer",
+        "example": 123
+      },
+      "next": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=4"
+      },
+      "previous": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=2"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentType"
         }
       }
     }

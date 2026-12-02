@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
-import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/api_errors.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
@@ -16,6 +15,7 @@ import 'package:paperless_satchel/features/correspondents/domain/correspondent_f
 import 'package:paperless_satchel/features/correspondents/domain/correspondent_sort.dart';
 import 'package:paperless_satchel/features/correspondents/presentation/correspondents_notifier.dart';
 
+import '../../../support/recording_client.dart';
 import '../../../support/fake_correspondents_server.dart';
 import '../../../support/fake_http_client.dart';
 
@@ -41,10 +41,10 @@ void main() {
       retry: noRetry,
       overrides: [
         apiClientProvider.overrideWith((ref, id) async {
-          final client = ApiClient(
-            serverUrl: Uri.parse('https://docs.example.com/$id'),
-            httpClient: server.client,
-            token: 'token',
+          final client = recordingClient(
+            server.client,
+            databases[id]!,
+            server: 'https://docs.example.com/$id',
           );
           ref.onDispose(client.close);
           return client;

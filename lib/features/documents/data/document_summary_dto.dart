@@ -11,7 +11,9 @@ class DocumentSummaryDto {
     required this.title,
     required this.created,
     required this.modified,
+    required this.added,
     required this.correspondent,
+    required this.documentType,
     required this.tags,
   });
 
@@ -25,9 +27,14 @@ class DocumentSummaryDto {
   final String title;
   final DateTime created;
   final DateTime modified;
+  final DateTime added;
 
   /// The ID.
   final int? correspondent;
+
+  /// The ID.
+  @JsonKey(name: 'document_type')
+  final int? documentType;
 
   /// The IDs.
   final List<int> tags;
@@ -37,7 +44,9 @@ class DocumentSummaryDto {
     title: title,
     created: created,
     modified: modified.toUtc(),
+    added: added.toUtc(),
     correspondentId: correspondent,
+    documentTypeId: documentType,
     tagIds: tags,
   );
 }

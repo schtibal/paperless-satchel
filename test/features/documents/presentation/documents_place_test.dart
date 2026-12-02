@@ -27,6 +27,7 @@ void main() {
         title: 'Document $i',
         created: DateTime(2026),
         modified: DateTime.utc(2026),
+        added: DateTime.utc(2026).subtract(Duration(minutes: i)),
         correspondentId: i.isEven ? 3 : null,
         tagIds: i % 3 == 0 ? const [5] : const [],
       ),

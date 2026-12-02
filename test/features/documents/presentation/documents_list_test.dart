@@ -27,6 +27,7 @@ void main() {
         title: 'Other',
         created: DateTime(2026, 3, 4),
         modified: DateTime.utc(2026, 3, 4),
+        added: DateTime.utc(2026, 3, 4),
         correspondentId: correspondent,
         tagIds: tags,
       );

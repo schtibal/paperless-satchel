@@ -282,6 +282,7 @@ void main() {
                 id: Value(id),
                 name: name,
                 documentCount: 1,
+                retrieved: 0,
               ),
             );
       }
