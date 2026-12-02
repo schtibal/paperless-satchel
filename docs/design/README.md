@@ -50,3 +50,4 @@ have no plans.
 | Search | [spec](specs/2026-12-02-search.md) | [plan](plans/2026-12-02-search.md) | [findings](findings/2026-12-02-search.md) |
 | Tags page | [spec](specs/2026-12-02-tags-page.md) | [plan](plans/2026-12-02-tags-page.md) | [findings](findings/2026-12-02-tags-page.md) |
 | Accounts and storage | [spec](specs/2026-11-29-accounts-storage.md) | [plan](plans/2026-11-29-accounts-storage.md) | [storage packages](findings/2026-11-29-storage-packages.md) |
+| Metadata kept for use offline | [spec](specs/2026-12-03-offline-metadata.md) | [plan](plans/2026-12-03-offline-metadata.md) | [findings](findings/2026-12-03-offline-metadata.md) |

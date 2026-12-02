@@ -20,8 +20,8 @@ then the code.
    device first.
 5. **Retry.** `shared/reconnect.dart`: tries again after 10, 20, 40, 80 seconds, then every 2 minutes. Used by
    `DocumentsNotifier` and `WholeListNotifier`.
-6. **Documents notifier.** Saved documents first, the first page in the background, pages merged by their range,
-   `confirmed` and `refreshError` in `DocumentsList`.
+6. **Documents notifier.** Saved documents first, the first page in the background, pages merged by their range
+   (`domain/merge_page.dart`), `confirmed`, `refreshing` and `refreshError` in `DocumentsList`, and `refresh()`.
 7. **Browser.** Asks for more when the end of what is confirmed comes near. A `ListNotice` below the list after
    a failed refresh.
 8. **Details.** `DocumentInfo` shows correspondent, document type and tags.
@@ -30,6 +30,10 @@ then the code.
     `document_type` with `fields`.
 11. **By hand.** Emulator with a disposable server: network off after a restart, on again. Screenshots.
 12. **Records.** Findings, README.
+
+Test support: `test/support/recording_client.dart` (a client that saves, as the app's does) and
+`planned_timer.dart` (retries that fire when a test says). The saved API schema gains `DocumentType` and
+`PaginatedDocumentTypeList`.
 
 ## Tests
 

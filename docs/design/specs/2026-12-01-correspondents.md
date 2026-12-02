@@ -3,6 +3,7 @@
 Issue: [#55](https://github.com/schtibal/paperless-satchel/issues/55).
 Plan: [correspondents](../plans/2026-12-01-correspondents.md).
 Findings: [correspondents](../findings/2026-12-01-correspondents.md).
+Since [offline metadata](2026-12-03-offline-metadata.md), the recorder of the API client saves them, not the repository.
 Changes a decision of [accounts and storage](2026-11-29-accounts-storage.md): the account database is
 now version 3. Continues [document views](2026-12-01-document-views.md): names now also come from the
 device. The name in the bar of the documents of a correspondent was replaced by
