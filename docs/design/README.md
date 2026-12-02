@@ -46,7 +46,7 @@ have no plans.
 | The collapsible menu in narrow windows | [spec](specs/2026-12-01-narrow-menu.md) | [plan](plans/2026-12-01-narrow-menu.md) | [findings](findings/2026-12-01-narrow-menu.md) |
 | Views of the document browser | [spec](specs/2026-12-01-document-views.md) | [plan](plans/2026-12-01-document-views.md) | [findings](findings/2026-12-01-document-views.md) |
 | Correspondents page | [spec](specs/2026-12-01-correspondents.md) | [plan](plans/2026-12-01-correspondents.md) | [findings](findings/2026-12-01-correspondents.md) |
-| More documents while scrolling | [spec](specs/2026-12-01-more-documents.md) | [plan](plans/2026-12-01-more-documents.md) | [findings](findings/2026-12-01-more-documents.md) |
+| More documents while scrolling | [spec](specs/2026-12-01-more-documents.md) | [plan](plans/2026-12-01-more-documents.md) | [findings](findings/2026-12-01-more-documents.md), [time limit of its contract test](findings/2026-12-02-contract-test-time.md) |
 | Search | [spec](specs/2026-12-02-search.md) | [plan](plans/2026-12-02-search.md) | [findings](findings/2026-12-02-search.md) |
 | Tags page | [spec](specs/2026-12-02-tags-page.md) | [plan](plans/2026-12-02-tags-page.md) | [findings](findings/2026-12-02-tags-page.md) |
 | Accounts and storage | [spec](specs/2026-11-29-accounts-storage.md) | [plan](plans/2026-11-29-accounts-storage.md) | [storage packages](findings/2026-11-29-storage-packages.md) |

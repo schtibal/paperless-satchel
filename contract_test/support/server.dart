@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter_test/flutter_test.dart';
+
 import '../../tools/src/paperless_api.dart';
 import 'guard.dart';
 
@@ -14,6 +16,11 @@ late final PaperlessApi readerApi;
 /// Use it to write, and only to what the test itself creates. Leave the admin as
 /// the owner, so that the reader does not see it.
 late final PaperlessApi adminApi;
+
+/// For tests that upload. The server processes one document at a time, and in CI
+/// takes up to 10 seconds for each. Longer than one upload waits for the server,
+/// so that its own error is seen.
+const uploadTimeout = Timeout(Duration(minutes: 3));
 
 /// The certificates made for this test run.
 final certificates = Directory(

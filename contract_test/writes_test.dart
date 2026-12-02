@@ -31,5 +31,5 @@ void main() {
 
     expect((await adminApi.delete(path)).status, 204);
     expect((await adminApi.get(path)).status, 404);
-  });
+  }, timeout: uploadTimeout);
 }
