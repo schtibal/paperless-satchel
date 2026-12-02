@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:http/http.dart' show Abortable, BaseRequest, StreamedResponse;
 
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
+import 'package:paperless_satchel/core/metadata/answer_recorder.dart';
 import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
@@ -101,16 +102,7 @@ class FakeDocumentsServer {
         'next': start + size < documents.length ? 'http://x/?page=next' : null,
         'results': [
           for (final document in documents.skip(start).take(size))
-            {
-              'id': document.id,
-              'title': document.title,
-              'created': document.created.toIso8601String().substring(0, 10),
-              'modified': document.modified.toIso8601String(),
-              'added': document.added.toIso8601String(),
-              'correspondent': document.correspondentId,
-              'document_type': document.documentTypeId,
-              'tags': document.tagIds,
-            },
+            documentJson(document),
         ],
       }),
     );
@@ -135,3 +127,32 @@ List<DocumentSummary> manyDocuments(int count, {int first = 1}) => [
 /// When document [number] of [manyDocuments] was added.
 DateTime addedAt(int number) =>
     DateTime.utc(2026, 6).subtract(Duration(minutes: number));
+
+/// A document as the server answers it.
+Map<String, Object?> documentJson(DocumentSummary document) => {
+  'id': document.id,
+  'title': document.title,
+  'created': document.created.toIso8601String().substring(0, 10),
+  'modified': document.modified.toIso8601String(),
+  'added': document.added.toIso8601String(),
+  'correspondent': document.correspondentId,
+  'document_type': document.documentTypeId,
+  'tags': document.tagIds,
+};
+
+/// Saves [documents] in [database], as if they had been retrieved.
+Future<void> saveDocuments(
+  AccountDatabase database,
+  List<DocumentSummary> documents,
+) => AnswerRecorder(Future.value(database)).record(
+  ApiAnswer(
+    path: 'documents/',
+    query: const {},
+    sent: DateTime.now(),
+    json: {
+      'count': documents.length,
+      'next': null,
+      'results': [for (final document in documents) documentJson(document)],
+    },
+  ),
+);

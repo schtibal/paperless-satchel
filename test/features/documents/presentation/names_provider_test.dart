@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -227,6 +228,21 @@ void main() {
       expect(correspondentsNow()[8], 'Name 8');
     });
 
+    test('those that failed for lack of a connection are asked again', () async {
+      await correspondents();
+      fake.answer = (_) => throw const SocketException('offline');
+      show([document(5, correspondent: 7)]);
+      await pumpEventQueue();
+      expect(correspondentsNow()[7], isNull);
+      fake
+        ..answer = named
+        ..requests.clear();
+      show([document(6, correspondent: 8)]);
+      await pumpEventQueue();
+      expect(ids('correspondents'), {'7', '8'});
+      expect(correspondentsNow()[7], 'Name 7');
+    });
+
     test('those of earlier ones stay when the list is loaded again', () async {
       await correspondents();
       fake.requests.clear();
@@ -356,6 +372,33 @@ void main() {
             .hasError,
         isFalse,
       );
+    });
+
+    test('of tags come first too', () async {
+      await database
+          .into(database.knownTags)
+          .insert(
+            KnownTagsCompanion.insert(
+              id: const Value(5),
+              name: 'Saved',
+              retrieved: 0,
+            ),
+          );
+      await database
+          .into(database.knownTags)
+          .insert(
+            KnownTagsCompanion.insert(
+              id: const Value(6),
+              name: 'Six',
+              retrieved: 0,
+            ),
+          );
+      fake.answer = (_) => throw const SocketException('offline');
+
+      expect(await tags(), {
+        5: const DocumentTag(id: 5, name: 'Saved'),
+        6: const DocumentTag(id: 6, name: 'Six'),
+      });
     });
 
     test('are not needed', () async {

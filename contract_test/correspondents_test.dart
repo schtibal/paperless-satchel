@@ -4,6 +4,7 @@ library;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:paperless_satchel/core/metadata/answer_recorder.dart';
 import 'package:paperless_satchel/core/network/api_client.dart';
 import 'package:paperless_satchel/core/network/http_client.dart';
 import 'package:paperless_satchel/core/storage/account_database.dart';
@@ -25,13 +26,24 @@ void main() {
   final httpClient = createHttpClient();
   tearDownAll(httpClient.close);
 
-  ApiClient clientOf(PaperlessApi api) =>
-      ApiClient(serverUrl: serverUrl, httpClient: httpClient, token: api.token);
+  /// Saves what it receives in [database], as the app does.
+  ApiClient clientOf(PaperlessApi api, [AccountDatabase? database]) =>
+      ApiClient(
+        serverUrl: serverUrl,
+        httpClient: httpClient,
+        token: api.token,
+        onAnswer: database == null
+            ? null
+            : AnswerRecorder(Future.value(database)).record,
+      );
 
   CorrespondentsRepository repositoryOf(PaperlessApi api) {
     final database = AccountDatabase(NativeDatabase.memory(), accountId: 'a');
     addTearDown(database.close);
-    return CorrespondentsRepository(client: clientOf(api), database: database);
+    return CorrespondentsRepository(
+      client: clientOf(api, database),
+      database: database,
+    );
   }
 
   Future<List<Map<String, Object?>>> list(String ordering) async {

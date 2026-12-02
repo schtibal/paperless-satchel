@@ -21,7 +21,9 @@ import 'package:paperless_satchel/features/search/domain/matching.dart';
 import 'package:paperless_satchel/features/search/presentation/search_box.dart';
 import 'package:paperless_satchel/features/search/presentation/search_results.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
+import 'package:paperless_satchel/shared/list_notice.dart';
 import 'package:paperless_satchel/shared/page_message.dart';
+import 'package:paperless_satchel/shared/reconnect.dart';
 import 'package:paperless_satchel/shared/window_layout.dart';
 
 /// From this width on, there is room for a title beside all buttons.
@@ -257,12 +259,57 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                               ? l10n.noDocuments
                               : l10n.noDocumentsMatch,
                         )
-                      : _browser(list, names, view),
+                      : _withNotice(l10n, list, names, view),
                 ),
         ),
       ],
     );
   }
+
+  /// The browser, and below it why the documents may not be those of the
+  /// server.
+  Widget _withNotice(
+    AppLocalizations l10n,
+    DocumentsList list,
+    DocumentNames names,
+    DocumentsView view,
+  ) {
+    final notice = _notice(l10n, list);
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: notice != null,
+              child: _browser(list, names, view),
+            ),
+          ),
+          if (notice != null)
+            ConstrainedBox(
+              // Leaves something of the list, when text is large.
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight * 0.4,
+              ),
+              child: ListNotice(
+                text: notice,
+                onRetry: () => ref
+                    .read(documentsNotifierProvider(_query).notifier)
+                    .refresh(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Why the documents shown may not be those of the server.
+  static String? _notice(AppLocalizations l10n, DocumentsList list) =>
+      switch (list.refreshError) {
+        null => null,
+        final error when isConnectionError(error) => l10n.documentsOffline,
+        _ => l10n.documentsNotUpdated,
+      };
 
   Widget _browser(
     DocumentsList list,

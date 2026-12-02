@@ -90,7 +90,10 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
                     width: _infoWidth,
                     child: Material(
                       color: Theme.of(context).colorScheme.surfaceContainerLow,
-                      child: DocumentInfo(document: document),
+                      child: DocumentInfo(
+                        accountId: widget.accountId,
+                        document: document,
+                      ),
                     ),
                   ),
               ],
@@ -181,7 +184,8 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => DocumentInfo(document: document),
+      builder: (_) =>
+          DocumentInfo(accountId: widget.accountId, document: document),
     );
   }
 }

@@ -568,6 +568,24 @@ abstract class AppLocalizations {
   /// **'Created'**
   String get documentCreatedLabel;
 
+  /// Label above the correspondent in the details of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondent'**
+  String get documentCorrespondentLabel;
+
+  /// Label above the type of a document, such as Invoice, in its details.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get documentTypeLabel;
+
+  /// Label above the tags in the details of a document. Each tag is on a line of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get documentTagsLabel;
+
   /// Title of the page that covers the locked app.
   ///
   /// In en, this message translates to:
@@ -717,6 +735,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The correspondents could not be loaded.'**
   String get correspondentsErrorOther;
+
+  /// Shown below the documents when they come from the device only, because the server cannot be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. These documents were saved on this device. There may be more.'**
+  String get documentsOffline;
+
+  /// Shown below the documents when retrieving them again failed, and those shown are from before.
+  ///
+  /// In en, this message translates to:
+  /// **'The documents could not be updated.'**
+  String get documentsNotUpdated;
 
   /// Shown below the list of correspondents when it comes from the device only.
   ///
