@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
+import 'package:paperless_satchel/features/documents/presentation/document_navigation.dart';
+import 'package:paperless_satchel/features/documents/presentation/document_search_bar.dart';
+import 'package:paperless_satchel/features/documents/presentation/outline_sheet.dart';
+import 'package:paperless_satchel/features/documents/presentation/pdf_handle.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_viewer.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_address.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
@@ -46,6 +54,53 @@ class DocumentPage extends ConsumerStatefulWidget {
 }
 
 class _DocumentPageState extends ConsumerState<DocumentPage> {
+  final _navigation = DocumentNavigation(PdfHandle());
+  final _searchText = TextEditingController();
+  final _searchFocus = FocusNode();
+
+  /// Whether the search bar is shown.
+  bool _searching = false;
+
+  /// The outline of the PDF, once it is shown. Empty if it has none.
+  List<PdfOutlineEntry> _outline = const [];
+  bool _outlineAsked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _navigation.addListener(_askOutline);
+  }
+
+  @override
+  void dispose() {
+    _navigation.dispose();
+    _searchText.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  /// Once the PDF is shown.
+  Future<void> _askOutline() async {
+    if (_outlineAsked || _navigation.count == 0) return;
+    _outlineAsked = true;
+    final outline = await _navigation.handle.outline();
+    if (mounted) setState(() => _outline = outline);
+  }
+
+  void _openSearch() {
+    setState(() => _searching = true);
+    // The page has the focus when it opens, which would keep it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
+  }
+
+  void _closeSearch() {
+    _navigation.handle.endSearch();
+    _searchText.clear();
+    setState(() => _searching = false);
+  }
+
   static const _toolbarHeight = 48.0;
   static const _infoWidth = 320.0;
 
@@ -72,31 +127,55 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
         final beside = room && _infoBeside && document != null;
 
         return PopScope(
-          canPop: !beside,
+          canPop: !beside && !_searching,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) setState(() => _infoBeside = false);
+            if (didPop) return;
+            if (_searching) {
+              _closeSearch();
+            } else {
+              setState(() => _infoBeside = false);
+            }
           },
-          child: Scaffold(
-            backgroundColor: Theme.of(context)
-                .colorScheme
-                .surfaceContainerHighest,
-            appBar: _toolbar(context, document, room: room, beside: beside),
-            body: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: _content()),
-                if (beside)
-                  SizedBox(
-                    width: _infoWidth,
-                    child: Material(
-                      color: Theme.of(context).colorScheme.surfaceContainerLow,
-                      child: DocumentInfo(
-                        accountId: widget.accountId,
-                        document: document,
+          child: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+                  _openSearch,
+              if (_searching) ...{
+                const SingleActivator(LogicalKeyboardKey.escape): _closeSearch,
+                const SingleActivator(LogicalKeyboardKey.f3):
+                    _navigation.handle.nextMatch,
+                const SingleActivator(LogicalKeyboardKey.f3, shift: true):
+                    _navigation.handle.previousMatch,
+              },
+            },
+            // Keys reach the shortcut also when nothing else has the focus.
+            child: Focus(
+              autofocus: true,
+              child: Scaffold(
+                backgroundColor: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest,
+                appBar: _toolbar(context, document, room: room, beside: beside),
+                body: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _content()),
+                    if (beside)
+                      SizedBox(
+                        width: _infoWidth,
+                        child: Material(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerLow,
+                          child: DocumentInfo(
+                            accountId: widget.accountId,
+                            document: document,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         );
@@ -135,7 +214,28 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
         document?.title ?? l10n.documentTitle,
         style: theme.textTheme.titleMedium,
       ),
+      bottom: _searching
+          ? DocumentSearchBar(
+              navigation: _navigation,
+              controller: _searchText,
+              focus: _searchFocus,
+              onClose: _closeSearch,
+            )
+          : null,
       actions: [
+        if (document != null && !_searching)
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: l10n.documentSearch,
+            onPressed: _openSearch,
+          ),
+        if (_outline.isNotEmpty)
+          IconButton(
+            icon: const Icon(Icons.toc),
+            tooltip: l10n.documentOutline,
+            onPressed: () =>
+                unawaited(showOutline(context, _outline, _navigation)),
+          ),
         if (document != null)
           IconButton(
             icon: const Icon(Icons.info_outline),
@@ -170,6 +270,7 @@ class _DocumentPageState extends ConsumerState<DocumentPage> {
             initialPage: _page,
             // Nothing here shows it.
             onPage: (page) => _page = page,
+            navigation: _navigation,
           ),
         );
       },

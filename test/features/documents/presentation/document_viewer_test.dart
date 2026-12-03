@@ -118,7 +118,7 @@ void main() {
         await tester.pump();
         expect(find.text('2 / 1,234'), findsOneWidget);
         expect(
-          find.bySemanticsLabel(_l10n.documentPageLabel(2, 1234)),
+          find.bySemanticsLabel(_l10n.documentPageButton(2, 1234)),
           findsOneWidget,
         );
       });

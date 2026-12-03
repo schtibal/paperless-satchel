@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/features/documents/domain/link_address.dart';
+import 'package:paperless_satchel/features/documents/presentation/pdf_handle.dart';
 import 'package:paperless_satchel/features/documents/presentation/pdf_view.dart';
 
 import '../tools/src/synthetic_pdf.dart';
@@ -30,12 +32,16 @@ void main() {
 
   final boundary = GlobalKey();
   final pages = <(int, int)>[];
+  final links = <PdfLinkTarget>[];
   PdfProblem? problem;
   var count = 0;
+  late PdfHandle handle;
 
   setUp(() {
     pages.clear();
+    links.clear();
     problem = null;
+    handle = PdfHandle();
   });
 
   ({String name, Uint8List bytes}) write(List<int> bytes) =>
@@ -70,6 +76,8 @@ void main() {
                 bytes: file.bytes,
                 initialPage: initialPage,
                 onPage: (page, count) => pages.add((page, count)),
+                handle: handle,
+                onLink: links.add,
                 problem: (_, found) {
                   problem = found;
                   return const SizedBox.expand();
@@ -210,5 +218,171 @@ void main() {
     await show(tester, write(latin1.encode(source)));
     await waitUntil(tester, () => problem != null);
     expect(problem, PdfProblem.password);
+  });
+
+  group('links, outline and search', () {
+    // The upper half of the first page.
+    const upper = (left: 0.0, bottom: 421.0, right: 595.0, top: 842.0);
+
+    /// Touches the middle of the upper half of the first page.
+    Future<void> touchUpper(WidgetTester tester) async {
+      final view = tester.getRect(find.byType(PdfView));
+      await tester.tapAt(Offset(view.center.dx, view.top + view.width * 0.3));
+      await waitUntil(tester, () => true);
+    }
+
+    testWidgets('a reference tells its page', (tester) async {
+      final file = write(
+        buildPdf(
+          title: 'Links',
+          pages: [
+            ['Contents'],
+            ['One'],
+            ['Two'],
+          ],
+          links: {
+            0: [const PdfTestLink(upper, page: 2)],
+          },
+        ),
+      );
+      await show(tester, file);
+      await waitUntil(tester, () => pages.isNotEmpty);
+      await touchUpper(tester);
+      expect(links, [const PageTarget(3)]);
+    });
+
+    testWidgets('a web link tells its address, and opens nothing', (
+      tester,
+    ) async {
+      final requests = _NoRequests();
+      final before = HttpOverrides.current;
+      HttpOverrides.global = requests;
+      addTearDown(() => HttpOverrides.global = before);
+      final file = write(
+        buildPdf(
+          title: 'Links',
+          // Taller than a phone held upright, which would centre one page.
+          pages: [
+            ['A link'],
+            ['More'],
+            ['More'],
+          ],
+          links: {
+            0: [const PdfTestLink(upper, uri: 'https://example.com/a?b=c')],
+          },
+        ),
+      );
+      await show(tester, file);
+      await waitUntil(tester, () => pages.isNotEmpty);
+      await touchUpper(tester);
+      expect(links, [AddressTarget(Uri.parse('https://example.com/a?b=c'))]);
+      expect(requests.clients, 0);
+    });
+
+    testWidgets('an address that is only text is a link too', (tester) async {
+      final file = write(
+        buildPdf(
+          title: 'Text',
+          // Taller than a phone held upright, which would centre one page.
+          pages: [
+            [for (var line = 0; line < 20; line++) 'https://example.com/text'],
+            ['More'],
+            ['More'],
+          ],
+        ),
+      );
+      await show(tester, file);
+      await waitUntil(tester, () => pages.isNotEmpty);
+      final view = tester.getRect(find.byType(PdfView));
+      final scale = view.width / 595;
+      // The middle of the third line, which is from 92 to 105 points from the
+      // top, and from 57 to 207 from the left: safe for the margin of the
+      // viewer.
+      await tester.tapAt(
+        Offset(view.left + 132 * scale, view.top + 98 * scale),
+      );
+      await waitUntil(tester, () => true);
+      expect(links, [AddressTarget(Uri.parse('https://example.com/text'))]);
+    });
+
+    testWidgets('the outline has its levels and pages', (tester) async {
+      final file = write(
+        buildPdf(
+          title: 'Outline',
+          pages: [
+            ['Contents'],
+            ['One'],
+            ['Two'],
+          ],
+          outline: const [
+            PdfTestOutline('One', 1, children: [PdfTestOutline('Two', 2)]),
+          ],
+        ),
+      );
+      await show(tester, file);
+      await waitUntil(tester, () => pages.isNotEmpty);
+      expect(await handle.outline(), const [
+        PdfOutlineEntry(
+          'One',
+          page: 2,
+          children: [PdfOutlineEntry('Two', page: 3)],
+        ),
+      ]);
+    });
+
+    testWidgets('goes to pages that exist, and ignores others', (tester) async {
+      await show(tester, write(pdf(count: 5)));
+      await waitUntil(tester, () => pages.isNotEmpty);
+      handle
+        ..goToPage(99)
+        ..goToPage(0)
+        ..goToPage(4);
+      await waitUntil(tester, () => pages.last.$1 == 4);
+      expect(problem, isNull);
+    });
+
+    Future<PdfSearchState> searchFor(WidgetTester tester, String text) async {
+      handle.search(text, fromPage: 1);
+      await waitUntil(
+        tester,
+        () => handle.searchState.active && !handle.searchState.searching,
+      );
+      return handle.searchState;
+    }
+
+    testWidgets('search ignores case and diacritics, and finds across lines', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        write(
+          buildPdf(
+            title: 'Search',
+            pages: [
+              ['Herr Müller', 'Your electricity', 'bill for May'],
+              ['MULLER again'],
+            ],
+          ),
+        ),
+      );
+      await waitUntil(tester, () => pages.isNotEmpty);
+      expect((await searchFor(tester, 'muller')).count, 2);
+      expect((await searchFor(tester, 'electricity bill')).count, 1);
+      final none = await searchFor(tester, 'zzz');
+      expect(none.count, 0);
+      expect(none.noText, isFalse);
+      handle.endSearch();
+      await tester.pump();
+      expect(handle.searchState.active, isFalse);
+    });
+
+    testWidgets('search says when a document has no text', (tester) async {
+      await show(
+        tester,
+        write(buildPdf(title: 'Empty', pages: [<String>[], <String>[]])),
+      );
+      await waitUntil(tester, () => pages.isNotEmpty);
+      expect((await searchFor(tester, 'bill')).noText, isTrue);
+    });
   });
 }

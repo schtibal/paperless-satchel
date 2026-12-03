@@ -283,7 +283,7 @@ The shared code in `tools/src` is not run directly: `docker.dart` (finds Docker)
 `dev_server.dart` (the rules for the kept one), `seed_record.dart` (what made its data),
 `server_name.dart` (reads a server's name), `paperless_api.dart` (a small client that does
 not depend on the app), `api_schema.dart` (the saved schema), `test_certificates.dart`
-(certificates for tests), `seed_data.dart` (the data), `synthetic_pdf.dart` (made-up PDFs)
+(certificates for tests), `seed_data.dart` (the data), `synthetic_pdf.dart` (made-up PDFs, optionally with links, an outline and named destinations)
 and `export_files.dart` (names exported files after document IDs).
 
 ## CI

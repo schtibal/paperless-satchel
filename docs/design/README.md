@@ -55,3 +55,4 @@ have no plans.
 | The accounts icon in the menu | [spec](specs/2026-12-03-accounts-in-menu.md) | [plan](plans/2026-12-03-accounts-in-menu.md) | [findings](findings/2026-12-03-accounts-in-menu.md) |
 | Saved views in the main menu | [spec](specs/2026-12-04-sidebar-views.md) | [plan](plans/2026-12-04-sidebar-views.md) | [findings](findings/2026-12-04-saved-views.md) |
 | The dashboard | [spec](specs/2026-12-04-dashboard.md) | [plan](plans/2026-12-04-dashboard.md) | [findings](findings/2026-12-04-dashboard.md), [saved views](findings/2026-12-04-saved-views.md) |
+| Links, outline and search in the PDF viewer | [spec](specs/2026-12-04-pdf-links.md) | [plan](plans/2026-12-04-pdf-links.md) | [findings](findings/2026-12-04-pdf-links.md) |
