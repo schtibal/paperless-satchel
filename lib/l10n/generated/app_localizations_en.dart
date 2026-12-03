@@ -277,19 +277,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String documentPageLabel(int page, int count) {
-    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String pageString = pageNumberFormat.format(page);
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'Page $pageString of $countString';
-  }
-
-  @override
   String get documentTypeNotShown =>
       'Documents of this type cannot be shown yet.';
 
@@ -855,5 +842,129 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String statisticsValue(String name, String value) {
     return '$name: $value';
+  }
+
+  @override
+  String documentBackToPage(int page) {
+    return 'Back to page $page';
+  }
+
+  @override
+  String get documentGoToPage => 'Go to a page';
+
+  @override
+  String get documentPageField => 'Page';
+
+  @override
+  String documentPageRange(int count) {
+    return 'From 1 to $count';
+  }
+
+  @override
+  String get documentGo => 'Go';
+
+  @override
+  String get documentOutline => 'Outline';
+
+  @override
+  String get documentSearch => 'Search in the document';
+
+  @override
+  String get documentSearchClose => 'Close the search';
+
+  @override
+  String get documentSearchNext => 'Next match';
+
+  @override
+  String get documentSearchPrevious => 'Previous match';
+
+  @override
+  String documentSearchCount(int current, int count) {
+    return '$current of $count';
+  }
+
+  @override
+  String documentSearchCountMore(int current, int count) {
+    return '$current of more than $count';
+  }
+
+  @override
+  String get documentSearchNone => 'Not found';
+
+  @override
+  String get documentSearchNoText => 'This document has no text to search.';
+
+  @override
+  String get documentSearching => 'Searching';
+
+  @override
+  String get linkTitle => 'Open this link?';
+
+  @override
+  String get linkSite => 'Site';
+
+  @override
+  String get linkPath => 'Address on the site';
+
+  @override
+  String linkUserInfo(String name) {
+    return 'Before the site: $name. This is not the site, and can make the address look like another.';
+  }
+
+  @override
+  String get linkNotEncrypted =>
+      'This address is not encrypted. Others in the network can read what is sent.';
+
+  @override
+  String get linkMailTitle => 'Write an email?';
+
+  @override
+  String get linkMailTo => 'To';
+
+  @override
+  String get linkMailSubject => 'Subject';
+
+  @override
+  String get linkMailBody => 'Text';
+
+  @override
+  String get linkPhoneTitle => 'Call this number?';
+
+  @override
+  String get linkOpen => 'Open';
+
+  @override
+  String get linkCopy => 'Copy';
+
+  @override
+  String get linkCopied => 'The address was copied.';
+
+  @override
+  String get linkRefused => 'This kind of link cannot be opened.';
+
+  @override
+  String get linkNoApp => 'No app on this device can open this link.';
+
+  @override
+  String documentPageButton(int page, int count) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Page $pageString of $countString, go to a page';
+  }
+
+  @override
+  String documentOutlinePage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return '$pageString';
   }
 }

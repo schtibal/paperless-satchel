@@ -329,22 +329,6 @@
       }
     }
   },
-  "documentPageLabel": "Page {page} of {count}",
-  "@documentPageLabel": {
-    "description": "Read out in place of documentPage.",
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "format": "decimalPattern",
-        "example": "2"
-      },
-      "count": {
-        "type": "int",
-        "format": "decimalPattern",
-        "example": "14"
-      }
-    }
-  },
   "documentTypeNotShown": "Documents of this type cannot be shown yet.",
   "@documentTypeNotShown": {
     "description": "Shown instead of a document that is not a PDF."
@@ -1062,6 +1046,191 @@
       "value": {
         "type": "String",
         "example": "1,204"
+      }
+    }
+  },
+  "documentBackToPage": "Back to page {page}",
+  "@documentBackToPage": {
+    "description": "Button over a document after following a reference or choosing a place, which returns to the page that was shown before.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "documentGoToPage": "Go to a page",
+  "@documentGoToPage": {
+    "description": "Read out for the page number of a document, which asks for a page to go to; and the title of that dialog."
+  },
+  "documentPageField": "Page",
+  "@documentPageField": {
+    "description": "Label of the field for the page to go to in a document."
+  },
+  "documentPageRange": "From 1 to {count}",
+  "@documentPageRange": {
+    "description": "Help below the field for the page to go to: the pages that the document has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "documentGo": "Go",
+  "@documentGo": {
+    "description": "Button that goes to the page that was entered."
+  },
+  "documentOutline": "Outline",
+  "@documentOutline": {
+    "description": "Button and title of the panel with the outline (bookmarks) of a PDF: its chapters and sections."
+  },
+  "documentSearch": "Search in the document",
+  "@documentSearch": {
+    "description": "Button that opens the search in the text of a document; and the hint of its field."
+  },
+  "documentSearchClose": "Close the search",
+  "@documentSearchClose": {
+    "description": "Button that closes the search in a document."
+  },
+  "documentSearchNext": "Next match",
+  "@documentSearchNext": {
+    "description": "Button that shows the next place where the search was found."
+  },
+  "documentSearchPrevious": "Previous match",
+  "@documentSearchPrevious": {
+    "description": "Button that shows the previous place where the search was found."
+  },
+  "documentSearchCount": "{current} of {count}",
+  "@documentSearchCount": {
+    "description": "Which match of a search in a document is shown, and how many there are.",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "3"
+      },
+      "count": {
+        "type": "int",
+        "example": "17"
+      }
+    }
+  },
+  "documentSearchCountMore": "{current} of more than {count}",
+  "@documentSearchCountMore": {
+    "description": "Which match of a search in a document is shown, when there are more than the app keeps.",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "3"
+      },
+      "count": {
+        "type": "int",
+        "example": "1000"
+      }
+    }
+  },
+  "documentSearchNone": "Not found",
+  "@documentSearchNone": {
+    "description": "Shown in the search of a document when there is no match."
+  },
+  "documentSearchNoText": "This document has no text to search.",
+  "@documentSearchNoText": {
+    "description": "Shown in the search of a document that has no text, such as a scan without recognized text."
+  },
+  "documentSearching": "Searching",
+  "@documentSearching": {
+    "description": "Read out for the progress of a search in a long document."
+  },
+  "linkTitle": "Open this link?",
+  "@linkTitle": {
+    "description": "Title of the dialog that asks before a web address in a document is opened."
+  },
+  "linkSite": "Site",
+  "@linkSite": {
+    "description": "Label of the site that a link leads to, in the dialog before it is opened."
+  },
+  "linkPath": "Address on the site",
+  "@linkPath": {
+    "description": "Label of what follows the site in a link: its path and query."
+  },
+  "linkUserInfo": "Before the site: {name}. This is not the site, and can make the address look like another.",
+  "@linkUserInfo": {
+    "description": "Warning in the dialog before a link is opened, when its address has a name or password before the site.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "bank.example"
+      }
+    }
+  },
+  "linkNotEncrypted": "This address is not encrypted. Others in the network can read what is sent.",
+  "@linkNotEncrypted": {
+    "description": "Warning in the dialog before a link is opened, when it uses http instead of https."
+  },
+  "linkMailTitle": "Write an email?",
+  "@linkMailTitle": {
+    "description": "Title of the dialog that asks before a mail link in a document is opened."
+  },
+  "linkMailTo": "To",
+  "@linkMailTo": {
+    "description": "Label of the addresses of a mail link, in the dialog before it is opened."
+  },
+  "linkMailSubject": "Subject",
+  "@linkMailSubject": {
+    "description": "Label of the subject that a mail link fills in."
+  },
+  "linkMailBody": "Text",
+  "@linkMailBody": {
+    "description": "Label of the text that a mail link fills in."
+  },
+  "linkPhoneTitle": "Call this number?",
+  "@linkPhoneTitle": {
+    "description": "Title of the dialog that asks before a phone link in a document is opened."
+  },
+  "linkOpen": "Open",
+  "@linkOpen": {
+    "description": "Button that opens a link in the browser or another app."
+  },
+  "linkCopy": "Copy",
+  "@linkCopy": {
+    "description": "Button that copies the address of a link."
+  },
+  "linkCopied": "The address was copied.",
+  "@linkCopied": {
+    "description": "Shown after the address of a link was copied."
+  },
+  "linkRefused": "This kind of link cannot be opened.",
+  "@linkRefused": {
+    "description": "Shown when a link in a document leads somewhere other than a web, mail or phone address."
+  },
+  "linkNoApp": "No app on this device can open this link.",
+  "@linkNoApp": {
+    "description": "Shown when a link cannot be opened because no app is there for it."
+  },
+  "documentPageButton": "Page {page} of {count}, go to a page",
+  "@documentPageButton": {
+    "description": "Read out for the page number of a document, a button that asks for a page to go to.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "3"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "12"
+      }
+    }
+  },
+  "documentOutlinePage": "{page}",
+  "@documentOutlinePage": {
+    "description": "The page of an entry of the outline of a PDF.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "12"
       }
     }
   }

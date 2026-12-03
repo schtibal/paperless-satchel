@@ -283,19 +283,6 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   }
 
   @override
-  String documentPageLabel(int page, int count) {
-    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String pageString = pageNumberFormat.format(page);
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '[Þåĝé $pageString öf $countString ~~~~]';
-  }
-
-  @override
   String get documentTypeNotShown =>
       '[Ðöçûméñţš öf ţĥîš ţýþé çåññöţ bé šĥöŵñ ýéţ. ~~~~~~~~~~~~~~~~~~]';
 
@@ -869,5 +856,132 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   @override
   String statisticsValue(String name, String value) {
     return '[$name: $value ~]';
+  }
+
+  @override
+  String documentBackToPage(int page) {
+    return '[Båçk ţö þåĝé $page ~~~~~~]';
+  }
+
+  @override
+  String get documentGoToPage => '[Gö ţö å þåĝé ~~~~~]';
+
+  @override
+  String get documentPageField => '[Þåĝé ~~]';
+
+  @override
+  String documentPageRange(int count) {
+    return '[Ƒŕöm 1 ţö $count ~~~~]';
+  }
+
+  @override
+  String get documentGo => '[Gö ~]';
+
+  @override
+  String get documentOutline => '[Öûţļîñé ~~~]';
+
+  @override
+  String get documentSearch => '[Šéåŕçĥ îñ ţĥé ðöçûméñţ ~~~~~~~~~]';
+
+  @override
+  String get documentSearchClose => '[Çļöšé ţĥé šéåŕçĥ ~~~~~~~]';
+
+  @override
+  String get documentSearchNext => '[Ñéxţ måţçĥ ~~~~]';
+
+  @override
+  String get documentSearchPrevious => '[Þŕévîöûš måţçĥ ~~~~~~]';
+
+  @override
+  String documentSearchCount(int current, int count) {
+    return '[$current öf $count ~~]';
+  }
+
+  @override
+  String documentSearchCountMore(int current, int count) {
+    return '[$current öf möŕé ţĥåñ $count ~~~~~~]';
+  }
+
+  @override
+  String get documentSearchNone => '[Ñöţ föûñð ~~~~]';
+
+  @override
+  String get documentSearchNoText =>
+      '[Ţĥîš ðöçûméñţ ĥåš ñö ţéxţ ţö šéåŕçĥ. ~~~~~~~~~~~~~~~]';
+
+  @override
+  String get documentSearching => '[Šéåŕçĥîñĝ ~~~~]';
+
+  @override
+  String get linkTitle => '[Öþéñ ţĥîš ļîñk? ~~~~~~]';
+
+  @override
+  String get linkSite => '[Šîţé ~~]';
+
+  @override
+  String get linkPath => '[Åððŕéšš öñ ţĥé šîţé ~~~~~~~~]';
+
+  @override
+  String linkUserInfo(String name) {
+    return '[Béföŕé ţĥé šîţé: $name. Ţĥîš îš ñöţ ţĥé šîţé, åñð çåñ måké ţĥé åððŕéšš ļöök ļîké åñöţĥéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+  }
+
+  @override
+  String get linkNotEncrypted =>
+      '[Ţĥîš åððŕéšš îš ñöţ éñçŕýþţéð. Öţĥéŕš îñ ţĥé ñéţŵöŕk çåñ ŕéåð ŵĥåţ îš šéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get linkMailTitle => '[Wŕîţé åñ émåîļ? ~~~~~~]';
+
+  @override
+  String get linkMailTo => '[Ţö ~]';
+
+  @override
+  String get linkMailSubject => '[Šûbjéçţ ~~~]';
+
+  @override
+  String get linkMailBody => '[Ţéxţ ~~]';
+
+  @override
+  String get linkPhoneTitle => '[Çåļļ ţĥîš ñûmbéŕ? ~~~~~~~]';
+
+  @override
+  String get linkOpen => '[Öþéñ ~~]';
+
+  @override
+  String get linkCopy => '[Çöþý ~~]';
+
+  @override
+  String get linkCopied => '[Ţĥé åððŕéšš ŵåš çöþîéð. ~~~~~~~~~~]';
+
+  @override
+  String get linkRefused =>
+      '[Ţĥîš kîñð öf ļîñk çåññöţ bé öþéñéð. ~~~~~~~~~~~~~~]';
+
+  @override
+  String get linkNoApp =>
+      '[Ñö åþþ öñ ţĥîš ðévîçé çåñ öþéñ ţĥîš ļîñk. ~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String documentPageButton(int page, int count) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '[Þåĝé $pageString öf $countString, ĝö ţö å þåĝé ~~~~~~~~~~]';
+  }
+
+  @override
+  String documentOutlinePage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return '[$pageString ]';
   }
 }

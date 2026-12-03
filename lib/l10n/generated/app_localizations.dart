@@ -514,12 +514,6 @@ abstract class AppLocalizations {
   /// **'{page} / {count}'**
   String documentPage(int page, int count);
 
-  /// Read out in place of documentPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Page {page} of {count}'**
-  String documentPageLabel(int page, int count);
-
   /// Shown instead of a document that is not a PDF.
   ///
   /// In en, this message translates to:
@@ -1275,6 +1269,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}: {value}'**
   String statisticsValue(String name, String value);
+
+  /// Button over a document after following a reference or choosing a place, which returns to the page that was shown before.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to page {page}'**
+  String documentBackToPage(int page);
+
+  /// Read out for the page number of a document, which asks for a page to go to; and the title of that dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a page'**
+  String get documentGoToPage;
+
+  /// Label of the field for the page to go to in a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get documentPageField;
+
+  /// Help below the field for the page to go to: the pages that the document has.
+  ///
+  /// In en, this message translates to:
+  /// **'From 1 to {count}'**
+  String documentPageRange(int count);
+
+  /// Button that goes to the page that was entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get documentGo;
+
+  /// Button and title of the panel with the outline (bookmarks) of a PDF: its chapters and sections.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get documentOutline;
+
+  /// Button that opens the search in the text of a document; and the hint of its field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in the document'**
+  String get documentSearch;
+
+  /// Button that closes the search in a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the search'**
+  String get documentSearchClose;
+
+  /// Button that shows the next place where the search was found.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get documentSearchNext;
+
+  /// Button that shows the previous place where the search was found.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get documentSearchPrevious;
+
+  /// Which match of a search in a document is shown, and how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {count}'**
+  String documentSearchCount(int current, int count);
+
+  /// Which match of a search in a document is shown, when there are more than the app keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of more than {count}'**
+  String documentSearchCountMore(int current, int count);
+
+  /// Shown in the search of a document when there is no match.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get documentSearchNone;
+
+  /// Shown in the search of a document that has no text, such as a scan without recognized text.
+  ///
+  /// In en, this message translates to:
+  /// **'This document has no text to search.'**
+  String get documentSearchNoText;
+
+  /// Read out for the progress of a search in a long document.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching'**
+  String get documentSearching;
+
+  /// Title of the dialog that asks before a web address in a document is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link?'**
+  String get linkTitle;
+
+  /// Label of the site that a link leads to, in the dialog before it is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Site'**
+  String get linkSite;
+
+  /// Label of what follows the site in a link: its path and query.
+  ///
+  /// In en, this message translates to:
+  /// **'Address on the site'**
+  String get linkPath;
+
+  /// Warning in the dialog before a link is opened, when its address has a name or password before the site.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the site: {name}. This is not the site, and can make the address look like another.'**
+  String linkUserInfo(String name);
+
+  /// Warning in the dialog before a link is opened, when it uses http instead of https.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is not encrypted. Others in the network can read what is sent.'**
+  String get linkNotEncrypted;
+
+  /// Title of the dialog that asks before a mail link in a document is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an email?'**
+  String get linkMailTitle;
+
+  /// Label of the addresses of a mail link, in the dialog before it is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get linkMailTo;
+
+  /// Label of the subject that a mail link fills in.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get linkMailSubject;
+
+  /// Label of the text that a mail link fills in.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get linkMailBody;
+
+  /// Title of the dialog that asks before a phone link in a document is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Call this number?'**
+  String get linkPhoneTitle;
+
+  /// Button that opens a link in the browser or another app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get linkOpen;
+
+  /// Button that copies the address of a link.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get linkCopy;
+
+  /// Shown after the address of a link was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'The address was copied.'**
+  String get linkCopied;
+
+  /// Shown when a link in a document leads somewhere other than a web, mail or phone address.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of link cannot be opened.'**
+  String get linkRefused;
+
+  /// Shown when a link cannot be opened because no app is there for it.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this device can open this link.'**
+  String get linkNoApp;
+
+  /// Read out for the page number of a document, a button that asks for a page to go to.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}, go to a page'**
+  String documentPageButton(int page, int count);
+
+  /// The page of an entry of the outline of a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'{page}'**
+  String documentOutlinePage(int page);
 }
 
 class _AppLocalizationsDelegate
