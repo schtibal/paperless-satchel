@@ -9,10 +9,18 @@ import 'package:paperless_satchel/shared/page_message.dart';
 
 /// Shows the documents that a query asks for with [builder], or why there are none yet.
 class DocumentsState extends ConsumerWidget {
-  const DocumentsState({required this.query, required this.builder, super.key});
+  const DocumentsState({
+    required this.query,
+    required this.builder,
+    this.describe,
+    super.key,
+  });
 
   final DocumentsQuery query;
   final Widget Function(BuildContext context, DocumentsList list) builder;
+
+  /// What to say about an error, if not what is said about all.
+  final String? Function(Object error)? describe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,11 +35,13 @@ class DocumentsState extends ConsumerWidget {
     }
     if (state.error case final error?) {
       return PageMessage(
-        text: switch (error) {
-          NoConnectionException() ||
-          RequestTimeoutException() => l10n.documentsErrorConnection,
-          _ => l10n.documentsErrorOther,
-        },
+        text:
+            describe?.call(error) ??
+            switch (error) {
+              NoConnectionException() ||
+              RequestTimeoutException() => l10n.documentsErrorConnection,
+              _ => l10n.documentsErrorOther,
+            },
         onRetry: () => ref.invalidate(provider),
       );
     }

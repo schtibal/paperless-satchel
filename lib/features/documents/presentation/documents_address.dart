@@ -60,7 +60,9 @@ class DocumentsAddress extends Equatable {
     final correspondentId = query.correspondentId;
     final String path;
     var parameters = more;
-    if (!query.isFiltered) {
+    if (query.viewId case final viewId?) {
+      path = AppPaths.view(query.accountId, viewId);
+    } else if (!query.isFiltered) {
       path = home;
     } else if (from == OpenedFrom.correspondents && correspondentId != null) {
       path = AppPaths.correspondent(query.accountId, correspondentId);

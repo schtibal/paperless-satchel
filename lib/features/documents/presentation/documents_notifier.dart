@@ -15,6 +15,8 @@ import 'package:paperless_satchel/features/documents/data/documents_repository.d
 import 'package:paperless_satchel/features/documents/domain/document_summary.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/domain/merge_page.dart';
+import 'package:paperless_satchel/features/saved_views/domain/filter_rules.dart';
+import 'package:paperless_satchel/features/saved_views/presentation/saved_views_notifier.dart';
 import 'package:paperless_satchel/shared/reconnect.dart';
 
 /// The documents that have been fetched, and whether there are more.
@@ -107,13 +109,23 @@ const _quietGap = Duration(seconds: 10);
 /// How long the first page waits for the database at most.
 const _savedWait = Duration(seconds: 1);
 
+/// How many documents a page has.
+const _pageSize = 50;
+
 class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
   DocumentsNotifier(this.query);
 
   final DocumentsQuery query;
 
+  late ApiClient _client;
   late DocumentsRepository _repository;
   late Reconnect _reconnect;
+
+  /// The rules and order of the saved view, for a query of one.
+  ViewFilter? _filter;
+
+  /// Where the documents of a saved view are kept.
+  late Future<AccountDatabase> _database;
 
   /// For the requests of the current list.
   late Completer<void> _cancel;
@@ -139,9 +151,26 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
     _pages = 0;
     _running = null;
     _answered = null;
-    final database = ref.watch(accountDatabaseProvider(query.accountId).future)
-      ..ignore();
+    final database = _database = ref.watch(
+      accountDatabaseProvider(query.accountId).future,
+    )..ignore();
+    _filter = null;
+    if (query.viewId case final viewId?) {
+      final view = await ref.watch(
+        savedViewProvider((accountId: query.accountId, viewId: viewId)).future,
+      );
+      final parameters = filterParameters(view.filterRules);
+      _filter = (
+        parameters: parameters,
+        ordering: viewOrdering(
+          view.sortField,
+          reverse: view.sortReverse,
+          parameters: parameters,
+        ),
+      );
+    }
     final client = await ref.watch(apiClientProvider(query.accountId).future);
+    _client = client;
     _repository = DocumentsRepository(client);
     final saved = await _saved(client, database);
     if (cancel.isCompleted) return DocumentsList(documents: saved);
@@ -157,6 +186,7 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
       if (!cancel.isCompleted) {
         _pages = 1;
         _answered = ref.read(clockProvider)();
+        _keep(page, start: 0);
       }
       reconnect.succeeded();
       return DocumentsList(
@@ -242,11 +272,48 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
     Completer<void> cancel,
   ) => _repository.page(
     number,
+    pageSize: _pageSize,
     correspondentId: query.correspondentId,
     tagId: query.tagId,
     text: query.text,
+    filter: _filter,
     cancel: cancel.future,
   );
+
+  /// Puts [page] in place in [shown]: by position for a saved view, whose order
+  /// cannot be compared here, otherwise by when they were added.
+  (List<DocumentSummary>, int) _merge(
+    List<DocumentSummary> shown,
+    ResultPage<DocumentSummary> page, {
+    required int start,
+  }) => _filter == null
+      ? mergePage(shown, page.items, first: start == 0, last: !page.hasNext)
+      : mergeAt(
+          shown,
+          page.items,
+          start: start,
+          last: !page.hasNext,
+          idOf: (document) => document.id,
+        );
+
+  /// Keeps which documents a saved view has from [start].
+  void _keep(ResultPage<DocumentSummary> page, {required int start}) {
+    final viewId = query.viewId;
+    if (viewId == null) return;
+    unawaited(() async {
+      try {
+        final database = await _database.timeout(_savedWait);
+        await DocumentsRepository(_client, database: database).keepOfView(
+          viewId,
+          [for (final document in page.items) document.id],
+          start: start,
+          last: !page.hasNext,
+        );
+      } on Object {
+        // Only the device lacks them.
+      }
+    }());
+  }
 
   /// The refresh that is on the way.
   Future<void>? _running;
@@ -282,12 +349,8 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
       if (current == null) return;
       _pages = 1;
       _answered = ref.read(clockProvider)();
-      final (documents, confirmed) = mergePage(
-        current.documents,
-        page.items,
-        first: true,
-        last: !page.hasNext,
-      );
+      _keep(page, start: 0);
+      final (documents, confirmed) = _merge(current.documents, page, start: 0);
       state = AsyncData(
         current.copyWith(
           documents: documents,
@@ -316,14 +379,17 @@ class DocumentsNotifier extends AsyncNotifier<DocumentsList> {
     state = AsyncData(list.copyWith(loadingMore: true, error: () => null));
     DocumentsList Function(DocumentsList list) result;
     Object? failure;
+    final start = _pages * _pageSize;
     try {
       final page = await _page(_pages + 1, cancel);
+      if (!cancel.isCompleted && generation == _generation) {
+        _keep(page, start: start);
+      }
       result = (list) {
-        final (documents, confirmed) = mergePage(
+        final (documents, confirmed) = _merge(
           list.documents,
-          page.items,
-          first: false,
-          last: !page.hasNext,
+          page,
+          start: start,
         );
         return list.copyWith(
           documents: documents,

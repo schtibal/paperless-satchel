@@ -196,5 +196,122 @@ void main() {
         isEmpty,
       );
     });
+
+    group('of a saved view', () {
+      const view = DocumentsQuery('a', viewId: 12);
+
+      Future<void> addView(int id) => database
+          .into(database.savedViews)
+          .insert(
+            SavedViewsCompanion.insert(
+              id: Value(id),
+              position: 0,
+              definition: '{}',
+              retrieved: 0,
+            ),
+          );
+
+      Future<String?> keptOf(int id) async => (await (database.select(
+        database.savedViews,
+      )..where((row) => row.id.equals(id))).getSingle()).documents;
+
+      setUp(() async {
+        await repository.page(1, pageSize: 6);
+        await addView(12);
+      });
+
+      test('none before its documents were kept', () async {
+        expect(await repository.saved(view), isEmpty);
+      });
+
+      test('are those that were kept, in its order', () async {
+        await repository.keepOfView(12, [5, 2, 6], start: 0, last: false);
+        expect(await savedIds(view), [5, 2, 6]);
+        expect(await keptOf(12), ',5,2,6,');
+      });
+
+      test('a later page goes after those before it', () async {
+        await repository.keepOfView(12, [5, 2], start: 0, last: false);
+        await repository.keepOfView(12, [6, 1], start: 2, last: true);
+        expect(await savedIds(view), [5, 2, 6, 1]);
+      });
+
+      test('the first page again keeps those after it', () async {
+        await repository.keepOfView(12, [5, 2, 6, 1], start: 0, last: true);
+        await repository.keepOfView(12, [3, 5], start: 0, last: false);
+        expect(await keptOf(12), ',3,5,6,1,');
+      });
+
+      test('the last page removes those after it', () async {
+        await repository.keepOfView(12, [5, 2, 6, 1], start: 0, last: false);
+        await repository.keepOfView(12, [2], start: 0, last: true);
+        expect(await keptOf(12), ',2,');
+      });
+
+      test('an empty last page keeps none', () async {
+        await repository.keepOfView(12, [5, 2], start: 0, last: false);
+        await repository.keepOfView(12, [], start: 0, last: true);
+        expect(await savedIds(view), isEmpty);
+      });
+
+      test('leaves out documents that are not saved', () async {
+        await repository.keepOfView(12, [5, 40, 2], start: 0, last: true);
+        expect(await savedIds(view), [5, 2]);
+      });
+
+      test('another view has its own', () async {
+        await addView(13);
+        await repository.keepOfView(12, [5, 2], start: 0, last: true);
+        await repository.keepOfView(13, [1], start: 0, last: true);
+        expect(await savedIds(view), [5, 2]);
+        expect(await savedIds(const DocumentsQuery('a', viewId: 13)), [1]);
+      });
+
+      test('nothing is kept for a view that is not saved', () async {
+        await repository.keepOfView(30, [5], start: 0, last: true);
+        expect(await savedIds(const DocumentsQuery('a', viewId: 30)), isEmpty);
+      });
+
+      test('none and no error when the database fails', () async {
+        await database.close();
+        await repository.keepOfView(12, [5], start: 0, last: true);
+        expect(await repository.saved(view), isEmpty);
+      });
+    });
+  });
+
+  group('a page of a saved view', () {
+    setUp(
+      () =>
+          fake.answer = (_) =>
+              answer(200, '{"count":0,"next":null,"results":[]}'),
+    );
+
+    test('has its parameters and order', () async {
+      await repository.page(
+        3,
+        filter: (
+          parameters: {'tags__id__all': '4,5', 'is_in_inbox': '1'},
+          ordering: '-created,-id',
+        ),
+      );
+      final asked = fake.requests.single.url.queryParameters;
+      expect(asked['tags__id__all'], '4,5');
+      expect(asked['is_in_inbox'], '1');
+      expect(asked['ordering'], '-created,-id');
+      expect(asked['page'], '3');
+      expect(asked['fields'], isNotNull);
+    });
+
+    test('without an order has the order of the server', () async {
+      await repository.page(
+        1,
+        filter: (parameters: {'is_tagged': '0'}, ordering: null),
+      );
+      expect(
+        fake.requests.single.url.queryParameters,
+        isNot(contains('ordering')),
+      );
+    });
   });
 }

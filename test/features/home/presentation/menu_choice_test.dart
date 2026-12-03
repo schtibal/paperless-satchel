@@ -14,12 +14,14 @@ void main() {
     container.read(menuChoiceProvider.notifier)
       ..choose(MenuEntry.documents)
       ..choose(MenuEntry.documents)
-      ..choose(MenuEntry.tags);
+      ..choose(MenuEntry.tags)
+      ..choose(MenuEntry.savedViews, view: 12);
 
     expect(heard, [
-      (entry: MenuEntry.documents, number: 1),
-      (entry: MenuEntry.documents, number: 2),
-      (entry: MenuEntry.tags, number: 3),
+      (entry: MenuEntry.documents, view: null, number: 1),
+      (entry: MenuEntry.documents, view: null, number: 2),
+      (entry: MenuEntry.tags, view: null, number: 3),
+      (entry: MenuEntry.savedViews, view: 12, number: 4),
     ]);
   });
 }

@@ -242,7 +242,11 @@ void main() {
         tester,
       ) async {
         await pump(tester, size);
-        for (final entry in MenuEntry.values.skip(1)) {
+        // Saved views has no page of its own.
+        for (final entry
+            in MenuEntry.values
+                .skip(1)
+                .where((entry) => entry != MenuEntry.savedViews)) {
           if (size == phone) await tap(tester, find.byTooltip(_l10n.showMenu));
           final label = find.descendant(
             of: find.byType(SidePanel),

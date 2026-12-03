@@ -679,4 +679,44 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
 
   @override
   String get removeFilter => '[Rémövé fîļţéŕ ~~~~~~]';
+
+  @override
+  String get savedViewsNone =>
+      '[Ñö šåvéð vîéŵš åŕé çĥöšéñ föŕ ţĥé méñû. Çĥööšé ţĥém îñ ţĥé ŵéb åþþ öf ýöûŕ šéŕvéŕ, ûñðéŕ Šåvéð vîéŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get savedViewsError =>
+      '[Ţĥé šåvéð vîéŵš çöûļð ñöţ bé ļöåðéð. ~~~~~~~~~~~~~~~]';
+
+  @override
+  String savedViewWithCount(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ðöçûméñţš',
+      one: '1 ðöçûméñţ',
+    );
+    return '[$name, $_temp0 ~~~~~~~~~]';
+  }
+
+  @override
+  String savedViewCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '[$countString ]';
+  }
+
+  @override
+  String get savedViewUnknownRule =>
+      '[Ţĥîš vîéŵ ĥåš å fîļţéŕ ţĥåţ ţĥîš åþþ ðöéš ñöţ kñöŵ ýéţ. Îţš ðöçûméñţš åŕé ñöţ šĥöŵñ, béçåûšé ţĥéý çöûļð bé ţĥé ŵŕöñĝ öñéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get savedViewGone =>
+      '[Ţĥîš šåvéð vîéŵ ðöéš ñöţ éxîšţ, öŕ ýöû måý ñö ļöñĝéŕ šéé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]';
 }

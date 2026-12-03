@@ -13,6 +13,9 @@ ShellRoute homeRoute(GoRoute accountRoute) => ShellRoute(
     final accountId = state.pathParameters[AppPaths.account]!;
     final below = state.uri.pathSegments.skip(2).firstOrNull;
     return HomePage(
+      selectedView: below == AppPaths.views
+          ? int.tryParse(state.pathParameters[AppPaths.viewId] ?? '')
+          : null,
       // Nothing of one account's page is kept for another.
       key: ValueKey('home-$accountId'),
       accountId: accountId,
@@ -31,6 +34,7 @@ final menuEntryRoutes = <RouteBase>[
   for (final entry in MenuEntry.values)
     if (!const {
       MenuEntry.documents,
+      MenuEntry.savedViews,
       MenuEntry.tags,
       MenuEntry.correspondents,
       MenuEntry.settings,

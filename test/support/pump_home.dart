@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,6 +20,7 @@ import 'fake_documents.dart';
 import 'fake_documents_server.dart';
 import 'fake_lock.dart';
 import 'fake_pdf_view.dart';
+import 'fake_saved_views.dart';
 import 'fake_search.dart';
 import 'fake_start.dart';
 import 'fake_tags.dart';
@@ -37,6 +39,7 @@ extension PumpHome on WidgetTester {
     FakeDocumentsServer? documents,
     FakeAllTags? tags,
     FakeTagsMode? tagsMode,
+    List<Override>? savedViews,
   }) async {
     setWindow(size);
     final start = FakeStart(LoggedIn(fakeAccount('a')));
@@ -55,6 +58,7 @@ extension PumpHome on WidgetTester {
         ...searchOverrides(tags: tags),
         tagsModeOverride(tagsMode),
         viewsOverride(),
+        ...savedViews ?? savedViewsOverrides(),
         ...pdfOverrides(),
         lockNotifierProvider.overrideWith(() => lock),
         deviceAuthProvider.overrideWithValue(FakeDeviceAuth()),

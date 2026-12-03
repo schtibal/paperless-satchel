@@ -26,6 +26,7 @@ import '../../../support/layouts.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/pump_home.dart';
 import '../../../support/window_size.dart';
+import '../../../support/fake_saved_views.dart';
 
 final _l10n = AppLocalizationsEn();
 
@@ -124,7 +125,8 @@ void main() {
     tester,
   ) async {
     final home = await tester.pumpHome(phone);
-    for (final entry in MenuEntry.values.skip(1)) {
+    // Saved views has no page of its own.
+    for (final entry in MenuEntry.values.skip(1).where(_hasPage)) {
       await openMenu(tester);
       await choose(tester, entry);
       expect(menu, findsNothing);
@@ -394,11 +396,16 @@ void main() {
         findsOneWidget,
       );
     },
-    content: {'Open'},
+    content: {
+      'Open',
+      for (final view in fakeSavedViews) view.name,
+      ...{'1,204', '12', '3'},
+    },
   );
 }
 
 List<Override> _accounts() => [
+  ...savedViewsOverrides(),
   accountsNotifierProvider.overrideWith(
     () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
   ),
@@ -410,11 +417,15 @@ Widget _opener() => Scaffold(
       onPressed: () => unawaited(
         showMenuOverlay(
           context,
+          accountId: 'a',
           selected: MenuEntry.documents,
           onSelect: (_) {},
+          onSelectView: (_) {},
         ),
       ),
       child: const Text('Open'),
     ),
   ),
 );
+
+bool _hasPage(MenuEntry entry) => entry != MenuEntry.savedViews;

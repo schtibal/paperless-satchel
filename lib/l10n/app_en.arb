@@ -811,5 +811,47 @@
   "removeFilter": "Remove filter",
   "@removeFilter": {
     "description": "Button that shows all documents again."
+  },
+  "savedViewsNone": "No saved views are chosen for the menu. Choose them in the web app of your server, under Saved views.",
+  "@savedViewsNone": {
+    "description": "Shown below Saved views in the main menu when the user has chosen none to show there."
+  },
+  "savedViewsError": "The saved views could not be loaded.",
+  "@savedViewsError": {
+    "description": "Shown below Saved views in the main menu when they could not be loaded and none are on the device."
+  },
+  "savedViewWithCount": "{name}, {count, plural, =1{1 document} other{{count} documents}}",
+  "@savedViewWithCount": {
+    "description": "Read out for a saved view in the main menu, with how many documents it has.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Unpaid bills"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "12"
+      }
+    }
+  },
+  "savedViewCount": "{count}",
+  "@savedViewCount": {
+    "description": "How many documents a saved view has, beside its name in the main menu.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "1,204"
+      }
+    }
+  },
+  "savedViewUnknownRule": "This view has a filter that this app does not know yet. Its documents are not shown, because they could be the wrong ones.",
+  "@savedViewUnknownRule": {
+    "description": "Shown instead of the documents of a saved view whose filter comes from a newer server."
+  },
+  "savedViewGone": "This saved view does not exist, or you may no longer see it.",
+  "@savedViewGone": {
+    "description": "Shown instead of the documents of a saved view that the server no longer has."
   }
 }

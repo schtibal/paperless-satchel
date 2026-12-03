@@ -1053,6 +1053,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove filter'**
   String get removeFilter;
+
+  /// Shown below Saved views in the main menu when the user has chosen none to show there.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved views are chosen for the menu. Choose them in the web app of your server, under Saved views.'**
+  String get savedViewsNone;
+
+  /// Shown below Saved views in the main menu when they could not be loaded and none are on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved views could not be loaded.'**
+  String get savedViewsError;
+
+  /// Read out for a saved view in the main menu, with how many documents it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count, plural, =1{1 document} other{{count} documents}}'**
+  String savedViewWithCount(String name, int count);
+
+  /// How many documents a saved view has, beside its name in the main menu.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String savedViewCount(int count);
+
+  /// Shown instead of the documents of a saved view whose filter comes from a newer server.
+  ///
+  /// In en, this message translates to:
+  /// **'This view has a filter that this app does not know yet. Its documents are not shown, because they could be the wrong ones.'**
+  String get savedViewUnknownRule;
+
+  /// Shown instead of the documents of a saved view that the server no longer has.
+  ///
+  /// In en, this message translates to:
+  /// **'This saved view does not exist, or you may no longer see it.'**
+  String get savedViewGone;
 }
 
 class _AppLocalizationsDelegate

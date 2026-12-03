@@ -11,11 +11,16 @@ const usedSchemas = [
   'Correspondent',
   'Document',
   'DocumentType',
+  'IconEnum',
   'PaginatedCorrespondentList',
   'PaginatedDocumentList',
   'PaginatedDocumentTypeList',
+  'PaginatedSavedViewList',
   'PaginatedTagList',
   'PaperlessAuthToken',
+  'RuleTypeEnum',
+  'SavedView',
+  'SavedViewFilterRule',
   'Tag',
 ];
 

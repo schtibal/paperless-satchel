@@ -36,3 +36,28 @@ import 'package:paperless_satchel/features/documents/domain/document_summary.dar
   ];
   return ([...before, ...arrived, ...after], before.length + arrived.length);
 }
+
+/// Puts a page from the server in place of the documents at its positions in
+/// [shown], from [start], for lists in an order that the app cannot compare.
+/// Those that the page has are removed from elsewhere, and the last page also
+/// removes all after it. Returns the documents, and how many of them the page
+/// and those before it have confirmed.
+(List<T>, int) mergeAt<T>(
+  List<T> shown,
+  List<T> page, {
+  required int start,
+  required bool last,
+  required int Function(T item) idOf,
+}) {
+  final ids = <int>{};
+  final arrived = [
+    for (final item in page)
+      if (ids.add(idOf(item))) item,
+  ];
+  bool other(T item) => !ids.contains(idOf(item));
+  final before = shown.take(start).where(other).toList();
+  final after = last
+      ? Iterable<T>.empty()
+      : shown.skip(start + page.length).where(other);
+  return ([...before, ...arrived, ...after], before.length + arrived.length);
+}

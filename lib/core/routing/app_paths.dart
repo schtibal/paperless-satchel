@@ -40,6 +40,12 @@ abstract final class AppPaths {
   /// The name of the part that holds a tag's ID.
   static const tagId = 'tag';
 
+  /// The part below an account that saved views are below.
+  static const views = 'views';
+
+  /// The name of the part that holds a saved view's ID.
+  static const viewId = 'view';
+
   static String home(String accountId) => '/accounts/$accountId';
 
   static String document(String accountId, int documentId) =>
@@ -52,6 +58,10 @@ abstract final class AppPaths {
   /// The documents of a tag.
   static String tag(String accountId, int tagId) =>
       '${home(accountId)}/$tags/$tagId';
+
+  /// The documents of a saved view.
+  static String view(String accountId, int viewId) =>
+      '${home(accountId)}/$views/$viewId';
 
   /// The page of the main menu with [path]. The first page if that is empty.
   static String menuEntry(String accountId, String path) =>

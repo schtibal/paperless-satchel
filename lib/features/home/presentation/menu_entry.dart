@@ -7,7 +7,7 @@ import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 enum MenuEntry {
   documents('', Icons.description_outlined),
   inbox('inbox', Icons.inbox_outlined),
-  savedViews('saved-views', Icons.bookmark_outline),
+  savedViews(AppPaths.views, Icons.bookmark_outline),
   tags(AppPaths.tags, Icons.sell_outlined),
   correspondents(AppPaths.correspondents, Icons.person_outline),
   types('types', Icons.view_agenda_outlined),
