@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +13,10 @@ import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 /// Opens the list of accounts. Not there when there are none.
 class AccountMenuButton extends ConsumerWidget {
-  const AccountMenuButton({super.key});
+  const AccountMenuButton({this.onPressed, super.key});
+
+  /// Replaces opening the list, for an owner that has to close first.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,17 +26,22 @@ class AccountMenuButton extends ConsumerWidget {
     return IconButton(
       icon: const Icon(Icons.account_circle_outlined),
       tooltip: AppLocalizations.of(context).accounts,
-      onPressed: () => showModalBottomSheet<void>(
-        context: context,
-        // The router closes what is there when the account changes.
-        useRootNavigator: true,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (_) => const AccountList(),
-      ),
+      onPressed: onPressed ?? () => showAccountList(context),
     );
   }
 }
+
+/// Opens the list of accounts from [context].
+void showAccountList(BuildContext context) => unawaited(
+  showModalBottomSheet<void>(
+    context: context,
+    // The router closes what is there when the account changes.
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => const AccountList(),
+  ),
+);
 
 /// The accounts, and what can be done with them.
 class AccountList extends ConsumerStatefulWidget {

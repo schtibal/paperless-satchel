@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
@@ -9,6 +10,7 @@ class SidePanel extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.onHide,
+    this.onAccounts,
     super.key,
   });
 
@@ -17,6 +19,9 @@ class SidePanel extends StatelessWidget {
   final MenuEntry selected;
   final void Function(MenuEntry entry) onSelect;
   final VoidCallback onHide;
+
+  /// Replaces opening the list of accounts directly.
+  final VoidCallback? onAccounts;
 
   @override
   Widget build(BuildContext context) {
@@ -39,12 +44,17 @@ class SidePanel extends StatelessWidget {
                     onPressed: onHide,
                   ),
                   const SizedBox(width: 8),
+                  // Its own node, so that it is read between the buttons.
                   Expanded(
-                    child: Text(
-                      l10n.appTitle,
-                      style: theme.textTheme.titleMedium,
+                    child: Semantics(
+                      container: true,
+                      child: Text(
+                        l10n.appTitle,
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
                   ),
+                  AccountMenuButton(onPressed: onAccounts),
                 ],
               ),
               const SizedBox(height: 12),

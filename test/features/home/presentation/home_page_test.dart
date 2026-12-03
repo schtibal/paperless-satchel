@@ -268,6 +268,7 @@ void main() {
 
       testWidgets('an account can be added over everything', (tester) async {
         await pump(tester, size);
+        if (size == phone) await tap(tester, find.byTooltip(_l10n.showMenu));
         await tap(tester, find.byTooltip(_l10n.accounts));
         await tap(tester, find.text(_l10n.addAccount));
         expect(find.byType(AddAccountPage), findsOneWidget);
@@ -297,6 +298,7 @@ void main() {
         tester,
       ) async {
         await pump(tester, size);
+        if (size == phone) await tap(tester, find.byTooltip(_l10n.showMenu));
         await tap(tester, find.byTooltip(_l10n.accounts));
         expect(find.byType(AccountList), findsOneWidget);
         start.become(LoggedIn(fakeAccount('b')));

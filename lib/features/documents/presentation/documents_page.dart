@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/core/routing/app_paths.dart';
-import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_view.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_names.dart';
@@ -229,7 +228,6 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             onPressed: _openSearch,
           ),
         if (view != null) DocumentsViewButton(view: view, onSelected: _choose),
-        const AccountMenuButton(),
       ],
     );
   }

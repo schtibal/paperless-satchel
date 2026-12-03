@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_info.dart';
@@ -363,7 +366,11 @@ void main() {
     tester,
   ) async {
     tester.setWindow(phone);
-    await tester.pumpApp(_opener(), textDirection: TextDirection.rtl);
+    await tester.pumpApp(
+      _opener(),
+      textDirection: TextDirection.rtl,
+      overrides: _accounts(),
+    );
     await tester.tap(find.byType(TextButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -374,14 +381,28 @@ void main() {
 
   testLayouts(
     _opener,
+    overrides: _accounts,
     open: (tester) async {
       await tester.tap(find.byType(TextButton));
       await tester.pumpAndSettle();
       expect(menu, findsOneWidget);
+      expect(
+        find.descendant(
+          of: menu,
+          matching: find.byIcon(Icons.account_circle_outlined),
+        ),
+        findsOneWidget,
+      );
     },
     content: {'Open'},
   );
 }
+
+List<Override> _accounts() => [
+  accountsNotifierProvider.overrideWith(
+    () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
+  ),
+];
 
 Widget _opener() => Scaffold(
   body: Builder(

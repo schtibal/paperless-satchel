@@ -125,6 +125,38 @@ void main() {
     expect(navigator.canPop(), isTrue);
   });
 
+  testWidgets('can leave opening the list to its owner', (tester) async {
+    var pressed = 0;
+    await tester.pumpApp(
+      Scaffold(
+        appBar: AppBar(
+          actions: [AccountMenuButton(onPressed: () => pressed++)],
+        ),
+      ),
+      overrides: [
+        accountsNotifierProvider.overrideWith(
+          () => FakeAccounts([fakeStatus('a')], selectedId: 'a'),
+        ),
+      ],
+    );
+    await _open(tester);
+    expect(pressed, 1);
+    expect(find.byType(AccountList), findsNothing);
+  });
+
+  testWidgets('the list opens from any context below the navigator', (
+    tester,
+  ) async {
+    await pump(tester);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    showAccountList(navigator.context);
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountList), findsOneWidget);
+    await tap(tester, find.text('user-b'));
+    expect(accounts.calls, ['select b']);
+    expect(find.byType(AccountList), findsNothing);
+  });
+
   testWidgets('tapping the selected account only closes', (tester) async {
     await pump(tester);
     await _open(tester);

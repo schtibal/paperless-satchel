@@ -46,12 +46,12 @@ void main() {
     );
   }
 
-  testWidgets('shows title and date, and the account menu', (tester) async {
+  testWidgets('shows title and date, and no account menu', (tester) async {
     await pump(tester);
     expect(find.text(_l10n.menuDocuments), findsOneWidget);
     expect(find.text('Electricity bill'), findsOneWidget);
     expect(find.text('Nov 24, 2026'), findsOneWidget);
-    expect(find.byType(AccountMenuButton), findsOneWidget);
+    expect(find.byType(AccountMenuButton), findsNothing);
   });
 
   testWidgets('is a list in a narrow window', (tester) async {
