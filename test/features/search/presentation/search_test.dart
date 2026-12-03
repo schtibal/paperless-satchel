@@ -98,17 +98,17 @@ void main() {
             .hasFocus,
         isTrue,
       );
-      expect(find.byTooltip(_l10n.accounts), findsNothing);
+      expect(find.byType(DocumentsViewButton), findsNothing);
       await tap(tester, find.byTooltip(_l10n.closeSearch));
       expect(find.byType(SearchBox), findsNothing);
-      expect(find.byTooltip(_l10n.accounts), findsOneWidget);
+      expect(find.byType(DocumentsViewButton), findsOneWidget);
     });
 
     testWidgets('is in the bar of a wide window', (tester) async {
       await pump(tester, tablet);
       expect(find.byType(SearchBox), findsOneWidget);
       expect(find.byTooltip(_l10n.search), findsNothing);
-      expect(find.byTooltip(_l10n.accounts), findsOneWidget);
+      expect(find.byType(DocumentsViewButton), findsOneWidget);
     });
 
     testWidgets('is at the end of a wide bar', (tester) async {

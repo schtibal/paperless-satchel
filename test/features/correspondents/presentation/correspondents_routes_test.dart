@@ -76,7 +76,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byType(AccountMenuButton), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DocumentsPage),
+          matching: find.byType(AccountMenuButton),
+        ),
+        findsNothing,
+      );
       expect(
         home.router.routerDelegate.currentConfiguration.uri.path,
         '/accounts/a/correspondents/3',

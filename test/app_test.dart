@@ -245,6 +245,12 @@ void main() {
       // The stored view comes from real files.
       final loading = find.byType(CircularProgressIndicator);
       await goOn(tester, () => loading.evaluate().isEmpty);
+      // After a login, the icon is in the main menu.
+      final showMenu = find.byTooltip(_l10n.showMenu);
+      if (showMenu.evaluate().isNotEmpty) {
+        await tester.tap(showMenu);
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.byTooltip(_l10n.accounts));
       await tester.pumpAndSettle();
     }

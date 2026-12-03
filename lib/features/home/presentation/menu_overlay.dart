@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
 import 'package:paperless_satchel/features/home/presentation/side_panel.dart';
 import 'package:paperless_satchel/shared/window_layout.dart';
@@ -70,6 +71,12 @@ class _MenuOverlay extends StatelessWidget {
               onSelect(entry);
             },
             onHide: navigator.pop,
+            // The menu would be in the way once the list closes. The list
+            // opens from the navigator, as this context goes with the menu.
+            onAccounts: () {
+              navigator.pop();
+              showAccountList(navigator.context);
+            },
           ),
         ),
       ),
