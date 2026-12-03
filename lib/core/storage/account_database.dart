@@ -139,6 +139,31 @@ class DocumentTypes extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// The saved views that the user can see, in the order of the server.
+@DataClassName('SavedViewRow')
+class SavedViews extends Table {
+  IntColumn get id => integer()();
+
+  /// Its place in the order of the server, from 0.
+  IntColumn get position => integer()();
+
+  /// The view as the server sent it, in JSON.
+  TextColumn get definition => text()();
+
+  /// How many documents it had when they were last counted.
+  IntColumn get documentCount => integer().nullable()();
+
+  /// The IDs of its documents in its order, as far as they were retrieved,
+  /// separated by commas, such as `,4,9,`. Null if none were.
+  TextColumn get documents => text().nullable()();
+
+  /// See [SavedDocuments.retrieved].
+  IntColumn get retrieved => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// What belongs to one account.
 ///
 /// Holds data that exists nowhere else. When the schema changes, raise
@@ -152,12 +177,13 @@ class DocumentTypes extends Table {
     KnownTags,
     SavedDocuments,
     DocumentTypes,
+    SavedViews,
   ],
 )
 class AccountDatabase extends _$AccountDatabase {
   AccountDatabase(super.executor, {required this.accountId});
 
-  static const currentVersion = 6;
+  static const currentVersion = 7;
 
   final String accountId;
 
@@ -234,6 +260,12 @@ class AccountDatabase extends _$AccountDatabase {
         '"retrieved" INTEGER NOT NULL, PRIMARY KEY ("id"))',
       );
     },
+    7: (_) => customStatement(
+      'CREATE TABLE "saved_views" ("id" INTEGER NOT NULL, '
+      '"position" INTEGER NOT NULL, "definition" TEXT NOT NULL, '
+      '"document_count" INTEGER NULL, "documents" TEXT NULL, '
+      '"retrieved" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+    ),
   };
 
   @override

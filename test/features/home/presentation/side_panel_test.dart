@@ -13,6 +13,7 @@ import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 import 'package:paperless_satchel/l10n/pseudo_locale.dart';
 
 import '../../../support/fake_accounts.dart';
+import '../../../support/fake_saved_views.dart';
 import '../../../support/fake_start.dart';
 import '../../../support/layouts.dart';
 import '../../../support/pump_app.dart';
@@ -29,14 +30,17 @@ void main() {
 
   Widget page({VoidCallback? onAccounts}) => Scaffold(
     body: SidePanel(
+      accountId: 'a',
       selected: MenuEntry.documents,
       onSelect: selected.add,
+      onSelectView: (_) {},
       onHide: () => hidden++,
       onAccounts: onAccounts,
     ),
   );
 
   List<Override> overrides() => [
+    ...savedViewsOverrides(),
     accountsNotifierProvider.overrideWith(
       () => FakeAccounts([fakeStatus('a'), fakeStatus('b')], selectedId: 'a'),
     ),
@@ -67,14 +71,18 @@ void main() {
     expect(hidden, 1);
   });
 
-  testWidgets('has every entry, and selects it', (tester) async {
+  testWidgets('has every entry, and selects those with a page', (tester) async {
     await pump(tester);
     for (final entry in MenuEntry.values) {
       await tester.ensureVisible(find.text(entry.label(_l10n)));
       await tester.pump();
       await tester.tap(find.text(entry.label(_l10n)));
+      await tester.pump();
     }
-    expect(selected, MenuEntry.values);
+    expect(selected, [
+      for (final entry in MenuEntry.values)
+        if (entry != MenuEntry.savedViews) entry,
+    ]);
   });
 
   testWidgets('says which entry is selected', (tester) async {
@@ -172,7 +180,14 @@ void main() {
     },
   );
 
-  testLayouts(page, overrides: overrides);
+  testLayouts(
+    page,
+    overrides: overrides,
+    content: {
+      for (final view in fakeSavedViews) view.name,
+      ...{'1,204', '12', '3'},
+    },
+  );
 }
 
 /// Labels and tooltips in the order a screen reader meets them.

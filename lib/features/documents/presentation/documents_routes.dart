@@ -6,6 +6,7 @@ import 'package:paperless_satchel/features/documents/domain/documents_query.dart
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_address.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
+import 'package:paperless_satchel/features/documents/presentation/view_page.dart';
 
 /// Reads where a list is. Null if the address is not one.
 typedef _ReadAddress = DocumentsAddress? Function(GoRouterState state);
@@ -18,6 +19,7 @@ GoRoute documentsRoute(List<RouteBase> otherRoutes) => GoRoute(
   routes: [
     _documentRoute(_all),
     _listRoute(AppPaths.matching, _matching),
+    _listRoute('${AppPaths.views}/:${AppPaths.viewId}', _ofView),
     ...otherRoutes,
   ],
 );
@@ -68,7 +70,17 @@ GoRoute _documentRoute(_ReadAddress address) => GoRoute(
   },
 );
 
-DocumentsPage _documentsPage(DocumentsAddress address) => DocumentsPage(
+Widget _documentsPage(DocumentsAddress address) => switch (address.query) {
+  DocumentsQuery(:final accountId, :final viewId?) => ViewPage(
+    // Another view keeps nothing of this one.
+    key: ValueKey(address),
+    accountId: accountId,
+    viewId: viewId,
+  ),
+  _ => _browserPage(address),
+};
+
+DocumentsPage _browserPage(DocumentsAddress address) => DocumentsPage(
   // With another filter, nothing is kept.
   key: ValueKey(address),
   accountId: address.query.accountId,
@@ -108,6 +120,12 @@ DocumentsAddress? _withTag(GoRouterState state) {
     DocumentsQuery(_accountId(state), tagId: id),
     from: OpenedFrom.tags,
   );
+}
+
+DocumentsAddress? _ofView(GoRouterState state) {
+  final id = int.tryParse(state.pathParameters[AppPaths.viewId]!);
+  if (id == null) return null;
+  return DocumentsAddress(DocumentsQuery(_accountId(state), viewId: id));
 }
 
 int? _documentId(GoRouterState state) =>

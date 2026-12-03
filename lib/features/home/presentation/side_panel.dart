@@ -2,22 +2,34 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
+import 'package:paperless_satchel/features/home/presentation/menu_item.dart';
+import 'package:paperless_satchel/features/home/presentation/saved_views_entry.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 /// The main menu: beside the page in a wide window, over it in a narrow one.
 class SidePanel extends StatelessWidget {
   const SidePanel({
+    required this.accountId,
     required this.selected,
     required this.onSelect,
+    required this.onSelectView,
     required this.onHide,
+    this.selectedView,
     this.onAccounts,
     super.key,
   });
 
   static const width = 288.0;
 
+  final String accountId;
+
   final MenuEntry selected;
+
+  /// The saved view that is shown, if [selected] is Saved views.
+  final int? selectedView;
+
   final void Function(MenuEntry entry) onSelect;
+  final void Function(int viewId) onSelectView;
   final VoidCallback onHide;
 
   /// Replaces opening the list of accounts directly.
@@ -59,65 +71,20 @@ class SidePanel extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               for (final entry in MenuEntry.values)
-                _Item(
-                  entry: entry,
-                  selected: entry == selected,
-                  onTap: () => onSelect(entry),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Item extends StatelessWidget {
-  const _Item({
-    required this.entry,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final MenuEntry entry;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final color = selected
-        ? colors.onSecondaryContainer
-        : colors.onSurfaceVariant;
-
-    return Semantics(
-      container: true,
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? colors.secondaryContainer : Colors.transparent,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Row(
-                children: [
-                  Icon(entry.icon, color: color),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      entry.label(AppLocalizations.of(context)),
-                      style: theme.textTheme.labelLarge?.copyWith(color: color),
-                    ),
+                if (entry == MenuEntry.savedViews)
+                  SavedViewsEntry(
+                    accountId: accountId,
+                    selectedView: selected == entry ? selectedView : null,
+                    onSelect: onSelectView,
+                  )
+                else
+                  MenuItem(
+                    icon: entry.icon,
+                    label: entry.label(l10n),
+                    selected: entry == selected,
+                    onTap: () => onSelect(entry),
                   ),
-                ],
-              ),
-            ),
+            ],
           ),
         ),
       ),

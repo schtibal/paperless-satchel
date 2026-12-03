@@ -667,4 +667,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeFilter => 'Remove filter';
+
+  @override
+  String get savedViewsNone =>
+      'No saved views are chosen for the menu. Choose them in the web app of your server, under Saved views.';
+
+  @override
+  String get savedViewsError => 'The saved views could not be loaded.';
+
+  @override
+  String savedViewWithCount(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents',
+      one: '1 document',
+    );
+    return '$name, $_temp0';
+  }
+
+  @override
+  String savedViewCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString';
+  }
+
+  @override
+  String get savedViewUnknownRule =>
+      'This view has a filter that this app does not know yet. Its documents are not shown, because they could be the wrong ones.';
+
+  @override
+  String get savedViewGone =>
+      'This saved view does not exist, or you may no longer see it.';
 }

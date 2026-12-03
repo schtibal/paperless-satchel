@@ -8,8 +8,11 @@ import 'package:paperless_satchel/shared/window_layout.dart';
 /// Opens the main menu over a narrow window. It closes before [onSelect].
 Future<void> showMenuOverlay(
   BuildContext context, {
+  required String accountId,
   required MenuEntry selected,
   required void Function(MenuEntry entry) onSelect,
+  required void Function(int viewId) onSelectView,
+  int? selectedView,
 }) {
   // On the root navigator. The router closes what is there when the account
   // changes, and back gets there first.
@@ -24,8 +27,11 @@ Future<void> showMenuOverlay(
     transitionBuilder: (_, _, _, child) => child,
     pageBuilder: (_, animation, _) => _MenuOverlay(
       animation: animation,
+      accountId: accountId,
       selected: selected,
+      selectedView: selectedView,
       onSelect: onSelect,
+      onSelectView: onSelectView,
     ),
   );
 }
@@ -33,13 +39,19 @@ Future<void> showMenuOverlay(
 class _MenuOverlay extends StatelessWidget {
   const _MenuOverlay({
     required this.animation,
+    required this.accountId,
     required this.selected,
+    required this.selectedView,
     required this.onSelect,
+    required this.onSelectView,
   });
 
   final Animation<double> animation;
+  final String accountId;
   final MenuEntry selected;
+  final int? selectedView;
   final void Function(MenuEntry entry) onSelect;
+  final void Function(int viewId) onSelectView;
 
   @override
   Widget build(BuildContext context) {
@@ -65,10 +77,16 @@ class _MenuOverlay extends StatelessWidget {
           explicitChildNodes: true,
           label: MaterialLocalizations.of(context).drawerLabel,
           child: SidePanel(
+            accountId: accountId,
             selected: selected,
+            selectedView: selectedView,
             onSelect: (entry) {
               navigator.pop();
               onSelect(entry);
+            },
+            onSelectView: (viewId) {
+              navigator.pop();
+              onSelectView(viewId);
             },
             onHide: navigator.pop,
             // The menu would be in the way once the list closes. The list
