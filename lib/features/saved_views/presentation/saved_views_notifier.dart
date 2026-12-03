@@ -9,6 +9,7 @@ import 'package:paperless_satchel/core/network/network_providers.dart';
 import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/features/saved_views/data/saved_views_repository.dart';
 import 'package:paperless_satchel/features/saved_views/domain/saved_view.dart';
+import 'package:paperless_satchel/features/saved_views/domain/server_user.dart';
 import 'package:paperless_satchel/features/saved_views/domain/view_settings.dart';
 
 /// The view is not on the server, or the user may no longer see it.
@@ -21,6 +22,7 @@ class SavedViewsState extends Equatable {
   const SavedViewsState({
     this.views = const [],
     this.settings = const ViewSettings(),
+    this.user = const ServerUser(),
     this.counts = const {},
     this.read = false,
     this.fetched = false,
@@ -31,6 +33,9 @@ class SavedViewsState extends Equatable {
   /// In the order of the server.
   final List<SavedView> views;
   final ViewSettings settings;
+
+  /// Who is logged in, as far as that is known.
+  final ServerUser user;
 
   /// How many documents each view has, by ID, where that is known.
   final Map<int, int> counts;
@@ -55,6 +60,7 @@ class SavedViewsState extends Equatable {
   SavedViewsState copyWith({
     List<SavedView>? views,
     ViewSettings? settings,
+    ServerUser? user,
     Map<int, int>? counts,
     bool? read,
     bool? fetched,
@@ -63,6 +69,7 @@ class SavedViewsState extends Equatable {
   }) => SavedViewsState(
     views: views ?? this.views,
     settings: settings ?? this.settings,
+    user: user ?? this.user,
     counts: counts ?? this.counts,
     read: read ?? this.read,
     fetched: fetched ?? this.fetched,
@@ -74,6 +81,7 @@ class SavedViewsState extends Equatable {
   List<Object?> get props => [
     views,
     settings,
+    user,
     counts,
     read,
     fetched,
@@ -148,6 +156,7 @@ class SavedViewsNotifier extends Notifier<SavedViewsState> {
         views: cached.views,
         counts: cached.counts,
         settings: cached.settings,
+        user: cached.user,
         read: true,
       );
     } on Object {
@@ -180,12 +189,13 @@ class SavedViewsNotifier extends Notifier<SavedViewsState> {
     final SavedViewsRepository repository;
     final List<SavedView> views;
     final ViewSettings settings;
+    final ServerUser user;
     try {
       repository = await _repository;
       // At the same time. The error of the views is the one that is kept.
       final asked = repository.fetchSettings(cancel: cancel.future)..ignore();
       views = await repository.fetchViews(cancel: cancel.future);
-      settings = await asked;
+      (settings, user) = await asked;
     } on Object catch (error) {
       if (cancel.isCompleted) return;
       state = state.copyWith(loading: false, error: () => error);
@@ -197,6 +207,7 @@ class SavedViewsNotifier extends Notifier<SavedViewsState> {
     state = state.copyWith(
       views: views,
       settings: settings,
+      user: user,
       counts: {
         for (final MapEntry(:key, :value) in state.counts.entries)
           if (ids.contains(key)) key: value,

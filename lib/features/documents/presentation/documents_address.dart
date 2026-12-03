@@ -9,7 +9,7 @@ const _text = 'text';
 const _found = 'found';
 
 /// Which page a list of documents was opened from.
-enum OpenedFrom { documents, correspondents, tags }
+enum OpenedFrom { documents, correspondents, tags, dashboard }
 
 /// Where a list of documents is in the app.
 class DocumentsAddress extends Equatable {
@@ -35,7 +35,9 @@ class DocumentsAddress extends Equatable {
   }
 
   /// The list itself.
-  String get path => _address('', const {});
+  String get path => from == OpenedFrom.dashboard
+      ? AppPaths.dashboardOf(query.accountId)
+      : _address('', const {});
 
   /// The page before it. Null for the first page of the account.
   String? get parent {
@@ -44,6 +46,7 @@ class DocumentsAddress extends Equatable {
       OpenedFrom.documents => '',
       OpenedFrom.correspondents => AppPaths.correspondents,
       OpenedFrom.tags => AppPaths.tags,
+      OpenedFrom.dashboard => AppPaths.dashboard,
     });
   }
 
@@ -60,7 +63,10 @@ class DocumentsAddress extends Equatable {
     final correspondentId = query.correspondentId;
     final String path;
     var parameters = more;
-    if (query.viewId case final viewId?) {
+    if (query.viewId case final viewId? when from == OpenedFrom.dashboard) {
+      path =
+          '${AppPaths.dashboardOf(query.accountId)}/${AppPaths.views}/$viewId';
+    } else if (query.viewId case final viewId?) {
       path = AppPaths.view(query.accountId, viewId);
     } else if (!query.isFiltered) {
       path = home;

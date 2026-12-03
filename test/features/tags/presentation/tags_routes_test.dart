@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/features/dashboard/presentation/dashboard_page.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
@@ -188,7 +189,7 @@ void main() {
     expect(tester.widget<DocumentsPage>(find.byType(DocumentsPage)).tagId, 5);
   });
 
-  testWidgets('another account starts at its documents', (tester) async {
+  testWidgets('another account starts at its dashboard', (tester) async {
     final home = await openPage(tester, phone);
     await tap(tester, find.byTooltip(_l10n.sort));
     home.start.become(LoggedIn(fakeAccount('b')));
@@ -196,7 +197,7 @@ void main() {
     expect(find.text(_l10n.sortAscending), findsNothing);
     expect(find.byType(TagsPage), findsNothing);
     expect(
-      tester.widget<DocumentsPage>(find.byType(DocumentsPage)).accountId,
+      tester.widget<DashboardPage>(find.byType(DashboardPage)).accountId,
       'b',
     );
   });

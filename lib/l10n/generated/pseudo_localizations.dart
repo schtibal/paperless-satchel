@@ -719,4 +719,155 @@ class AppLocalizationsEnXa extends AppLocalizationsEn {
   @override
   String get savedViewGone =>
       '[Ţĥîš šåvéð vîéŵ ðöéš ñöţ éxîšţ, öŕ ýöû måý ñö ļöñĝéŕ šéé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String fieldNotes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ñöţéš',
+      one: '1 ñöţé',
+    );
+    return '[$_temp0 ~~~~~]';
+  }
+
+  @override
+  String fieldPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString þåĝéš',
+      one: '1 þåĝé',
+    );
+    return '[$_temp0 ~~~~~]';
+  }
+
+  @override
+  String fieldAsn(int number) {
+    return '[ÅŠÑ $number ~~]';
+  }
+
+  @override
+  String get fieldShared => '[Šĥåŕéð ~~~]';
+
+  @override
+  String get fieldYes => '[Yéš ~~]';
+
+  @override
+  String get fieldNo => '[Ñö ~]';
+
+  @override
+  String fieldLinkedDocuments(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ðöçûméñţš',
+      one: '1 ðöçûméñţ',
+    );
+    return '[$_temp0 ~~~~~~~~]';
+  }
+
+  @override
+  String fieldNamed(String name, String value) {
+    return '[$name: $value ~]';
+  }
+
+  @override
+  String get menuDashboard => '[Ðåšĥböåŕð ~~~~]';
+
+  @override
+  String dashboardGreeting(String name) {
+    return '[Héļļö $name ~~~]';
+  }
+
+  @override
+  String get dashboardWelcome => '[Wéļçömé ~~~]';
+
+  @override
+  String get dashboardNoViews =>
+      '[Yöû ĥåvé ñö šåvéð vîéŵš ýéţ. Šåvéð vîéŵš åŕé måðé îñ ţĥé ŵéb åþþ öf ýöûŕ šéŕvéŕ, îñ ţĥé ļîšţ öf ðöçûméñţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get dashboardNoneChosen =>
+      '[Ñö šåvéð vîéŵš åŕé çĥöšéñ föŕ ţĥé ðåšĥböåŕð. Çĥööšé ţĥém îñ ţĥé ŵéb åþþ öf ýöûŕ šéŕvéŕ, ûñðéŕ Šåvéð vîéŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get dashboardOffline =>
+      '[Ţĥé šéŕvéŕ çåññöţ bé ŕéåçĥéð. Ţĥîš îš ţĥé ðåšĥböåŕð šåvéð öñ ţĥîš ðévîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]';
+
+  @override
+  String get dashboardNotUpdated =>
+      '[Ţĥé ðåšĥböåŕð çöûļð ñöţ bé ûþðåţéð. ~~~~~~~~~~~~~~]';
+
+  @override
+  String get dashboardShowAll => '[Šĥöŵ åļļ ~~~~]';
+
+  @override
+  String dashboardShowAllOf(String name) {
+    return '[Šĥöŵ åļļ öf $name ~~~~~]';
+  }
+
+  @override
+  String get dashboardRefresh => '[Réfŕéšĥ ţĥé ðåšĥböåŕð ~~~~~~~~~]';
+
+  @override
+  String get dashboardRefreshing => '[Réfŕéšĥîñĝ ţĥé ðåšĥböåŕð ~~~~~~~~~~]';
+
+  @override
+  String relatedDocuments(String title) {
+    return '[Ðöçûméñţš ŕéļåţéð ţö $title ~~~~~~~~~]';
+  }
+
+  @override
+  String get relatedDocumentsAction => '[Šĥöŵ ŕéļåţéð ðöçûméñţš ~~~~~~~~~]';
+
+  @override
+  String documentsOfCorrespondent(String name) {
+    return '[Ðöçûméñţš öf $name ~~~~~~]';
+  }
+
+  @override
+  String documentsWithTag(String name) {
+    return '[Ðöçûméñţš ŵîţĥ ţĥé ţåĝ $name ~~~~~~~~~~]';
+  }
+
+  @override
+  String get statisticsTitle => '[Šţåţîšţîçš ~~~~]';
+
+  @override
+  String get statisticsInbox => '[Ðöçûméñţš îñ ţĥé îñböx ~~~~~~~~~]';
+
+  @override
+  String get statisticsTotal => '[Ţöţåļ ðöçûméñţš ~~~~~~]';
+
+  @override
+  String get statisticsCharacters => '[Ţöţåļ çĥåŕåçţéŕš ~~~~~~~]';
+
+  @override
+  String get statisticsAsn => '[Çûŕŕéñţ ÅŠÑ ~~~~~]';
+
+  @override
+  String get statisticsFileTypes => '[Ƒîļé ţýþéš ~~~~]';
+
+  @override
+  String statisticsFileType(String type, String percent) {
+    return '[$type: $percent ~]';
+  }
+
+  @override
+  String statisticsValue(String name, String value) {
+    return '[$name: $value ~]';
+  }
 }

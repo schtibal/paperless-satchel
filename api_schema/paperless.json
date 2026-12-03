@@ -98,6 +98,84 @@
       "user_can_change"
     ]
   },
+  "CustomField": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "readOnly": true
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "data_type": {
+        "$ref": "#/components/schemas/DataTypeEnum"
+      },
+      "extra_data": {
+        "nullable": true,
+        "description": "Extra data for the custom field, such as select options"
+      },
+      "document_count": {
+        "type": "integer",
+        "readOnly": true
+      }
+    },
+    "required": [
+      "data_type",
+      "document_count",
+      "id",
+      "name"
+    ]
+  },
+  "CustomFieldInstance": {
+    "type": "object",
+    "properties": {
+      "value": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number",
+            "format": "double"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        ],
+        "nullable": true,
+        "description": "Given the *incoming* primitive data, return the value for this field\nthat should be validated and transformed to a native value."
+      },
+      "field": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "field",
+      "value"
+    ]
+  },
+  "DataTypeEnum": {
+    "enum": [
+      "string",
+      "url",
+      "date",
+      "boolean",
+      "integer",
+      "float",
+      "monetary",
+      "documentlink",
+      "select",
+      "longtext"
+    ],
+    "type": "string",
+    "description": "* `string` - string\n* `url` - url\n* `date` - date\n* `boolean` - boolean\n* `integer` - integer\n* `float` - float\n* `monetary` - monetary\n* `documentlink` - documentlink\n* `select` - select\n* `longtext` - longtext"
+  },
   "Document": {
     "type": "object",
     "description": "Adds update nested feature",
@@ -477,6 +555,37 @@
       }
     }
   },
+  "PaginatedCustomFieldList": {
+    "type": "object",
+    "required": [
+      "count",
+      "results"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer",
+        "example": 123
+      },
+      "next": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=4"
+      },
+      "previous": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=2"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CustomField"
+        }
+      }
+    }
+  },
   "PaginatedDocumentList": {
     "type": "object",
     "required": [
@@ -570,6 +679,37 @@
       }
     }
   },
+  "PaginatedStoragePathList": {
+    "type": "object",
+    "required": [
+      "count",
+      "results"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer",
+        "example": 123
+      },
+      "next": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=4"
+      },
+      "previous": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=2"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/StoragePath"
+        }
+      }
+    }
+  },
   "PaginatedTagList": {
     "type": "object",
     "required": [
@@ -597,6 +737,37 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/Tag"
+        }
+      }
+    }
+  },
+  "PaginatedUserList": {
+    "type": "object",
+    "required": [
+      "count",
+      "results"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer",
+        "example": 123
+      },
+      "next": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=4"
+      },
+      "previous": {
+        "type": "string",
+        "nullable": true,
+        "format": "uri",
+        "example": "http://api.example.org/accounts/?page=2"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/User"
         }
       }
     }
@@ -804,6 +975,62 @@
       "rule_type"
     ]
   },
+  "StoragePath": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "readOnly": true
+      },
+      "slug": {
+        "type": "string",
+        "readOnly": true
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "path": {
+        "type": "string"
+      },
+      "match": {
+        "type": "string",
+        "maxLength": 256
+      },
+      "matching_algorithm": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MatchingAlgorithm"
+          }
+        ],
+        "minimum": 0,
+        "maximum": 9223372036854775807
+      },
+      "is_insensitive": {
+        "type": "boolean"
+      },
+      "document_count": {
+        "type": "integer",
+        "readOnly": true
+      },
+      "owner": {
+        "type": "integer",
+        "nullable": true
+      },
+      "user_can_change": {
+        "type": "boolean",
+        "readOnly": true
+      }
+    },
+    "required": [
+      "document_count",
+      "id",
+      "name",
+      "path",
+      "slug",
+      "user_can_change"
+    ]
+  },
   "Tag": {
     "type": "object",
     "properties": {
@@ -879,6 +1106,95 @@
       "slug",
       "text_color",
       "user_can_change"
+    ]
+  },
+  "User": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "readOnly": true
+      },
+      "username": {
+        "type": "string",
+        "description": "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.",
+        "pattern": "^[\\w.@+-]+$",
+        "maxLength": 150
+      },
+      "email": {
+        "title": "Email address",
+        "oneOf": [
+          {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          {
+            "type": "string",
+            "maxLength": 0
+          }
+        ]
+      },
+      "password": {
+        "type": "string"
+      },
+      "first_name": {
+        "type": "string",
+        "maxLength": 150
+      },
+      "last_name": {
+        "type": "string",
+        "maxLength": 150
+      },
+      "date_joined": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "is_staff": {
+        "type": "boolean",
+        "title": "Staff status",
+        "description": "Designates whether the user can log into this admin site."
+      },
+      "is_active": {
+        "type": "boolean",
+        "title": "Active",
+        "description": "Designates whether this user should be treated as active. Unselect this instead of deleting accounts."
+      },
+      "is_superuser": {
+        "type": "boolean",
+        "title": "Superuser status",
+        "description": "Designates that this user has all permissions without explicitly assigning them."
+      },
+      "groups": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "description": "The groups this user belongs to. A user will get all permissions granted to each of their groups."
+      },
+      "user_permissions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "inherited_permissions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "readOnly": true
+      },
+      "is_mfa_enabled": {
+        "type": "boolean",
+        "readOnly": true
+      }
+    },
+    "required": [
+      "id",
+      "inherited_permissions",
+      "is_mfa_enabled",
+      "username"
     ]
   }
 }

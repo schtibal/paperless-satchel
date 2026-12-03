@@ -115,6 +115,24 @@ class SavedDocuments extends Table {
   /// The IDs, separated by commas, such as `,4,9,`. Empty as `,`.
   TextColumn get tags => text().nullable()();
 
+  IntColumn get storagePath => integer().nullable()();
+
+  /// The ID of the user.
+  IntColumn get owner => integer().nullable()();
+
+  /// Whether the user shares it with others, as 1 or 0.
+  IntColumn get shared => integer().nullable()();
+
+  IntColumn get asn => integer().nullable()();
+
+  IntColumn get pageCount => integer().nullable()();
+
+  /// How many notes it has.
+  IntColumn get notes => integer().nullable()();
+
+  /// The values of its custom fields, as the server's JSON.
+  TextColumn get customFields => text().nullable()();
+
   /// When the request was sent that saved it. An answer to a request sent
   /// earlier does not replace it. 0 for a row of before version 6.
   IntColumn get retrieved => integer()();
@@ -183,7 +201,7 @@ class SavedViews extends Table {
 class AccountDatabase extends _$AccountDatabase {
   AccountDatabase(super.executor, {required this.accountId});
 
-  static const currentVersion = 7;
+  static const currentVersion = 8;
 
   final String accountId;
 
@@ -266,6 +284,28 @@ class AccountDatabase extends _$AccountDatabase {
       '"document_count" INTEGER NULL, "documents" TEXT NULL, '
       '"retrieved" INTEGER NOT NULL, PRIMARY KEY ("id"))',
     ),
+    8: (_) async {
+      await customStatement(
+        'ALTER TABLE "documents" RENAME TO "documents_before"',
+      );
+      await customStatement(
+        'CREATE TABLE "documents" ("id" INTEGER NOT NULL, "title" TEXT NULL, '
+        '"created" TEXT NULL, "added" INTEGER NULL, "modified" INTEGER NULL, '
+        '"correspondent" INTEGER NULL, "document_type" INTEGER NULL, '
+        '"tags" TEXT NULL, "storage_path" INTEGER NULL, "owner" INTEGER NULL, '
+        '"shared" INTEGER NULL, "asn" INTEGER NULL, "page_count" INTEGER NULL, '
+        '"notes" INTEGER NULL, "custom_fields" TEXT NULL, '
+        '"retrieved" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+      );
+      await customStatement(
+        'INSERT INTO "documents" ("id", "title", "created", "added", '
+        '"modified", "correspondent", "document_type", "tags", "retrieved") '
+        'SELECT "id", "title", "created", "added", "modified", '
+        '"correspondent", "document_type", "tags", "retrieved" '
+        'FROM "documents_before"',
+      );
+      await customStatement('DROP TABLE "documents_before"');
+    },
   };
 
   @override

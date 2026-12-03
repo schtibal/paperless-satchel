@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:paperless_satchel/features/dashboard/presentation/dashboard_page.dart';
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
@@ -110,7 +111,9 @@ void main() {
         expect(list, findsNothing);
         expect(menu, narrow ? findsNothing : findsOneWidget);
         expect(find.byType(DocumentsPage), findsOneWidget);
-        expect(await back(tester, home), isFalse);
+        // The browser leads to the dashboard.
+        expect(await back(tester, home), isTrue);
+        expect(find.byType(DashboardPage), findsOneWidget);
       });
 
       testWidgets('another account can be chosen', (tester) async {
@@ -123,7 +126,7 @@ void main() {
         home.start.become(LoggedIn(fakeAccount('b')));
         await tester.pumpAndSettle();
         expect(
-          tester.widget<DocumentsPage>(find.byType(DocumentsPage)).accountId,
+          tester.widget<DashboardPage>(find.byType(DashboardPage)).accountId,
           'b',
         );
         expect(menu, narrow ? findsNothing : findsOneWidget);

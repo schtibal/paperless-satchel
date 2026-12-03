@@ -15,6 +15,13 @@ class DocumentSummaryDto {
     required this.correspondent,
     required this.documentType,
     required this.tags,
+    this.storagePath,
+    this.owner,
+    this.shared,
+    this.asn,
+    this.pageCount,
+    this.notes,
+    this.customFields,
   });
 
   factory DocumentSummaryDto.fromJson(Map<String, Object?> json) =>
@@ -39,6 +46,29 @@ class DocumentSummaryDto {
   /// The IDs.
   final List<int> tags;
 
+  /// The ID.
+  @JsonKey(name: 'storage_path')
+  final int? storagePath;
+
+  /// The ID of the user.
+  final int? owner;
+
+  @JsonKey(name: 'is_shared_by_requester')
+  final bool? shared;
+
+  @JsonKey(name: 'archive_serial_number')
+  final int? asn;
+
+  @JsonKey(name: 'page_count')
+  final int? pageCount;
+
+  /// Only their number is used.
+  final List<Object?>? notes;
+
+  /// Objects with `field` and `value`. Others are ignored.
+  @JsonKey(name: 'custom_fields')
+  final List<Object?>? customFields;
+
   DocumentSummary toEntity() => DocumentSummary(
     id: id,
     title: title,
@@ -48,5 +78,21 @@ class DocumentSummaryDto {
     correspondentId: correspondent,
     documentTypeId: documentType,
     tagIds: tags,
+    storagePathId: storagePath,
+    ownerId: owner,
+    shared: shared,
+    asn: asn,
+    pageCount: pageCount,
+    noteCount: notes?.length,
+    customFields: customFieldValues(customFields),
   );
 }
+
+/// The values in [json], the custom fields of a document as the server gives
+/// them. What is not understood is left out.
+List<CustomFieldValue> customFieldValues(Object? json) => [
+  if (json is List<Object?>)
+    for (final item in json)
+      if (item case {'field': final int field})
+        CustomFieldValue(field, (item as Map<String, Object?>)['value']),
+];

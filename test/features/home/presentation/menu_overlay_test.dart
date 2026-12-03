@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/features/dashboard/presentation/dashboard_page.dart';
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
@@ -125,12 +126,13 @@ void main() {
     tester,
   ) async {
     final home = await tester.pumpHome(phone);
-    // Saved views has no page of its own.
-    for (final entry in MenuEntry.values.skip(1).where(_hasPage)) {
+    // Saved views has no page of its own. Documents are the last.
+    for (final entry in MenuEntry.values.where(_hasPage)) {
       await openMenu(tester);
       await choose(tester, entry);
       expect(menu, findsNothing);
       final page = find.byType(switch (entry) {
+        MenuEntry.dashboard => DashboardPage,
         MenuEntry.settings => SettingsPage,
         MenuEntry.correspondents => CorrespondentsPage,
         MenuEntry.tags => TagsPage,
@@ -144,6 +146,8 @@ void main() {
     await choose(tester, MenuEntry.documents);
     expect(menu, findsNothing);
     expect(find.byType(DocumentsPage), findsOneWidget);
+    expect(await back(tester, home), isTrue);
+    expect(find.byType(DashboardPage), findsOneWidget);
     expect(await back(tester, home), isFalse);
   });
 
@@ -192,7 +196,8 @@ void main() {
     expect(await back(tester, home), isTrue);
     expect(find.byType(DocumentPage), findsNothing);
     expect(find.byType(DocumentsPage), findsOneWidget);
-    expect(await back(tester, home), isFalse);
+    expect(await back(tester, home), isTrue);
+    expect(find.byType(DashboardPage), findsOneWidget);
   });
 
   testWidgets('back closes it on another page before that page', (
@@ -223,7 +228,8 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    final home = await tester.pumpHome(phone);
+    // On the dashboard, where back leaves the app.
+    final home = await tester.pumpHome(phone, dashboard: true);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await openMenu(tester);
     expect(handles.last, isTrue);
@@ -262,7 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(menu, findsNothing);
     expect(
-      tester.widget<DocumentsPage>(find.byType(DocumentsPage)).accountId,
+      tester.widget<DashboardPage>(find.byType(DashboardPage)).accountId,
       'b',
     );
   });
@@ -428,4 +434,5 @@ Widget _opener() => Scaffold(
   ),
 );
 
-bool _hasPage(MenuEntry entry) => entry != MenuEntry.savedViews;
+bool _hasPage(MenuEntry entry) =>
+    entry != MenuEntry.savedViews && entry != MenuEntry.documents;

@@ -7,13 +7,32 @@ import '../../../support/schema_samples.dart';
 
 void main() {
   test('reads what the saved schema allows', () {
+    // Lists of objects, which the samples do not support.
+    const lists = {'notes', 'custom_fields'};
+    final schema = readSchema('Document');
     final samples = schemaSamples(
-      readSchema('Document'),
-      DocumentSummaryDto.fields,
+      schema,
+      DocumentSummaryDto.fields.where((field) => !lists.contains(field)),
     );
     for (final sample in samples) {
-      expect(DocumentSummaryDto.fromJson(sample).id, 1);
+      final dto = DocumentSummaryDto.fromJson({
+        ...sample,
+        'notes': [
+          {'id': 1},
+        ],
+        'custom_fields': [
+          {'field': 4, 'value': 'Text'},
+        ],
+      });
+      expect(dto.id, 1);
     }
+    final properties = schema['properties']! as Map<String, Object?>;
+    expect(properties.keys, containsAll(DocumentSummaryDto.fields));
+    final instance = readSchema('CustomFieldInstance')['properties']!;
+    expect(
+      (instance as Map<String, Object?>).keys,
+      containsAll(['field', 'value']),
+    );
   });
 
   test('a page has the form in the saved schema', () {

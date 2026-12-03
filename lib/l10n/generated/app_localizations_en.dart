@@ -706,4 +706,154 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get savedViewGone =>
       'This saved view does not exist, or you may no longer see it.';
+
+  @override
+  String fieldNotes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldAsn(int number) {
+    return 'ASN $number';
+  }
+
+  @override
+  String get fieldShared => 'Shared';
+
+  @override
+  String get fieldYes => 'Yes';
+
+  @override
+  String get fieldNo => 'No';
+
+  @override
+  String fieldLinkedDocuments(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents',
+      one: '1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fieldNamed(String name, String value) {
+    return '$name: $value';
+  }
+
+  @override
+  String get menuDashboard => 'Dashboard';
+
+  @override
+  String dashboardGreeting(String name) {
+    return 'Hello $name';
+  }
+
+  @override
+  String get dashboardWelcome => 'Welcome';
+
+  @override
+  String get dashboardNoViews =>
+      'You have no saved views yet. Saved views are made in the web app of your server, in the list of documents.';
+
+  @override
+  String get dashboardNoneChosen =>
+      'No saved views are chosen for the dashboard. Choose them in the web app of your server, under Saved views.';
+
+  @override
+  String get dashboardOffline =>
+      'The server cannot be reached. This is the dashboard saved on this device.';
+
+  @override
+  String get dashboardNotUpdated => 'The dashboard could not be updated.';
+
+  @override
+  String get dashboardShowAll => 'Show all';
+
+  @override
+  String dashboardShowAllOf(String name) {
+    return 'Show all of $name';
+  }
+
+  @override
+  String get dashboardRefresh => 'Refresh the dashboard';
+
+  @override
+  String get dashboardRefreshing => 'Refreshing the dashboard';
+
+  @override
+  String relatedDocuments(String title) {
+    return 'Documents related to $title';
+  }
+
+  @override
+  String get relatedDocumentsAction => 'Show related documents';
+
+  @override
+  String documentsOfCorrespondent(String name) {
+    return 'Documents of $name';
+  }
+
+  @override
+  String documentsWithTag(String name) {
+    return 'Documents with the tag $name';
+  }
+
+  @override
+  String get statisticsTitle => 'Statistics';
+
+  @override
+  String get statisticsInbox => 'Documents in the inbox';
+
+  @override
+  String get statisticsTotal => 'Total documents';
+
+  @override
+  String get statisticsCharacters => 'Total characters';
+
+  @override
+  String get statisticsAsn => 'Current ASN';
+
+  @override
+  String get statisticsFileTypes => 'File types';
+
+  @override
+  String statisticsFileType(String type, String percent) {
+    return '$type: $percent';
+  }
+
+  @override
+  String statisticsValue(String name, String value) {
+    return '$name: $value';
+  }
 }

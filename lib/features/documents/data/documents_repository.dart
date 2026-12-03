@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import 'package:paperless_satchel/core/metadata/answer_recorder.dart';
@@ -138,6 +140,15 @@ class DocumentsRepository {
     correspondentId: row.correspondent,
     documentTypeId: row.documentType,
     tagIds: [for (final id in row.tags!.split(',')) ?int.tryParse(id)],
+    storagePathId: row.storagePath,
+    ownerId: row.owner,
+    shared: row.shared == null ? null : row.shared == 1,
+    asn: row.asn,
+    pageCount: row.pageCount,
+    noteCount: row.notes,
+    customFields: row.customFields == null
+        ? const []
+        : customFieldValues(jsonDecode(row.customFields!)),
   );
 
   /// A page of the list, counted from 1. With [correspondentId] or [tagId], only

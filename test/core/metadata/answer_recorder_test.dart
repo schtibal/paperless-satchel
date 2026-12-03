@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -116,6 +118,44 @@ void main() {
       expect(row.retrieved, _start.microsecondsSinceEpoch);
     });
 
+    test('the fields that views can show are saved', () async {
+      await documents([
+        {
+          ..._document(1),
+          'storage_path': 2,
+          'owner': 3,
+          'is_shared_by_requester': true,
+          'archive_serial_number': 42,
+          'page_count': 5,
+          'notes': [
+            {'id': 1, 'note': 'x'},
+            {'id': 2, 'note': 'y'},
+          ],
+          'custom_fields': [
+            {'field': 4, 'value': 'Text'},
+            {'field': 5, 'value': 12.5},
+          ],
+        },
+        {..._document(2), 'is_shared_by_requester': false, 'notes': []},
+      ]);
+
+      final rows = await savedDocuments();
+      final row = rows[1]!;
+      expect(row.storagePath, 2);
+      expect(row.owner, 3);
+      expect(row.shared, 1);
+      expect(row.asn, 42);
+      expect(row.pageCount, 5);
+      expect(row.notes, 2);
+      expect(jsonDecode(row.customFields!), [
+        {'field': 4, 'value': 'Text'},
+        {'field': 5, 'value': 12.5},
+      ]);
+      expect(rows[2]!.shared, 0);
+      expect(rows[2]!.notes, 0);
+      expect(rows[2]!.customFields, isNull);
+    });
+
     test('without tags, they are saved as empty', () async {
       await documents([_document(1)]);
 
@@ -187,6 +227,9 @@ void main() {
       ('modified', null),
       ('correspondent', '3'),
       ('tags', [1, 'x']),
+      ('notes', 'many'),
+      ('custom_fields', 'x'),
+      ('archive_serial_number', '42'),
     ]) {
       test('one whose $field cannot be read is not saved', () async {
         await documents([

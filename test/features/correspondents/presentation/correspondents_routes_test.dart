@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/features/dashboard/presentation/dashboard_page.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
 import 'package:paperless_satchel/features/correspondents/domain/correspondent.dart';
@@ -219,14 +220,14 @@ void main() {
     );
   });
 
-  testWidgets('another account starts at its documents', (tester) async {
+  testWidgets('another account starts at its dashboard', (tester) async {
     final home = await tester.pumpHome(tablet);
     await openPage(tester, tablet);
     home.start.become(LoggedIn(fakeAccount('b')));
     await tester.pumpAndSettle();
     expect(find.byType(CorrespondentsPage), findsNothing);
     expect(
-      tester.widget<DocumentsPage>(find.byType(DocumentsPage)).accountId,
+      tester.widget<DashboardPage>(find.byType(DashboardPage)).accountId,
       'b',
     );
   });
@@ -240,7 +241,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
       expect(find.text(_l10n.sortAscending), findsNothing);
-      expect(find.byType(DocumentsPage), findsOneWidget);
+      expect(find.byType(DashboardPage), findsOneWidget);
     });
   }
 }

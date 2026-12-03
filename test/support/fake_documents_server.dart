@@ -138,6 +138,19 @@ Map<String, Object?> documentJson(DocumentSummary document) => {
   'correspondent': document.correspondentId,
   'document_type': document.documentTypeId,
   'tags': document.tagIds,
+  'storage_path': document.storagePathId,
+  'owner': document.ownerId,
+  'is_shared_by_requester': ?document.shared,
+  'archive_serial_number': document.asn,
+  'page_count': document.pageCount,
+  if (document.noteCount case final count?)
+    'notes': [
+      for (var id = 1; id <= count; id++) {'id': id},
+    ],
+  'custom_fields': [
+    for (final value in document.customFields)
+      {'field': value.fieldId, 'value': value.value},
+  ],
 };
 
 /// Saves [documents] in [database], as if they had been retrieved.

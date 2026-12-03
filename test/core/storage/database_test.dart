@@ -222,7 +222,7 @@ void main() {
   });
 
   group('an account database', () {
-    for (final version in [1, 2, 3, 4, 5]) {
+    for (final version in [1, 2, 3, 4, 5, 6, 7]) {
       test('keeps its data when it migrates from version $version', () async {
         file.parent.createSync(recursive: true);
         final raw = sqlite3.open(file.path)
@@ -238,14 +238,28 @@ void main() {
             "'2026-01-15T00:00:00.000Z', '2026-01-16T00:00:00.000Z', 'x')",
           );
         }
-        if (version >= 3) {
+        if (version >= 3 && version < 6) {
           raw.execute("INSERT INTO correspondents VALUES (3, 'x', 1, NULL)");
         }
         if (version == 4) {
           raw.execute("INSERT INTO tags VALUES (5, 'Tax', 4278190080)");
         }
-        if (version >= 5) {
+        if (version == 5) {
           raw.execute("INSERT INTO tags VALUES (5, 'Tax', 4278190080, 2)");
+        }
+        if (version >= 6) {
+          raw
+            ..execute("INSERT INTO correspondents VALUES (3, 'x', 1, NULL, 9)")
+            ..execute("INSERT INTO tags VALUES (5, 'Tax', 4278190080, 2, 9)")
+            ..execute(
+              "INSERT INTO documents VALUES (7, 'Bill', '2026-01-15', 1, 2, "
+              "3, 4, ',5,', 9)",
+            );
+        }
+        if (version >= 7) {
+          raw.execute(
+            "INSERT INTO saved_views VALUES (12, 0, '{}', 4, ',7,', 9)",
+          );
         }
         raw
           ..userVersion = version
@@ -269,7 +283,8 @@ void main() {
             [for (final row in correspondents) row.data.values.toList()],
             [
               // Saved at no known time, so that any answer replaces it.
-              if (version >= 3) [3, 'x', 1, null, 0],
+              if (version >= 3 && version < 6) [3, 'x', 1, null, 0],
+              if (version >= 6) [3, 'x', 1, null, 9],
             ],
           );
           final tags = await database
@@ -281,10 +296,29 @@ void main() {
             [for (final row in tags) row.data.values.toList()],
             [
               if (version == 4) [5, 'Tax', 4278190080, null, 0],
-              if (version >= 5) [5, 'Tax', 4278190080, 2, 0],
+              if (version == 5) [5, 'Tax', 4278190080, 2, 0],
+              if (version >= 6) [5, 'Tax', 4278190080, 2, 9],
             ],
           );
-          expect(await database.select(database.savedDocuments).get(), isEmpty);
+          final documents = await database
+              .customSelect(
+                'SELECT id, title, created, added, modified, correspondent, '
+                'document_type, tags, storage_path, custom_fields, retrieved '
+                'FROM documents',
+              )
+              .get();
+          expect(
+            [for (final row in documents) row.data.values.toList()],
+            [
+              if (version >= 6)
+                [7, 'Bill', '2026-01-15', 1, 2, 3, 4, ',5,', null, null, 9],
+            ],
+          );
+          final views = await database.select(database.savedViews).get();
+          expect(
+            [for (final row in views) (row.id, row.documents)],
+            [if (version >= 7) (12, ',7,')],
+          );
           expect(await database.select(database.documentTypes).get(), isEmpty);
         });
         expect(userVersion(), AccountDatabase.currentVersion);
