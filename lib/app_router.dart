@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/core/routing/app_paths.dart';
 import 'package:paperless_satchel/features/correspondents/presentation/correspondents_routes.dart';
+import 'package:paperless_satchel/features/dashboard/presentation/dashboard_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_routes.dart';
 import 'package:paperless_satchel/features/home/presentation/home_routes.dart';
 import 'package:paperless_satchel/features/login/presentation/login_routes.dart';
@@ -25,6 +26,7 @@ final appRoutesProvider = Provider<List<RouteBase>>((ref) {
     ...startupRoutes,
     ...loginRoutes(root),
     homeRoute(
+      dashboardRoute((accountId) => DashboardPage(accountId: accountId)),
       documentsRoute([
         ...menuEntryRoutes,
         correspondentsRoute([correspondentDocumentsRoute]),
@@ -75,12 +77,18 @@ String _first(StartState state) => switch (state) {
   StartLoading() => AppPaths.loading,
   LoginNeeded() => AppPaths.login,
   StorageFailed() => AppPaths.storageError,
+  LoggedIn(:final account) => AppPaths.dashboardOf(account.id),
+};
+
+/// What the pages that [state] allows are below.
+String _root(StartState state) => switch (state) {
   LoggedIn(:final account) => AppPaths.home(account.id),
+  _ => _first(state),
 };
 
 bool _allows(StartState state, Uri uri) {
-  final first = _first(state);
-  return uri.path == first || uri.path.startsWith('$first/');
+  final root = _root(state);
+  return uri.path == root || uri.path.startsWith('$root/');
 }
 
 /// Whether the app itself leads to [uri] while nobody is logged in.

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:paperless_satchel/features/dashboard/presentation/dashboard_page.dart';
 import 'package:paperless_satchel/core/accounts/account_providers.dart';
 import 'package:paperless_satchel/core/accounts/start_state.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
@@ -205,7 +206,9 @@ void main() {
         expect(find.byTooltip(_l10n.clearSearch), findsNothing);
       });
 
-      testWidgets('Back closes the results, and not the app', (tester) async {
+      testWidgets('Back closes the results, then leads to the dashboard', (
+        tester,
+      ) async {
         await pump(tester, size);
         await tester.drag(browser(), const Offset(0, -700));
         await tester.pumpAndSettle();
@@ -216,7 +219,8 @@ void main() {
         expect(find.byType(SearchResults), findsNothing);
         expect(offset(tester), before);
         expect(find.text('doc'), findsNothing);
-        expect(await back(tester), isFalse);
+        expect(await back(tester), isTrue);
+        expect(find.byType(DashboardPage), findsOneWidget);
       });
 
       testWidgets('Escape closes the results', (tester) async {

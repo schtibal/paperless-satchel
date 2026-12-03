@@ -68,7 +68,37 @@ void main() {
       'correspondent',
       'document_type',
       'tags',
+      'storage_path',
+      'owner',
+      'is_shared_by_requester',
+      'archive_serial_number',
+      'page_count',
+      'notes',
+      'custom_fields',
     });
+  });
+
+  test('reads the fields that views can show', () async {
+    answerWith(
+      '{"id":7,"title":"Bill","created":"2026-01-15",'
+      '"modified":"2026-11-30T13:04:09Z","added":"2026-11-30T13:04:09Z",'
+      '"correspondent":null,"document_type":null,"tags":[],'
+      '"storage_path":2,"owner":3,"is_shared_by_requester":true,'
+      '"archive_serial_number":42,"page_count":5,'
+      '"notes":[{"id":1,"note":"x"}],'
+      '"custom_fields":[{"field":4,"value":"Text"},{"field":5,"value":null}]}',
+    );
+    final document = (await repository.page(1)).items.single;
+    expect(document.storagePathId, 2);
+    expect(document.ownerId, 3);
+    expect(document.shared, isTrue);
+    expect(document.asn, 42);
+    expect(document.pageCount, 5);
+    expect(document.noteCount, 1);
+    expect(document.customFields, const [
+      CustomFieldValue(4, 'Text'),
+      CustomFieldValue(5, null),
+    ]);
   });
 
   test('a document can be without correspondent and tags', () async {
@@ -148,6 +178,24 @@ void main() {
       final page = await repository.page(1, pageSize: 6);
 
       expect(await repository.saved(all), page.items);
+    });
+
+    test('have the fields that views can show', () async {
+      server.documents = [
+        server.documents.first.copyWith(
+          storagePathId: 2,
+          ownerId: 3,
+          shared: false,
+          asn: 42,
+          pageCount: 5,
+          noteCount: 2,
+          customFields: const [CustomFieldValue(4, 12.5)],
+        ),
+      ];
+      final page = await repository.page(1, pageSize: 6);
+
+      expect(await repository.saved(all), page.items);
+      expect(page.items.single.customFields, const [CustomFieldValue(4, 12.5)]);
     });
 
     test('of a correspondent or a tag, only theirs', () async {

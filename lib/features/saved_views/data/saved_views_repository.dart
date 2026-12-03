@@ -11,6 +11,7 @@ import 'package:paperless_satchel/core/storage/account_database.dart';
 import 'package:paperless_satchel/features/saved_views/data/saved_view_dto.dart';
 import 'package:paperless_satchel/features/saved_views/domain/filter_rules.dart';
 import 'package:paperless_satchel/features/saved_views/domain/saved_view.dart';
+import 'package:paperless_satchel/features/saved_views/domain/server_user.dart';
 import 'package:paperless_satchel/features/saved_views/domain/view_settings.dart';
 
 const _pageSize = 100;
@@ -18,12 +19,16 @@ const _pageSize = 100;
 /// `settings.saved_views` of the user settings, as JSON.
 const _settingsName = 'saved_view_settings';
 
+/// The user and permissions of the user settings, as JSON.
+const _userName = 'server_user';
+
 /// What the device has of the saved views of an account.
 class CachedViews extends Equatable {
   const CachedViews({
     this.views = const [],
     this.counts = const {},
     this.settings,
+    this.user = const ServerUser(),
   });
 
   /// In the order of the server.
@@ -35,8 +40,11 @@ class CachedViews extends Equatable {
   /// Null if they were never retrieved.
   final ViewSettings? settings;
 
+  /// Who is logged in, as far as that is known.
+  final ServerUser user;
+
   @override
-  List<Object?> get props => [views, counts, settings];
+  List<Object?> get props => [views, counts, settings, user];
 
   // Names and rules are personal.
   @override
@@ -65,7 +73,11 @@ class SavedViewsRepository {
       if (row.documentCount case final count?) counts[row.id] = count;
     }
     final settings = await _database.setting(_settingsName);
+    final user = await _database.setting(_userName);
     return CachedViews(
+      user: user == null
+          ? const ServerUser()
+          : ServerUser.fromJson(_decode(user)),
       views: views,
       counts: counts,
       settings: settings == null
@@ -170,15 +182,20 @@ class SavedViewsRepository {
     }
   }
 
-  /// Retrieves and keeps what the user chose about their views.
-  Future<ViewSettings> fetchSettings({Future<void>? cancel}) async {
+  /// Retrieves and keeps what the user chose about their views, and who the
+  /// user is.
+  Future<(ViewSettings, ServerUser)> fetchSettings({
+    Future<void>? cancel,
+  }) async {
     final json = await _client.get('ui_settings/', cancel: cancel);
     final views = switch (json['settings']) {
       {'saved_views': final Object? views} => views,
       _ => null,
     };
+    final user = {'user': json['user'], 'permissions': json['permissions']};
     await _database.setSetting(_settingsName, jsonEncode(views));
-    return ViewSettings.fromJson(views);
+    await _database.setSetting(_userName, jsonEncode(user));
+    return (ViewSettings.fromJson(views), ServerUser.fromJson(user));
   }
 
   /// Counts the documents of [view], and keeps the number. Throws

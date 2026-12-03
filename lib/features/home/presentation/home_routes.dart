@@ -7,8 +7,8 @@ import 'package:paperless_satchel/features/home/presentation/home_page.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry.dart';
 import 'package:paperless_satchel/features/home/presentation/menu_entry_page.dart';
 
-/// The main menu around [accountRoute] and the pages below it.
-ShellRoute homeRoute(GoRoute accountRoute) => ShellRoute(
+/// The main menu around [dashboard], [accountRoute] and the pages below them.
+ShellRoute homeRoute(GoRoute dashboard, GoRoute accountRoute) => ShellRoute(
   builder: (_, state, child) {
     final accountId = state.pathParameters[AppPaths.account]!;
     final below = state.uri.pathSegments.skip(2).firstOrNull;
@@ -26,13 +26,14 @@ ShellRoute homeRoute(GoRoute accountRoute) => ShellRoute(
       child: child,
     );
   },
-  routes: [accountRoute],
+  routes: [dashboard, accountRoute],
 );
 
 /// The pages of the main menu that have not been built yet.
 final menuEntryRoutes = <RouteBase>[
   for (final entry in MenuEntry.values)
     if (!const {
+      MenuEntry.dashboard,
       MenuEntry.documents,
       MenuEntry.savedViews,
       MenuEntry.tags,

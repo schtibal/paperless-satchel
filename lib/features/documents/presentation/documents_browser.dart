@@ -22,6 +22,17 @@ const _gridPadding = EdgeInsets.fromLTRB(24, 8, 24, 24);
 /// More documents are fetched when fewer windows than this are left.
 const _windowsAhead = 3;
 
+/// What a saved view shows of each document, beside its title.
+class ViewFields {
+  const ViewFields({required this.details, required this.showTags});
+
+  /// The line below the title. Null for none.
+  final String? Function(DocumentSummary document) details;
+
+  /// Whether the list shows tags. The other views do not.
+  final bool showTags;
+}
+
 /// Lets the browser say where a view starts. Stays the same when the view
 /// changes, so that the page can offer it to the system.
 class DocumentsScrollController extends ScrollController {
@@ -46,6 +57,7 @@ class DocumentsBrowser extends StatefulWidget {
     required this.onMore,
     required this.onRetry,
     required this.onRefresh,
+    this.fields,
     super.key,
   });
 
@@ -69,6 +81,10 @@ class DocumentsBrowser extends StatefulWidget {
   /// Asks the server again, when the list is pulled down or a screen reader
   /// asks. Completes when the answer is there.
   final Future<void> Function() onRefresh;
+
+  /// What a saved view shows of each document. The fields of the browser if
+  /// null.
+  final ViewFields? fields;
 
   @override
   State<DocumentsBrowser> createState() => _DocumentsBrowserState();
@@ -143,20 +159,26 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
         switch (widget.view) {
           case DocumentsView.list:
             final metrics = DocumentRowMetrics.of(context);
+            final fields = widget.fields;
+            String? subtitleOf(DocumentSummary document) => fields == null
+                ? widget.names.correspondentOf(document)
+                : fields.details(document);
+            bool hasTags(DocumentSummary document) =>
+                (fields?.showTags ?? true) && widget.names.hasTags(document);
             final places = RowPlaces([
               for (final document in widget.list.documents)
                 metrics.height(
-                  hasCorrespondent:
-                      widget.names.correspondentOf(document) != null,
-                  hasTags: widget.names.hasTags(document),
+                  hasCorrespondent: subtitleOf(document) != null,
+                  hasTags: hasTags(document),
                 ),
             ], bottom: bottom);
             _keepPlace(places, constraints.maxHeight);
             return _rows(places, (document, onTap) {
               return DocumentRow(
                 document: document,
-                correspondent: widget.names.correspondentOf(document),
-                tags: widget.names.tagsOf(document),
+                subtitle: subtitleOf(document),
+                tags: hasTags(document) ? widget.names.tagsOf(document) : null,
+                showDate: fields == null,
                 metrics: metrics,
                 onTap: onTap,
               );
@@ -172,6 +194,7 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
               return DocumentCompactRow(
                 accountId: widget.accountId,
                 document: document,
+                subtitle: _subtitle(document),
                 onTap: onTap,
               );
             });
@@ -190,6 +213,13 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
         }
       },
     );
+  }
+
+  /// The line below the title in the compact view and the grid: the fields of
+  /// a saved view, or the date if null.
+  String? _subtitle(DocumentSummary document) {
+    final fields = widget.fields;
+    return fields == null ? null : fields.details(document) ?? '';
   }
 
   /// Starts again at the same document if it is elsewhere now.
@@ -245,6 +275,7 @@ class _DocumentsBrowserState extends State<DocumentsBrowser> {
           return DocumentCard(
             accountId: widget.accountId,
             document: document,
+            subtitle: _subtitle(document),
             onTap: () => widget.onOpen(document),
           );
         },

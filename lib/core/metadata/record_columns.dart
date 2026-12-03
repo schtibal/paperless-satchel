@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import 'package:paperless_satchel/core/network/api_client.dart';
@@ -44,6 +46,23 @@ SavedDocumentsCompanion? documentColumns(
       if (ids.any((id) => id is! int)) return null;
       return ',${[for (final id in ids) '$id,'].join()}';
     }),
+    storagePath: _nullable<int>(json, 'storage_path'),
+    owner: _nullable<int>(json, 'owner'),
+    shared: _nullableAs(json, 'is_shared_by_requester', (bool shared) {
+      return shared ? 1 : 0;
+    }),
+    asn: _nullable<int>(json, 'archive_serial_number'),
+    pageCount: _nullable<int>(json, 'page_count'),
+    notes: _givenAs(json, 'notes', (List<Object?> notes) => notes.length),
+    customFields: switch (json['custom_fields']) {
+      // None is kept as nothing.
+      final List<Object?> values when values.isEmpty => const Value(null),
+      final List<Object?> values when values.every(_isFieldValue) => Value(
+        jsonEncode(values),
+      ),
+      _ when json.containsKey('custom_fields') => throw const _Unreadable(),
+      _ => const Value.absent(),
+    },
     retrieved: Value(retrieved),
   ),
 );
@@ -101,6 +120,9 @@ bool isComplete(UpdateCompanion<Object?> columns) => switch (columns) {
   DocumentTypesCompanion(:final name) => name.present,
   _ => true,
 };
+
+bool _isFieldValue(Object? value) =>
+    value is Map<String, Object?> && value['field'] is int;
 
 class _Unreadable implements Exception {
   const _Unreadable();

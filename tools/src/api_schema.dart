@@ -9,19 +9,27 @@ const savedSchema = 'api_schema/paperless.json';
 /// The schemas that DTOs are made from. Add one with the DTO that needs it.
 const usedSchemas = [
   'Correspondent',
+  'CustomField',
+  'CustomFieldInstance',
+  'DataTypeEnum',
   'Document',
   'DocumentType',
   'IconEnum',
   'PaginatedCorrespondentList',
+  'PaginatedCustomFieldList',
   'PaginatedDocumentList',
   'PaginatedDocumentTypeList',
   'PaginatedSavedViewList',
+  'PaginatedStoragePathList',
   'PaginatedTagList',
+  'PaginatedUserList',
   'PaperlessAuthToken',
   'RuleTypeEnum',
   'SavedView',
   'SavedViewFilterRule',
+  'StoragePath',
   'Tag',
+  'User',
 ];
 
 /// The OpenAPI description of the server at [url].

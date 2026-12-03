@@ -91,6 +91,11 @@ void main() {
             ],
             'sidebar_views_sort_order': [created['Contract tag']],
             'sidebar_views_show_count': false,
+            'dashboard_views_visible_ids': [
+              created['Contract from'],
+              created['Contract tag'],
+            ],
+            'dashboard_views_sort_order': [created['Contract tag']],
           },
         },
       }),
@@ -139,8 +144,12 @@ void main() {
   test('the user chooses which are in the sidebar, in which order', () async {
     final repository = repositoryOf(adminApi);
     final views = await repository.fetchViews();
-    final settings = await repository.fetchSettings();
+    final (settings, _) = await repository.fetchSettings();
     expect(settings.showCounts, isFalse);
+    expect(
+      [for (final view in settings.dashboard(views)) view.name],
+      ['Contract tag', 'Contract from'],
+    );
     expect(
       [for (final view in settings.sidebar(views)) view.name],
       ['Contract tag', 'Contract no correspondent'],
@@ -151,8 +160,9 @@ void main() {
     final repository = repositoryOf(readerApi);
     final views = await repository.fetchViews();
     expect(views.map((view) => view.name), ['Unpaid invoices']);
-    final settings = await repository.fetchSettings();
+    final (settings, _) = await repository.fetchSettings();
     expect(settings.sidebar(views), isEmpty);
+    expect(settings.dashboard(views), isEmpty);
     expect(settings.showCounts, isTrue);
   });
 

@@ -48,8 +48,28 @@ GoRoute _listRoute(String path, _ReadAddress address) => GoRoute(
   routes: [_documentRoute(address)],
 );
 
-GoRoute _documentRoute(_ReadAddress address) => GoRoute(
-  path: AppPaths.documentPattern,
+/// The dashboard, which [page] builds, with the viewer of the documents of its
+/// views below it. Beside the account's other pages, so that Back on it leaves
+/// the app.
+GoRoute dashboardRoute(Widget Function(String accountId) page) => GoRoute(
+  path: '${AppPaths.accountPattern}/${AppPaths.dashboard}',
+  pageBuilder: (context, state) => NoTransitionPage<void>(
+    key: state.pageKey,
+    child: page(_accountId(state)),
+  ),
+  routes: [
+    _documentRoute(
+      _ofDashboardView,
+      path: '${AppPaths.views}/:${AppPaths.viewId}/${AppPaths.documentPattern}',
+    ),
+  ],
+);
+
+GoRoute _documentRoute(
+  _ReadAddress address, {
+  String path = AppPaths.documentPattern,
+}) => GoRoute(
+  path: path,
   // The route of the list comes first, and makes sure that there is one.
   redirect: (_, state) =>
       _documentId(state) == null ? address(state)?.path : null,
@@ -119,6 +139,15 @@ DocumentsAddress? _withTag(GoRouterState state) {
   return DocumentsAddress(
     DocumentsQuery(_accountId(state), tagId: id),
     from: OpenedFrom.tags,
+  );
+}
+
+DocumentsAddress? _ofDashboardView(GoRouterState state) {
+  final id = int.tryParse(state.pathParameters[AppPaths.viewId]!);
+  if (id == null) return null;
+  return DocumentsAddress(
+    DocumentsQuery(_accountId(state), viewId: id),
+    from: OpenedFrom.dashboard,
   );
 }
 

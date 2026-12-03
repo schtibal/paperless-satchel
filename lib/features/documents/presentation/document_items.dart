@@ -16,17 +16,26 @@ const _thumbnailWidth = 60.0;
 class DocumentRow extends StatelessWidget {
   const DocumentRow({
     required this.document,
-    required this.correspondent,
+    required this.subtitle,
     required this.tags,
     required this.metrics,
     required this.onTap,
+    this.showDate = true,
+    this.onLongPress,
     super.key,
   });
 
   final DocumentSummary document;
 
-  /// Empty while it is on the way. Null for no line.
-  final String? correspondent;
+  /// The line below the title, such as the correspondent. Empty while it is on
+  /// the way. Null for no line.
+  final String? subtitle;
+
+  /// Whether the date is beside the title.
+  final bool showDate;
+
+  /// What touching and holding does, if anything.
+  final VoidCallback? onLongPress;
 
   /// Empty while they are on the way. Null for no line.
   final List<DocumentTag>? tags;
@@ -41,6 +50,7 @@ class DocumentRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
         padding: _rowPadding,
         child: Column(
@@ -62,31 +72,32 @@ class DocumentRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    ConstrainedBox(
-                      // Leaves something of the title, when text is large.
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth * 0.6,
-                      ),
-                      child: Text(
-                        MaterialLocalizations.of(context)
-                            .formatShortDate(document.created),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: secondary,
+                    if (showDate)
+                      ConstrainedBox(
+                        // Leaves something of the title, when text is large.
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth * 0.6,
                         ),
-                        strutStyle: fixedLine(theme.textTheme.bodySmall),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        child: Text(
+                          MaterialLocalizations.of(context)
+                              .formatShortDate(document.created),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: secondary,
+                          ),
+                          strutStyle: fixedLine(theme.textTheme.bodySmall),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
             ),
-            if (correspondent case final correspondent?)
+            if (subtitle case final subtitle?)
               SizedBox(
                 height: metrics.correspondent,
                 child: Text(
-                  correspondent,
+                  subtitle,
                   style: theme.textTheme.bodyMedium?.copyWith(color: secondary),
                   strutStyle: fixedLine(theme.textTheme.bodyMedium),
                   maxLines: 1,
@@ -139,12 +150,20 @@ class DocumentCompactRow extends StatelessWidget {
     required this.accountId,
     required this.document,
     required this.onTap,
+    this.subtitle,
+    this.onLongPress,
     super.key,
   });
 
   final String accountId;
   final DocumentSummary document;
   final VoidCallback onTap;
+
+  /// The line below the title, instead of the date.
+  final String? subtitle;
+
+  /// What touching and holding does, if anything.
+  final VoidCallback? onLongPress;
 
   static double height(BuildContext context) =>
       _rowPadding.vertical +
@@ -158,6 +177,7 @@ class DocumentCompactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
         padding: _rowPadding,
         child: Row(
@@ -167,7 +187,7 @@ class DocumentCompactRow extends StatelessWidget {
               child: Thumbnail(accountId: accountId, document: document),
             ),
             const SizedBox(width: 16),
-            Expanded(child: _Summary(document)),
+            Expanded(child: _Summary(document, subtitle)),
           ],
         ),
       ),
@@ -181,12 +201,20 @@ class DocumentCard extends StatelessWidget {
     required this.accountId,
     required this.document,
     required this.onTap,
+    this.subtitle,
+    this.onLongPress,
     super.key,
   });
 
   final String accountId;
   final DocumentSummary document;
   final VoidCallback onTap;
+
+  /// The line below the title, instead of the date.
+  final String? subtitle;
+
+  /// What touching and holding does, if anything.
+  final VoidCallback? onLongPress;
 
   static double height(BuildContext context) =>
       220 + MediaQuery.textScalerOf(context).scale(48);
@@ -198,6 +226,7 @@ class DocumentCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -214,7 +243,7 @@ class DocumentCard extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(12),
-              child: _Summary(document),
+              child: _Summary(document, subtitle),
             ),
           ],
         ),
@@ -223,11 +252,12 @@ class DocumentCard extends StatelessWidget {
   }
 }
 
-/// Title and date.
+/// Title, and the date or [subtitle].
 class _Summary extends StatelessWidget {
-  const _Summary(this.document);
+  const _Summary(this.document, this.subtitle);
 
   final DocumentSummary document;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -245,7 +275,9 @@ class _Summary extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         Text(
-          MaterialLocalizations.of(context).formatShortDate(document.created),
+          subtitle ??
+              MaterialLocalizations.of(context)
+                  .formatShortDate(document.created),
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

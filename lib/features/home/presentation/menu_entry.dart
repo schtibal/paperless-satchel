@@ -5,6 +5,7 @@ import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
 
 /// The entries of the main menu, in order.
 enum MenuEntry {
+  dashboard(AppPaths.dashboard, Icons.dashboard_outlined),
   documents('', Icons.description_outlined),
   inbox('inbox', Icons.inbox_outlined),
   savedViews(AppPaths.views, Icons.bookmark_outline),
@@ -23,6 +24,7 @@ enum MenuEntry {
   final IconData icon;
 
   String label(AppLocalizations l10n) => switch (this) {
+    dashboard => l10n.menuDashboard,
     documents => l10n.menuDocuments,
     inbox => l10n.menuInbox,
     savedViews => l10n.menuSavedViews,

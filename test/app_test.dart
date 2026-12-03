@@ -20,7 +20,9 @@ import 'package:paperless_satchel/core/retry.dart';
 import 'package:paperless_satchel/core/storage/app_directories.dart';
 import 'package:paperless_satchel/features/documents/presentation/document_page.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_view_button.dart';
+import 'package:paperless_satchel/features/documents/presentation/documents_page.dart';
 import 'package:paperless_satchel/features/home/presentation/home_page.dart';
+import 'package:paperless_satchel/features/home/presentation/side_panel.dart';
 import 'package:paperless_satchel/features/lock/presentation/lock_page.dart';
 import 'package:paperless_satchel/features/login/presentation/add_account_page.dart';
 import 'package:paperless_satchel/features/login/presentation/login_page.dart';
@@ -33,6 +35,9 @@ import 'package:paperless_satchel/l10n/pseudo_locale.dart';
 import 'support/fake_accounts.dart';
 import 'support/fake_app_directories.dart';
 import 'support/fake_documents.dart';
+import 'support/fake_field_names.dart';
+import 'support/fake_saved_views.dart';
+import 'support/fake_statistics.dart';
 import 'support/fake_http_client.dart';
 import 'support/fake_lock.dart';
 import 'support/fake_secret_store.dart';
@@ -78,6 +83,9 @@ void main() {
         documentsOverride(),
         ...namesOverrides(),
         viewsOverride(),
+        ...savedViewsOverrides(),
+        statisticsOverride(),
+        fieldNamesOverride(),
         lockNotifierProvider.overrideWith(() => lock),
       ], pseudo: pseudo);
       await tester.pumpAndSettle();
@@ -127,7 +135,17 @@ void main() {
       await pumpHome(tester, pseudo: true);
 
       expect(find.byType(RichText), findsWidgets);
-      expect(tester.unlocalizedText(content: fakeDocumentText), isEmpty);
+      expect(
+        tester.unlocalizedText(
+          content: {
+            ...fakeDocumentText,
+            for (final view in fakeSavedViews) view.name,
+            // Numbers of the statistics and the menu.
+            '1,204', '12', '3', '42', '98,765',
+          },
+        ),
+        isEmpty,
+      );
     });
 
     for (final brightness in Brightness.values) {
@@ -255,6 +273,22 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    /// The app starts on the dashboard.
+    Future<void> openDocuments(WidgetTester tester) async {
+      final showMenu = find.byTooltip(_l10n.showMenu);
+      await waitFor(tester, showMenu);
+      await tester.tap(showMenu);
+      // Not settling: the dashboard may be loading.
+      final documents = find.descendant(
+        of: find.byType(SidePanel),
+        matching: find.text(_l10n.menuDocuments),
+      );
+      await waitFor(tester, documents);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(documents);
+      await waitFor(tester, find.byType(DocumentsPage));
+    }
+
     Future<void> openActions(WidgetTester tester, String username) async {
       await openMenu(tester);
       await tester.tap(find.byTooltip(_l10n.accountActions(username)));
@@ -288,6 +322,7 @@ void main() {
       await startApp(tester);
       tester.setWindow(phone);
       await logIn(tester, 'anna');
+      await openDocuments(tester);
       // Saving them takes real time, which settling does not give.
       await waitFor(tester, find.text('Made-up bill'));
       await waitFor(
@@ -303,6 +338,7 @@ void main() {
       );
       expect(list, findsOneWidget);
       await restartApp(tester);
+      await openDocuments(tester);
       await waitFor(tester, list);
     });
 
@@ -419,16 +455,19 @@ void main() {
     testWidgets('a login shows the documents of the server', (tester) async {
       await startApp(tester);
       await typeFirstLogin(tester);
+      await openDocuments(tester);
       await waitFor(tester, find.text('Made-up bill'));
       await tester.tap(find.text('Made-up bill'));
       await waitFor(tester, find.byType(DocumentPage));
     });
 
-    testWidgets('a token that is refused for documents leads to login', (
+    testWidgets('a token that is refused after the login leads to login', (
       tester,
     ) async {
       await startApp(tester);
-      server.answer = (request) => request.url.path.endsWith('/documents/')
+      // What the dashboard asks for. The login itself works.
+      const refused = ['/saved_views/', '/ui_settings/', '/statistics/'];
+      server.answer = (request) => refused.any(request.url.path.endsWith)
           ? answer(401, '{}')
           : paperlessAnswer(request);
       await waitFor(tester, find.byType(LoginPage));
@@ -461,6 +500,7 @@ void main() {
     testWidgets('adding a second account can be cancelled', (tester) async {
       await startApp(tester);
       await typeFirstLogin(tester);
+      await openDocuments(tester);
       // Saving them takes real time, which settling does not give.
       await waitFor(tester, find.text('Made-up bill'));
       server.answer = (_) => Completer<http.StreamedResponse>().future;

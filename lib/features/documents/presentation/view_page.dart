@@ -11,8 +11,12 @@ import 'package:paperless_satchel/features/documents/presentation/documents_noti
 import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_refresher.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_state.dart';
+import 'package:paperless_satchel/features/documents/presentation/field_names_provider.dart';
+import 'package:paperless_satchel/features/documents/presentation/field_texts.dart';
 import 'package:paperless_satchel/features/documents/presentation/names_provider.dart';
+import 'package:paperless_satchel/features/saved_views/domain/display_field.dart';
 import 'package:paperless_satchel/features/saved_views/domain/filter_rules.dart';
+import 'package:paperless_satchel/features/saved_views/domain/saved_view.dart';
 import 'package:paperless_satchel/features/saved_views/presentation/saved_views_notifier.dart';
 import 'package:paperless_satchel/features/saved_views/presentation/view_icons.dart';
 import 'package:paperless_satchel/l10n/generated/app_localizations.dart';
@@ -93,7 +97,7 @@ class _ViewPageState extends ConsumerState<ViewPage> {
                 : DocumentsWithNotice(
                     query: _query,
                     list: list,
-                    child: _browser(list, mode),
+                    child: _browser(list, mode, view),
                   ),
           ),
         ),
@@ -101,7 +105,7 @@ class _ViewPageState extends ConsumerState<ViewPage> {
     );
   }
 
-  Widget _browser(DocumentsList list, DocumentsView mode) {
+  Widget _browser(DocumentsList list, DocumentsView mode, SavedView? view) {
     // In every mode, so that the rows can show them.
     final names = DocumentNames(
       correspondents:
@@ -116,11 +120,36 @@ class _ViewPageState extends ConsumerState<ViewPage> {
       list: list,
       names: names,
       view: mode,
+      fields: _fields(view, names),
       controller: _scrolling,
       onOpen: (document) => context.go(_address.document(document.id)),
       onMore: () => notifier().fetchMore(),
       onRetry: () => notifier().retryMore(),
       onRefresh: () => notifier().refresh(),
+    );
+  }
+
+  /// What the view shows of each document. Null for the fields of the
+  /// browser, when it has none of its own.
+  ViewFields? _fields(SavedView? view, DocumentNames names) {
+    final saved = view?.displayFields;
+    if (saved == null || saved.isEmpty) return null;
+    final user = ref.watch(
+      savedViewsNotifierProvider(widget.accountId)
+          .select((state) => state.user),
+    );
+    final fieldNames = ref.watch(fieldNamesNotifierProvider(widget.accountId));
+    return FieldTexts.of(
+      context,
+      names: fieldNames,
+      correspondents: names.correspondents,
+    ).forBrowser(
+      displayFields(
+        saved,
+        defaults: const [],
+        user: user,
+        customFieldIds: fieldNames.customFields.keys.toSet(),
+      ),
     );
   }
 }

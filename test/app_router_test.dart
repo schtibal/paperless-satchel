@@ -33,6 +33,10 @@ final _routes = [
   _page(AppPaths.loading, (_) => 'loading'),
   _page(AppPaths.login, (_) => 'login', [_page('add', (_) => 'add')]),
   _page(AppPaths.storageError, (_) => 'storage error'),
+  _page(
+    '${AppPaths.accountPattern}/${AppPaths.dashboard}',
+    (s) => 'dashboard ${s.pathParameters['account']}',
+  ),
   _page(AppPaths.accountPattern, (s) => 'home ${s.pathParameters['account']}', [
     _page(
       'doc/:doc',
@@ -103,8 +107,8 @@ void main() {
     'logged out': (LoginNeeded(_a), 'login'),
     'failure': (const StorageFailed(updateNeeded: false), 'storage error'),
     'update': (const StorageFailed(updateNeeded: true), 'storage error'),
-    'logged in': (LoggedIn(_a), 'home a'),
-    'other account': (LoggedIn(_b), 'home b'),
+    'logged in': (LoggedIn(_a), 'dashboard a'),
+    'other account': (LoggedIn(_b), 'dashboard b'),
   };
 
   for (final MapEntry(key: name, value: (state, text)) in states.entries) {
@@ -125,7 +129,7 @@ void main() {
   }
 
   group('pages of an account', () {
-    testWidgets('open, and lead back to home', (tester) async {
+    testWidgets('open, and lead back to the documents', (tester) async {
       await pumpRouter(tester, LoggedIn(_a));
       await go(tester, '/accounts/a/doc/7');
       expect(find.text('doc 7 of a'), findsOneWidget);
@@ -136,7 +140,7 @@ void main() {
     testWidgets('do not open for another account', (tester) async {
       await pumpRouter(tester, LoggedIn(_a));
       await go(tester, '/accounts/b/doc/7');
-      expectOnly('home a');
+      expectOnly('dashboard a');
     });
 
     testWidgets('cannot be pushed for another account', (tester) async {
@@ -145,11 +149,19 @@ void main() {
       expect(find.textContaining('of b', skipOffstage: false), findsNothing);
     });
 
-    testWidgets('that do not exist lead to home', (tester) async {
+    testWidgets('include the documents at the address of the account', (
+      tester,
+    ) async {
+      await pumpRouter(tester, LoggedIn(_a));
+      await go(tester, '/accounts/a');
+      expectOnly('home a');
+    });
+
+    testWidgets('that do not exist lead to the dashboard', (tester) async {
       await pumpRouter(tester, LoggedIn(_a));
       for (final path in ['/accounts/a/no', '/no', '/accounts', '/']) {
         await go(tester, path);
-        expectOnly('home a');
+        expectOnly('dashboard a');
       }
     });
 
@@ -157,7 +169,7 @@ void main() {
       await pumpRouter(tester, LoggedIn(_a));
       for (final path in [AppPaths.login, AppPaths.loading]) {
         await go(tester, path);
-        expectOnly('home a');
+        expectOnly('dashboard a');
       }
     });
 
@@ -171,9 +183,9 @@ void main() {
         await open(tester, '/accounts/a/doc/7');
         expect(find.text('doc 7 of a'), findsOneWidget);
         await become(tester, LoggedIn(_b));
-        expectOnly('home b');
+        expectOnly('dashboard b');
         expect(await back(tester), isFalse);
-        expectOnly('home b');
+        expectOnly('dashboard b');
       });
 
       testWidgets('that were $how are left when logging out', (tester) async {
@@ -184,7 +196,7 @@ void main() {
         expect(await back(tester), isFalse);
 
         await become(tester, LoggedIn(_a));
-        expectOnly('home a');
+        expectOnly('dashboard a');
       });
     }
   });
@@ -202,13 +214,13 @@ void main() {
       await pumpRouter(tester, LoginNeeded(_a));
       await go(tester, '/login/add');
       await become(tester, LoggedIn(_b));
-      expectOnly('home b');
+      expectOnly('dashboard b');
     });
 
     testWidgets('does not open after a login', (tester) async {
       await pumpRouter(tester, LoggedIn(_a));
       await go(tester, '/login/add');
-      expectOnly('home a');
+      expectOnly('dashboard a');
     });
 
     testWidgets('that does not exist leads to the login page', (tester) async {
@@ -216,7 +228,7 @@ void main() {
       await go(tester, '/login/no');
       expectOnly('login');
       await become(tester, LoggedIn(_a));
-      expectOnly('home a');
+      expectOnly('dashboard a');
     });
   });
 
@@ -232,9 +244,9 @@ void main() {
 
     testWidgets('closes when the account changes', (tester) async {
       await pumpRouter(tester, LoggedIn(_a));
-      await openDialog(tester, 'home a');
+      await openDialog(tester, 'dashboard a');
       await become(tester, LoggedIn(_b));
-      expectOnly('home b');
+      expectOnly('dashboard b');
     });
 
     testWidgets('closes when the account to log in to changes', (tester) async {
@@ -262,9 +274,9 @@ void main() {
       await pumpRouter(tester, const LoginNeeded(null));
       await go(tester, '/accounts/a/doc/7');
       await become(tester, LoggedIn(_b));
-      expectOnly('home b');
+      expectOnly('dashboard b');
       await become(tester, LoggedIn(_a));
-      expectOnly('home a');
+      expectOnly('dashboard a');
     });
 
     testWidgets('opens only once', (tester) async {
@@ -273,7 +285,7 @@ void main() {
       await become(tester, LoggedIn(_a));
       await become(tester, LoginNeeded(_a));
       await become(tester, LoggedIn(_a));
-      expectOnly('home a');
+      expectOnly('dashboard a');
     });
 
     testWidgets('that does not exist leads to home', (tester) async {
@@ -283,14 +295,14 @@ void main() {
         expectOnly('login');
       }
       await become(tester, LoggedIn(_a));
-      expectOnly('home a');
+      expectOnly('dashboard a');
     });
 
     testWidgets('from the system is checked too', (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/accounts/b/doc/7';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await pumpRouter(tester, LoggedIn(_a));
-      expectOnly('home a');
+      expectOnly('dashboard a');
     });
   });
 }

@@ -131,9 +131,15 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
 
   Widget _page(AppLocalizations l10n, DocumentsView? view, String? found) {
     return PopScope(
-      canPop: !_searching,
+      // All documents are the first page of the account, but not of the app.
+      canPop: !_searching && _query.isFiltered,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _closeSearch();
+        if (didPop) return;
+        if (_searching) {
+          _closeSearch();
+        } else {
+          context.go(AppPaths.dashboardOf(widget.accountId));
+        }
       },
       child: CallbackShortcuts(
         bindings: {

@@ -8,6 +8,7 @@ import 'package:paperless_satchel/core/lock/device_auth.dart';
 import 'package:paperless_satchel/core/lock/lock_notifier.dart';
 import 'package:paperless_satchel/core/lock/lock_period.dart';
 import 'package:paperless_satchel/features/accounts/presentation/account_menu.dart';
+import 'package:paperless_satchel/features/dashboard/presentation/dashboard_page.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_query.dart';
 import 'package:paperless_satchel/features/documents/domain/documents_view.dart';
 import 'package:paperless_satchel/features/documents/presentation/documents_notifier.dart';
@@ -62,6 +63,13 @@ void main() {
   Future<void> go(WidgetTester tester, String path) async {
     router.go(path);
     await tester.pumpAndSettle();
+  }
+
+  void expectDashboard(WidgetTester tester, [String account = 'a']) {
+    expect(
+      tester.widget<DashboardPage>(find.byType(DashboardPage)).accountId,
+      account,
+    );
   }
 
   void expectBrowser() {
@@ -135,7 +143,7 @@ void main() {
       start.become(LoggedIn(fakeAccount('b')));
       await tester.pumpAndSettle();
       expect(find.text(_l10n.documentsViewList), findsNothing);
-      expectBrowser();
+      expectDashboard(tester, 'b');
     });
   }
 
@@ -224,6 +232,8 @@ void main() {
       expect(find.byType(DocumentPage), findsOneWidget);
       expect(await back(tester), isTrue);
       expectBrowser();
+      expect(await back(tester), isTrue);
+      expectDashboard(tester);
       expect(await back(tester), isFalse);
     });
 
@@ -243,10 +253,13 @@ void main() {
       ) async {
         await pump(tester, size);
         // Saved views has no page of its own.
-        for (final entry
-            in MenuEntry.values
-                .skip(1)
-                .where((entry) => entry != MenuEntry.savedViews)) {
+        for (final entry in MenuEntry.values.where(
+          (entry) => !const {
+            MenuEntry.dashboard,
+            MenuEntry.documents,
+            MenuEntry.savedViews,
+          }.contains(entry),
+        )) {
           if (size == phone) await tap(tester, find.byTooltip(_l10n.showMenu));
           final label = find.descendant(
             of: find.byType(SidePanel),
@@ -290,11 +303,7 @@ void main() {
         start.become(LoggedIn(fakeAccount('b')));
         await tester.pumpAndSettle();
         expect(find.byType(DocumentInfo, skipOffstage: false), findsNothing);
-        expectBrowser();
-        expect(
-          tester.widget<DocumentsPage>(find.byType(DocumentsPage)).accountId,
-          'b',
-        );
+        expectDashboard(tester, 'b');
         expect(await back(tester), isFalse);
       });
 
@@ -308,22 +317,18 @@ void main() {
         start.become(LoggedIn(fakeAccount('b')));
         await tester.pumpAndSettle();
         expect(find.byType(AccountList, skipOffstage: false), findsNothing);
-        expectBrowser();
+        expectDashboard(tester, 'b');
       });
 
-      testWidgets('addresses that do not exist lead to the documents', (
-        tester,
-      ) async {
+      testWidgets('addresses that do not exist lead to the dashboard, or '
+          'to the list that they are in', (tester) async {
         await pump(tester, size);
-        for (final path in [
-          'documents',
-          'documents/x',
-          'documents/7/x',
-          'no',
-        ]) {
+        for (final path in ['documents', 'documents/7/x', 'no']) {
           await go(tester, '/accounts/a/$path');
-          expectBrowser();
+          expectDashboard(tester);
         }
+        await go(tester, '/accounts/a/documents/x');
+        expectBrowser();
       });
     });
   }

@@ -62,6 +62,14 @@ class SavedView extends Equatable {
     _ => DocumentsView.compact,
   };
 
+  /// How the dashboard shows its documents: a table if not set, as in the
+  /// web app.
+  DocumentsView get dashboardView => switch (displayMode) {
+    'smallCards' => DocumentsView.compact,
+    'largeCards' => DocumentsView.thumbnails,
+    _ => DocumentsView.list,
+  };
+
   SavedView copyWith({
     int? id,
     String? name,

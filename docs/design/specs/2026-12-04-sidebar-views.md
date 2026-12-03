@@ -18,7 +18,7 @@ for the saved views, the user's settings and the page that shows a view. It is b
 those parts are built here, and the dashboard uses them. The display fields of a view
 (`display_fields`) are part of the dashboard: they need data that the app does not fetch yet, such
 as storage paths, owners, notes and custom fields. Until then, a view shows the fields of its
-display mode as the document browser does.
+display mode as the document browser does. They were built with the [dashboard](2026-12-04-dashboard.md).
 
 ## What it must do
 

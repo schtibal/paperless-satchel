@@ -1089,6 +1089,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This saved view does not exist, or you may no longer see it.'**
   String get savedViewGone;
+
+  /// How many notes a document has, among the fields that a saved view shows of it.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 note} other{{count} notes}}'**
+  String fieldNotes(int count);
+
+  /// How many pages a document has, among the fields that a saved view shows of it.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String fieldPages(int count);
+
+  /// The archive serial number of a document, among the fields that a saved view shows of it. ASN is the abbreviation that paperless-ngx uses.
+  ///
+  /// In en, this message translates to:
+  /// **'ASN {number}'**
+  String fieldAsn(int number);
+
+  /// Among the fields that a saved view shows of a document: the user shares it with others.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get fieldShared;
+
+  /// The value of a custom field that can be yes or no.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get fieldYes;
+
+  /// The value of a custom field that can be yes or no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get fieldNo;
+
+  /// The value of a custom field that links to other documents: how many it links to.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}}'**
+  String fieldLinkedDocuments(int count);
+
+  /// A custom field of a document and its value, among the fields that a saved view shows.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value}'**
+  String fieldNamed(String name, String value);
+
+  /// Entry of the main menu, and the title of its page: the first page, with the saved views that the user chose for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get menuDashboard;
+
+  /// Greeting at the top of the dashboard, with the user's first name or username.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}'**
+  String dashboardGreeting(String name);
+
+  /// Greeting at the top of the dashboard when the user's name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get dashboardWelcome;
+
+  /// Shown on the dashboard when the user has no saved views at all.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no saved views yet. Saved views are made in the web app of your server, in the list of documents.'**
+  String get dashboardNoViews;
+
+  /// Shown on the dashboard when the user has saved views, but none for the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved views are chosen for the dashboard. Choose them in the web app of your server, under Saved views.'**
+  String get dashboardNoneChosen;
+
+  /// Shown on the dashboard when it comes from the device only, because the server cannot be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. This is the dashboard saved on this device.'**
+  String get dashboardOffline;
+
+  /// Shown on the dashboard when asking the server again failed, and what is shown is from before.
+  ///
+  /// In en, this message translates to:
+  /// **'The dashboard could not be updated.'**
+  String get dashboardNotUpdated;
+
+  /// Button of a saved view on the dashboard, which opens the view with all its documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get dashboardShowAll;
+
+  /// Read out for the button that opens a saved view of the dashboard with all its documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all of {name}'**
+  String dashboardShowAllOf(String name);
+
+  /// Screen reader action that asks the server for the dashboard again.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh the dashboard'**
+  String get dashboardRefresh;
+
+  /// Read out while the dashboard is asked for again.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing the dashboard'**
+  String get dashboardRefreshing;
+
+  /// Title of the list that opens when a document of the dashboard is touched and held: its correspondent and tags, each leading to their documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents related to {title}'**
+  String relatedDocuments(String title);
+
+  /// Screen reader action on a document of the dashboard that lists its correspondent and tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Show related documents'**
+  String get relatedDocumentsAction;
+
+  /// Entry of the list of related documents: the documents of a correspondent.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents of {name}'**
+  String documentsOfCorrespondent(String name);
+
+  /// Entry of the list of related documents: the documents with a tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents with the tag {name}'**
+  String documentsWithTag(String name);
+
+  /// Title of the section of the dashboard with the numbers of the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statisticsTitle;
+
+  /// Statistic on the dashboard: how many documents have an inbox tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents in the inbox'**
+  String get statisticsInbox;
+
+  /// Statistic on the dashboard: how many documents the user can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Total documents'**
+  String get statisticsTotal;
+
+  /// Statistic on the dashboard: how many characters the text of all documents has.
+  ///
+  /// In en, this message translates to:
+  /// **'Total characters'**
+  String get statisticsCharacters;
+
+  /// Statistic on the dashboard: the highest archive serial number. ASN is the abbreviation that paperless-ngx uses.
+  ///
+  /// In en, this message translates to:
+  /// **'Current ASN'**
+  String get statisticsAsn;
+
+  /// Statistic on the dashboard: the share of each file type.
+  ///
+  /// In en, this message translates to:
+  /// **'File types'**
+  String get statisticsFileTypes;
+
+  /// A file type and its share of all documents, on the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'{type}: {percent}'**
+  String statisticsFileType(String type, String percent);
+
+  /// Read out for a statistic on the dashboard and its number.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value}'**
+  String statisticsValue(String name, String value);
 }
 
 class _AppLocalizationsDelegate

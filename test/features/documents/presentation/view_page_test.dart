@@ -12,6 +12,7 @@ import 'package:paperless_satchel/features/saved_views/presentation/saved_views_
 import 'package:paperless_satchel/l10n/generated/app_localizations_en.dart';
 
 import '../../../support/fake_documents.dart';
+import '../../../support/fake_field_names.dart';
 import '../../../support/fake_saved_views.dart';
 import '../../../support/fake_views.dart';
 import '../../../support/layouts.dart';
@@ -31,6 +32,7 @@ void main() {
       return documents.isEmpty ? fakeDocuments : documents;
     }),
     ...namesOverrides(),
+    fieldNamesOverride(),
     viewsOverride(),
     thumbnailProvider.overrideWith((ref, key) => const Stream.empty()),
   ];
@@ -64,6 +66,34 @@ void main() {
     // Not the browser, with its search and choice of views.
     expect(find.byType(DocumentsPage), findsNothing);
     expect(find.byTooltip(_l10n.search), findsNothing);
+  });
+
+  testWidgets('shows the fields of the view', (tester) async {
+    await pump(
+      tester,
+      viewId: 2,
+      views: fakeViewsState.copyWith(
+        views: [
+          for (final view in fakeSavedViews)
+            view.id == 2
+                ? view.copyWith(displayFields: ['created', 'correspondent'])
+                : view,
+        ],
+      ),
+    );
+    expect(find.text('Nov 24, 2026 · Northwind Energy'), findsOneWidget);
+    // Not beside the title, nor on its own line.
+    expect(find.text('Nov 24, 2026'), findsNothing);
+    expect(find.text('Northwind Energy'), findsNothing);
+    // Not among the fields.
+    expect(find.text('Tax'), findsNothing);
+  });
+
+  testWidgets('without fields, those of the browser', (tester) async {
+    await pump(tester, viewId: 2);
+    expect(find.text('Nov 24, 2026'), findsOneWidget);
+    expect(find.text('Northwind Energy'), findsOneWidget);
+    expect(find.text('Tax'), findsOneWidget);
   });
 
   testWidgets('a long name ends with an ellipsis', (tester) async {

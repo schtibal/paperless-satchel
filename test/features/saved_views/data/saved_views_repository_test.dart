@@ -8,6 +8,7 @@ import 'package:paperless_satchel/features/saved_views/data/saved_view_dto.dart'
 import 'package:paperless_satchel/features/saved_views/data/saved_views_repository.dart';
 import 'package:paperless_satchel/features/saved_views/domain/filter_rules.dart';
 import 'package:paperless_satchel/features/saved_views/domain/saved_view.dart';
+import 'package:paperless_satchel/features/saved_views/domain/server_user.dart';
 import 'package:paperless_satchel/features/saved_views/domain/view_settings.dart';
 
 import '../../../support/fake_http_client.dart';
@@ -171,15 +172,25 @@ void main() {
       sidebarOrder: [4],
       showCounts: false,
     );
-    expect(await repository.fetchSettings(), expected);
+    final (settings, user) = await repository.fetchSettings();
+    expect(settings, expected);
+    expect(
+      user,
+      const ServerUser(displayName: 'someone', permissions: {'view_savedview'}),
+    );
     expect(server.requests.single.path, 'ui_settings/');
-    expect((await repository.cached()).settings, expected);
+    final cached = await repository.cached();
+    expect(cached.settings, expected);
+    expect(cached.user, user);
   });
 
   test('settings without saved views have the defaults', () async {
     server.instead = (path, _) =>
         answer(200, '{"settings":{"language":"de-de"}}');
-    expect(await repository.fetchSettings(), const ViewSettings());
+    expect(await repository.fetchSettings(), (
+      const ViewSettings(),
+      const ServerUser(),
+    ));
   });
 
   test('a count asks for the view rules, one ID, and keeps it', () async {

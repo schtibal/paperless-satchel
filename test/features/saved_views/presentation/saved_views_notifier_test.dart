@@ -96,6 +96,7 @@ void main() {
     expect(state.counts, {9: 3, 4: 12});
     expect(state.fetched, isTrue);
     expect(state.error, isNull);
+    expect(state.user.displayName, 'someone');
   });
 
   test('counts only the views in the sidebar', () async {

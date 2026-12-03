@@ -853,5 +853,216 @@
   "savedViewGone": "This saved view does not exist, or you may no longer see it.",
   "@savedViewGone": {
     "description": "Shown instead of the documents of a saved view that the server no longer has."
+  },
+  "fieldNotes": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@fieldNotes": {
+    "description": "How many notes a document has, among the fields that a saved view shows of it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2"
+      }
+    }
+  },
+  "fieldPages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@fieldPages": {
+    "description": "How many pages a document has, among the fields that a saved view shows of it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "3"
+      }
+    }
+  },
+  "fieldAsn": "ASN {number}",
+  "@fieldAsn": {
+    "description": "The archive serial number of a document, among the fields that a saved view shows of it. ASN is the abbreviation that paperless-ngx uses.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "fieldShared": "Shared",
+  "@fieldShared": {
+    "description": "Among the fields that a saved view shows of a document: the user shares it with others."
+  },
+  "fieldYes": "Yes",
+  "@fieldYes": {
+    "description": "The value of a custom field that can be yes or no."
+  },
+  "fieldNo": "No",
+  "@fieldNo": {
+    "description": "The value of a custom field that can be yes or no."
+  },
+  "fieldLinkedDocuments": "{count, plural, =1{1 document} other{{count} documents}}",
+  "@fieldLinkedDocuments": {
+    "description": "The value of a custom field that links to other documents: how many it links to.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2"
+      }
+    }
+  },
+  "fieldNamed": "{name}: {value}",
+  "@fieldNamed": {
+    "description": "A custom field of a document and its value, among the fields that a saved view shows.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Amount"
+      },
+      "value": {
+        "type": "String",
+        "example": "€12.50"
+      }
+    }
+  },
+  "menuDashboard": "Dashboard",
+  "@menuDashboard": {
+    "description": "Entry of the main menu, and the title of its page: the first page, with the saved views that the user chose for it."
+  },
+  "dashboardGreeting": "Hello {name}",
+  "@dashboardGreeting": {
+    "description": "Greeting at the top of the dashboard, with the user's first name or username.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Jane"
+      }
+    }
+  },
+  "dashboardWelcome": "Welcome",
+  "@dashboardWelcome": {
+    "description": "Greeting at the top of the dashboard when the user's name is not known."
+  },
+  "dashboardNoViews": "You have no saved views yet. Saved views are made in the web app of your server, in the list of documents.",
+  "@dashboardNoViews": {
+    "description": "Shown on the dashboard when the user has no saved views at all."
+  },
+  "dashboardNoneChosen": "No saved views are chosen for the dashboard. Choose them in the web app of your server, under Saved views.",
+  "@dashboardNoneChosen": {
+    "description": "Shown on the dashboard when the user has saved views, but none for the dashboard."
+  },
+  "dashboardOffline": "The server cannot be reached. This is the dashboard saved on this device.",
+  "@dashboardOffline": {
+    "description": "Shown on the dashboard when it comes from the device only, because the server cannot be reached."
+  },
+  "dashboardNotUpdated": "The dashboard could not be updated.",
+  "@dashboardNotUpdated": {
+    "description": "Shown on the dashboard when asking the server again failed, and what is shown is from before."
+  },
+  "dashboardShowAll": "Show all",
+  "@dashboardShowAll": {
+    "description": "Button of a saved view on the dashboard, which opens the view with all its documents."
+  },
+  "dashboardShowAllOf": "Show all of {name}",
+  "@dashboardShowAllOf": {
+    "description": "Read out for the button that opens a saved view of the dashboard with all its documents.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Unpaid bills"
+      }
+    }
+  },
+  "dashboardRefresh": "Refresh the dashboard",
+  "@dashboardRefresh": {
+    "description": "Screen reader action that asks the server for the dashboard again."
+  },
+  "dashboardRefreshing": "Refreshing the dashboard",
+  "@dashboardRefreshing": {
+    "description": "Read out while the dashboard is asked for again."
+  },
+  "relatedDocuments": "Documents related to {title}",
+  "@relatedDocuments": {
+    "description": "Title of the list that opens when a document of the dashboard is touched and held: its correspondent and tags, each leading to their documents.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Electricity bill"
+      }
+    }
+  },
+  "relatedDocumentsAction": "Show related documents",
+  "@relatedDocumentsAction": {
+    "description": "Screen reader action on a document of the dashboard that lists its correspondent and tags."
+  },
+  "documentsOfCorrespondent": "Documents of {name}",
+  "@documentsOfCorrespondent": {
+    "description": "Entry of the list of related documents: the documents of a correspondent.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Northwind Energy"
+      }
+    }
+  },
+  "documentsWithTag": "Documents with the tag {name}",
+  "@documentsWithTag": {
+    "description": "Entry of the list of related documents: the documents with a tag.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tax"
+      }
+    }
+  },
+  "statisticsTitle": "Statistics",
+  "@statisticsTitle": {
+    "description": "Title of the section of the dashboard with the numbers of the server."
+  },
+  "statisticsInbox": "Documents in the inbox",
+  "@statisticsInbox": {
+    "description": "Statistic on the dashboard: how many documents have an inbox tag."
+  },
+  "statisticsTotal": "Total documents",
+  "@statisticsTotal": {
+    "description": "Statistic on the dashboard: how many documents the user can see."
+  },
+  "statisticsCharacters": "Total characters",
+  "@statisticsCharacters": {
+    "description": "Statistic on the dashboard: how many characters the text of all documents has."
+  },
+  "statisticsAsn": "Current ASN",
+  "@statisticsAsn": {
+    "description": "Statistic on the dashboard: the highest archive serial number. ASN is the abbreviation that paperless-ngx uses."
+  },
+  "statisticsFileTypes": "File types",
+  "@statisticsFileTypes": {
+    "description": "Statistic on the dashboard: the share of each file type."
+  },
+  "statisticsFileType": "{type}: {percent}",
+  "@statisticsFileType": {
+    "description": "A file type and its share of all documents, on the dashboard.",
+    "placeholders": {
+      "type": {
+        "type": "String",
+        "example": "PDF"
+      },
+      "percent": {
+        "type": "String",
+        "example": "75%"
+      }
+    }
+  },
+  "statisticsValue": "{name}: {value}",
+  "@statisticsValue": {
+    "description": "Read out for a statistic on the dashboard and its number.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Total documents"
+      },
+      "value": {
+        "type": "String",
+        "example": "1,204"
+      }
+    }
   }
 }

@@ -40,6 +40,9 @@ abstract final class AppPaths {
   /// The name of the part that holds a tag's ID.
   static const tagId = 'tag';
 
+  /// The part below an account that shows the dashboard, the first page.
+  static const dashboard = 'dashboard';
+
   /// The part below an account that saved views are below.
   static const views = 'views';
 
@@ -58,6 +61,10 @@ abstract final class AppPaths {
   /// The documents of a tag.
   static String tag(String accountId, int tagId) =>
       '${home(accountId)}/$tags/$tagId';
+
+  /// The dashboard of an account.
+  static String dashboardOf(String accountId) =>
+      '${home(accountId)}/$dashboard';
 
   /// The documents of a saved view.
   static String view(String accountId, int viewId) =>
